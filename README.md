@@ -1,11 +1,140 @@
-# Car apps
-Apps for a BMW head unit with iDrive 8.
+# Car apps for iDrive 8
 
-- `apps/` the code of each app. `kit-changes/` what they need on top of the idrive7-apps kit.
-- `packages/` finished apps. Each one is also a release, which the MGU Store on the car can use as a source.
-- `store.json` the names and descriptions shown in the Store.
+Free apps for BMW M cars with an iDrive 8 head unit that has the [MGU Store](https://github.com/robertnisipeanu/mgu-store) on it. They follow the look of BMW's own menus.
 
-GBA uses the mGBA core 0.10.3 (MPL-2.0, https://github.com/mgba-emu/mgba). No games are included.
-Font: Hind (SIL OFL, licence in `kit-changes/`).
-Built on the idrive7-apps kit (https://github.com/cauliflowermossgrape/idrive7-apps), licence in `kit-changes/`.
-The cabin picture in Cabin lighting is a BMW press photo, © BMW AG, and is not covered by any licence here.
+| | App | What it does |
+|---|---|---|
+| <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin lighting](#cabin-lighting) | Sets every cabin light to its own colour |
+| <img src="icons/car_lab.png" width="56" alt=""> | [Car Lab](#car-lab) | Shows what the car's software can tell an app |
+| <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while you are parked |
+
+This is a hobby project, not made or approved by BMW. The apps are made for a BMW M2 (G87) with iDrive 8 and have not been tried in other cars. Use them at your own risk.
+
+The screenshots were made on a computer with a stand-in for the car, so the values in them are examples.
+
+## Installation
+
+You need:
+- a BMW with iDrive 8. iDrive 7 and iDrive 8.5 are not supported
+- the [MGU Store](https://github.com/robertnisipeanu/mgu-store#install) on the head unit, which needs root access
+- internet in the car
+- for Cabin lighting and for Car Lab's light and control unit checks: IterioDev Comfort, from [IterioDev/car-apps](https://github.com/IterioDev/car-apps)
+
+Then, with the car parked:
+1. Open the Store and go to **Sources**, then **Add source**.
+2. Type `id8-mgu/apps` and choose **Releases**. No key is needed.
+3. Pick an app and press **Install**.
+4. Restart the head unit. On iDrive 8, a new app appears after a restart.
+
+**Updates:** the Store shows new versions, and you press **Update all**. Nothing installs by itself.
+
+**Removing an app:** use the Store's **Installed** page.
+
+## Cabin lighting
+
+![The His & Hers look, with pink on the passenger side and blue on the driver side](screenshots/cabin-lighting-looks.webp)
+
+- **Colour:** tap a light in the picture, or pick an area: dash, tray, doors, feet or roof. Set its colour, strength and brightness.
+- **Effects:** steady, breathing, rainbow, fade and wave.
+- **Looks:** M colours, Stealth, Midnight and His & Hers. You can save your own.
+- **Drive modes:** a different look for M1, M2, the M modes and the engine settings.
+- **Reactive:** lights that respond to warm-up, revs, the redline, boost, Sport, indicators, hazard lights, open doors and heated seats. All of these are off until you turn them on.
+- **Options:** a welcome sweep, white footwells when a door is open, dimmer at night, off by day, and left-hand or right-hand drive.
+
+![The Colour page](screenshots/cabin-lighting-colour.webp)
+![The Reactive page](screenshots/cabin-lighting-reactive.webp)
+
+**Good to know**
+- It needs IterioDev Comfort, with Comfort's own light colours turned off. Otherwise the two apps change the same lights.
+- If the app stops, the car's own lighting comes back within about a minute.
+- The roof light may not respond yet. **Options**, **Find the roof light** looks for it.
+- The M panels in the doors have fixed colours and are left alone.
+
+## Car Lab
+
+![The Collect page after all eight checks](screenshots/car-lab-collect.webp)
+
+A test app for people who write apps for the car.
+
+- **Collect:** runs every check in one go and saves a report.
+- **Guided test:** asks you to do one thing at a time, such as opening a door, and lists the signals that changed.
+- **Signals:** shows 244 car signals live, and which of them your car answers.
+- **Lights:** lists the interior lights and can light one at a time, so you can see where it is.
+- **Car:** shows the head unit's state, the control units that answer, what apps can reach, a check for USB 4G sticks, and a touchscreen and controller test.
+- **Show report as a code:** lets you read the report with your phone.
+
+![Live signals](screenshots/car-lab-signals.webp)
+![The list of interior lights](screenshots/car-lab-lights.webp)
+
+**Good to know**
+- It only reads, apart from the light tests. Those work only while the car stands still, and each light goes back to normal by itself.
+- The light and control unit checks need IterioDev Comfort.
+
+## GBA
+
+![The built-in Snake game, with the touch buttons on the driver's side](screenshots/gba-play.webp)
+
+- **Full screen:** the game fills the main view, with touch buttons on the driver's side.
+- **Games:** a small Snake game is built in. You can add your own.
+- **Controls:** touch buttons, or the iDrive controller if you turn it on.
+- **Save state:** keeps your place in a game, and loads it again later.
+- **Parked only:** pauses the game when the car moves. It is on from the start, so please leave it on.
+- **Options:** picture size, frame skip, a frame rate display, and left-hand or right-hand drive.
+
+![The Controls page](screenshots/gba-controls.webp)
+
+**Adding your own games**
+1. Open the app once, so that it makes its folders.
+2. Copy your `.gba` files to `data/gba/rom` in the app's folder on the head unit. You need root access for this.
+3. Let every user read the files (`chmod 644`), then open the app again and look under **Games**.
+
+No commercial games are included. Only use games you have the right to use.
+
+**Good to know**
+- There is no sound yet.
+- Saving inside a game is not kept after you close the app. Use **Save state** instead.
+- USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.
+- The speed in a car has not been measured yet.
+
+## Privacy
+
+There is no separate privacy policy, because these apps do not collect anything about you. They have no accounts, adverts or tracking, and they send nothing over the internet.
+
+What each app uses stays on the head unit:
+
+| App | Reads from the car | Keeps on the head unit |
+|---|---|---|
+| Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating | Your colours, looks and options |
+| Car Lab | The signals, lights and control units it lists | A report, and a recording if you start one |
+| GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
+
+- **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software and the USB devices plugged in. It leaves the car only if you copy it or scan its code, so look through it before you share it.
+- **Errors:** Cabin lighting and Car Lab keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
+- **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
+
+If an app ever starts sending anything, this section will say so first.
+
+## Licence
+
+No open licence has been chosen for this project's own code yet, so for now all rights to it are reserved. You are welcome to install and use the apps.
+
+The built-in Snake game is free for any use ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+
+These parts belong to others and keep their own terms:
+
+| Part | Used in | Terms |
+|---|---|---|
+| [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All three apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
+| [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
+| Hind | Text | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
+| Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
+| Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. No licence here covers it |
+
+BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. This project is not connected to either company.
+
+## What is in this repository
+
+- `apps/`: the code of each app
+- `packages/`: the finished apps, which are also under [Releases](../../releases)
+- `kit-changes/`: what the apps add to the idrive7-apps kit
+- `icons/`, `screenshots/` and `store.json`: what the Store and this page show
