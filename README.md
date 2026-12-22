@@ -59,6 +59,7 @@ A test app for people who write apps for the car.
 
 - **Collect:** runs every check in one go and saves a report.
 - **Guided test:** asks you to do one thing at a time, such as opening a door, and lists the signals that changed.
+- **Wheel and pedals:** checks whether the steering wheel, pedals, paddles and wheel buttons could control a game. It runs only in Park, and stops if the car moves.
 - **Wheel and pedals:** tests, while parked, whether the steering wheel, pedals, paddles and wheel buttons could control a game.
 - **Signals:** shows 248 car signals live, and which of them your car answers.
 - **Lights:** lists the interior lights and can light one at a time, so you can see where it is.
@@ -94,11 +95,10 @@ A test app for people who write apps for the car.
 No commercial games are included. Only use games you have the right to use.
 
 **Good to know**
-- **Known problem:** in the first test in a car, with an older version, games did not start and the app did not fill the screen. Version 0.2.4 should fix this, but it has not been tried in a car yet.
+- **Known problem:** in the test car, games start but run far too slowly to play. This was last checked with version 0.2.7.
 - There is no sound yet.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.
-- The speed in a car has not been measured yet.
 
 ## Privacy
 
