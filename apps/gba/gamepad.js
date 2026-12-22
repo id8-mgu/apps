@@ -6,8 +6,8 @@
  * and the D-pad/stick to GBA keys. This is the simplest kernel interface for a gamepad and needs
  * no extra libraries - plain fs reads, Node-8 friendly.
  *
- * IMPORTANT on-car caveat: on the M2, /dev/input does NOT currently exist (the live profile
- * found only a "Power Button" and no evdev/joydev nodes). So a USB pad will only work once the car
+ * IMPORTANT on-car caveat: on this MGU, /dev/input may not exist (some units expose only a
+ * "Power Button" and no evdev/joydev nodes). So a USB pad will only work once the car
  * actually exposes it as a device node. That needs an on-car check (plug the pad in, look for
  * /dev/input/jsN or /dev/hidrawN, and whether joydev/usbhid modules are loaded). This module is
  * built and ready; it stays dormant and harmless if no device node is present, and activates

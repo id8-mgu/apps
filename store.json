@@ -12,7 +12,7 @@
     },
     "gba": {
       "title": "GBA",
-      "description": "Game Boy Advance emulator for when you are parked. Bring your own games.",
+      "description": "Game Boy Advance emulator for when you are parked. A small game is built in; add your own.",
       "icon": "gba.png"
     }
   }

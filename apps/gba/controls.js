@@ -43,6 +43,7 @@ class Controls {
         this.lastMsg = ''; this.msgT = 0; this.same = 0; this.cyclic = false;
         this.focused = null;            // on-screen button held (press-and-hold cars)
         this.gp = new Set();            // keys currently held on a USB gamepad
+        this.tk = new Set();            // keys currently held by a drawn touch button
         this.held = [];                 // keys currently down
         this.enabled = false;
         this.logged = 0;
@@ -50,6 +51,10 @@ class Controls {
 
     /** a USB controller button/direction changed (gamepad.js) */
     onGamepadKey(bit, down) { if (down) this.gp.add(bit); else this.gp.delete(bit); this.apply(); }
+
+    /** a drawn on-screen button was pressed/released (main.js touch overlay) */
+    onTouchKey(bit, down) { if (bit == null) return; if (down) this.tk.add(bit); else this.tk.delete(bit); this.apply(); }
+    clearTouch() { if (this.tk.size) { this.tk.clear(); this.apply(); } }
 
     knobOn() { return !this.o.knob || this.o.knob() !== 'off'; }
 
@@ -97,6 +102,8 @@ class Controls {
         if (this.focused && BTN[this.focused] != null) keys.push(BTN[this.focused]);
         // USB gamepad held keys
         this.gp.forEach((k) => { if (keys.indexOf(k) < 0) keys.push(k); });
+        // drawn on-screen buttons held
+        this.tk.forEach((k) => { if (keys.indexOf(k) < 0) keys.push(k); });
         return keys;
     }
     apply() {

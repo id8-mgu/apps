@@ -1,109 +1,79 @@
 'use strict';
 /**
- * GBA - a Game Boy Advance emulator on the iDrive, for when you're parked ("Parked only", on by default).
+ * GBA - a Game Boy Advance emulator on iDrive 8, for when you're parked ("Parked only", on by default).
  *
- * You supply your own game files. Put them on the car under the app's data folder:
- *   data/gba/rom/<name>.gba   (the app lists every .gba / .zip there; "Choose game" cycles them)
- * Nothing is bundled. Only use game files you are entitled to.
+ * The whole screen is drawn by the app in the iDrive 8 M house style (view.js): the game in the main view, a
+ * dark-blue page beside it (Play / Games / Controls / Options) and the menu at the driver's edge. A game plays
+ * full screen with the sidebar hidden and the touch buttons on the driver's side; tap Menu to step out, tap the
+ * game to go back in.
  *
- * The emulator core is a GBA core compiled to WebAssembly (gba.wasm, built by build.sh with a C
- * platform shim, src/gba_mgu.c) and driven by gba-core.js, the same way apps/doom runs doomgeneric.
+ * A free homebrew game is built in (roms/). Add your own under the app's data folder:
+ *   data/gba/rom/<name>.gba
+ * Only use game files you are entitled to.
  *
- * Screens:
- *   MAIN  the menu: Play / Choose game / Reset, and the current game + parked status.
- *   GAME  the game alone on the whole screen ("chrome": false). BACK returns to the menu and saves a state.
- *
- * Controls (controls.js): the iDrive knob (push = D-pad, press = A) and the on-screen buttons.
- *
- * The game runs only on GAME, and - with "Parked only" (default) - only while the car stands; when
- * it stops it writes a save state, and Play resumes from there.
+ * The emulator core is mGBA compiled to WebAssembly (gba.wasm) driven by gba-core.js, the way apps/doom runs.
  */
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
-const { Recorder, setImage } = require('./kit/record');
+const { setImage } = require('./kit/record');
 const { Gba, KEY } = require('./gba-core');
 const { Controls } = require('./controls');
 const gamepad = require('./gamepad');
 const Parked = require('./kit/parked');
+const { View } = require('./view');
 
-const W = 1600, H = 520;             // logical canvas (software/standard layout)
-const IMG = 1;                       // image slot for the game framebuffer
-const SLOT = 0;                      // the single auto save-state slot
-const GBA_W = 240, GBA_H = 160;
+const IMG = 1;        // image slot for the game framebuffer
+const SLOT = 0;       // the single auto save-state slot
 
-function listRoms(romDir) {
-    try {
-        return fs.readdirSync(romDir).filter((f) => /\.(gba|zip|agb|bin)$/i.test(f)).sort();
-    } catch (e) { return []; }
+function mkdirp(d) { try { fs.mkdirSync(d, { recursive: true }); } catch (e) { if (e.code !== 'EEXIST') throw e; } }
+function listRoms(dir) { try { return fs.readdirSync(dir).filter((f) => /\.(gba|zip|agb|bin)$/i.test(f)).sort(); } catch (e) { return []; } }
+
+/** copy the built-in homebrew game(s) into the car's rom folder the first time, so there is something to play */
+function seedRoms(romDir, log) {
+    let bundled = [];
+    try { bundled = fs.readdirSync(__dirname).filter((f) => /\.(gba|agb)$/i.test(f)); } catch (e) { return; }
+    bundled.forEach((f) => {
+        const dst = path.join(romDir, f);
+        if (!fs.existsSync(dst)) { try { fs.writeFileSync(dst, fs.readFileSync(path.join(__dirname, f))); log.info('added built-in game ' + f); } catch (e) { log.warn('seed ' + f + ': ' + e.message); } }
+    });
 }
 
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
         const romDir = path.join(ctx.dataDir, 'gba', 'rom');
-        try { fs.mkdirSync(romDir, { recursive: true }); } catch (e) { mkdirp(romDir); }
+        mkdirp(romDir);
+        seedRoms(romDir, log);
 
-        /* ---------- parked only ---------- */
         const parked = Parked.watch(ctx, log);
-        const driving = () => settings.get('parkedOnly') !== false && parked.moving();
 
         /* ---------- the core ---------- */
         const game = new Gba({ wasm: path.join(__dirname, 'gba.wasm'), romDir, dataDir: ctx.dataDir, log });
-        let started = false, err = null, frames = 0, loaded = false;
-        game.onFrame = (px, w, h) => { setImage(IMG, w, h, px); frames++; };
-        game.onDead = (e) => { err = e; ui.open('MAIN'); menu(); };
-        try { game.start(); started = true; } catch (e) { err = e; log.error('gba start', e); }
+        let err = null, frames = 0, loaded = false;
+        let fps = 0, fpsN = 0, fpsT = Date.now();
+        game.onFrame = (px, w, h) => {
+            setImage(IMG, w, h, px); frames++; fpsN++;
+            const now = Date.now();
+            if (now - fpsT >= 500) { fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; }
+        };
+        game.onDead = (e) => { err = e; };
+        try { game.start(); } catch (e) { err = e; log.error('gba start', e); }
 
         /* ---------- rom selection ---------- */
         let roms = listRoms(romDir);
-        let romIdx = 0;
-        // remember the last game across restarts
-        const lastRom = settings.get('_lastRom');
-        if (lastRom && roms.indexOf(lastRom) >= 0) romIdx = roms.indexOf(lastRom);
-        function curRom() { return roms.length ? roms[romIdx % roms.length] : null; }
+        let sel = settings.get('_lastRom');
+        if (!sel || roms.indexOf(sel) < 0) sel = roms.length ? roms[0] : null;
+
         function ensureLoaded() {
-            const r = curRom();
-            if (!r) return false;
-            if (loaded && game.rom === r) return true;
+            if (!sel || err) return false;
+            if (loaded && game.rom === sel) return true;
             frames = 0;
-            loaded = game.loadRom(r);
-            if (loaded) {
-                settings.set('_lastRom', r, 'app');
-                applyFrameskip();
-                if (game.load(SLOT)) log.info('resumed save state'); // resume if one exists
-            }
+            loaded = game.loadRom(sel);
+            if (loaded) { settings.set('_lastRom', sel, 'app'); applyFrameskip(); if (game.load(SLOT)) log.info('resumed save state'); }
             return loaded;
         }
-        function applyFrameskip() {
-            const fs2 = settings.get('frameskip');
-            if (fs2 === 'auto') game.frameskip(0);            // auto handled by pacing in run(); core draws every frame
-            else game.frameskip(Number(fs2) || 0);
-        }
-
-        /* ---------- main menu ---------- */
-        function menu() {
-            roms = listRoms(romDir);
-            let info;
-            if (err) info = 'Emulator stopped: ' + (err.message || err);
-            else if (!roms.length) info = 'No games found. Copy .gba files to data/gba/rom on the car, then reopen.';
-            else if (driving()) info = 'Parked only - the game waits while you drive (Settings: Parked only)';
-            else info = 'Game: ' + (curRom() || '-') + (game.hasSave(SLOT) ? ' (save state ready)' : '');
-            ui.text('BTN_PLAY', game.hasSave(SLOT) ? 'Continue' : 'Play');
-            ui.text('BTN_ROM', roms.length > 1 ? ('Choose game (' + ((romIdx % roms.length) + 1) + '/' + roms.length + ')') : 'Choose game');
-            ui.text('MENU_INFO', info);
-        }
-        ui.onClick('BTN_PLAY', () => { if (!started || err || !roms.length) return; if (ensureLoaded()) ui.open('GAME'); else menu(); });
-        ui.onClick('BTN_ROM', () => {
-            roms = listRoms(romDir);
-            if (!roms.length) return menu();
-            romIdx = (romIdx + 1) % roms.length;
-            loaded = false;                     // load on next Play
-            menu();
-        });
-        ui.onClick('BTN_RESET', () => { if (loaded && !err) { game.reset(); log.info('game reset'); } });
-        menu();
-        setInterval(() => { if (ui.isVisible('MAIN')) menu(); }, 2000);
+        function applyFrameskip() { const f = settings.get('frameskip'); game.frameskip(f === 'auto' ? 0 : (Number(f) || 0)); }
 
         /* ---------- controls ---------- */
         const ctl = new Controls(game, { log, knob: () => settings.get('knob') });
@@ -113,76 +83,76 @@ mgu.run({
             statusRotaryEncoderState: (v) => { if (Date.now() - ccuT > 1000) ctl.raw(v); },
             statusPushButtonsState: () => {},
         }, log).then((s) => log.info('controller ' + (s.error ? 'error: ' + s.error : 'subscribed')));
-        // USB game controller (e.g. a PlayStation pad over USB). Dormant if the car exposes no
-        // joystick device node (see gamepad.js / README). Keys are gated by ctl.enabled, so they
-        // only drive the game while it's on screen and the car is parked.
         try { gamepad.start({ dataDir: ctx.dataDir, log, onKey: (bit, down) => ctl.onGamepadKey(bit, down) }); }
         catch (e) { log.warn('gamepad init: ' + e); }
-        const BTNS = ['BTN_UP', 'BTN_DOWN', 'BTN_LEFT', 'BTN_RIGHT', 'BTN_A', 'BTN_B', 'BTN_L', 'BTN_R', 'BTN_START', 'BTN_SELECT'];
-        BTNS.forEach((b) => {
-            const c = ui.rhmi && ui.rhmi.getByName(b);
-            if (c && c.on) c.on('focus', (ev) => { if (ev && typeof ev.value === 'boolean') ctl.barFocus(b, ev.value); });
-            ui.onClick(b, () => ctl.barClick(b));
-        });
 
-        /* ---------- run while the game screen is up; save when it stops ---------- */
-        const shown = () => ui.isVisible('GAME') && (!ui.hasFocus || ui.hasFocus('GAME'));
+        /* ---------- the view ---------- */
+        const view = new View({
+            get: (k) => settings.get(k),
+            set: (k, v) => settings.set(k, v, 'user'),
+            roms: () => roms,
+            current: () => sel,
+            hasFrame: () => frames > 0,
+            fps: () => fps,
+            hasSave: () => game.hasSave(SLOT),
+            driving: () => settings.get('parkedOnly') !== false && parked.moving(),
+            err: () => (err ? (err.message || String(err)) : null),
+            IMG, ctl,
+            act: {
+                select(name) { sel = name; loaded = false; if (ensureLoaded()) { view.paused = false; view.page = 'Play'; view.crumb = null; } else view.flash('Could not load ' + name); },
+                save() { if (ensureLoaded() && game.save(SLOT)) view.flash('Saved'); },
+                load() { if (ensureLoaded() && game.load(SLOT)) view.flash('Loaded'); else view.flash('No saved state yet'); },
+                reset() { if (ensureLoaded()) { game.reset(); view.flash('Reset'); } },
+            },
+        });
+        ctx.onTouch((p, x, y) => view.touch(p, x, y));
+        ctx.onScroll((dy) => view.scroll(dy));
+
+        // dev-only: preview a given page / full-screen (set GBA_PREVIEW=games|controls|options|full|left)
+        if (process.env.GBA_PREVIEW) {
+            const p = process.env.GBA_PREVIEW.toLowerCase();
+            if (p.indexOf('left') >= 0) settings.set('side', 'left', 'user');
+            if (p.indexOf('knob') >= 0) settings.set('knob', 'on', 'user');
+            if (p.indexOf('full') >= 0) view.paused = false;
+            else if (p.indexOf('games') >= 0) view.page = 'Games';
+            else if (p.indexOf('controls') >= 0) view.page = 'Controls';
+            else if (p.indexOf('options') >= 0) view.page = 'Options';
+        }
+
+        /* ---------- run the core while the game is full screen; save when it stops ---------- */
         let going = false;
         function sync() {
-            const go = started && !err && loaded && shown() && !driving();
-            if (go !== going) {
-                if (!go && shown() && driving()) { log.info('car moving: game paused'); ui.open('MAIN'); }
-                going = go;
-                if (ctx.controller) ctx.controller.grab(go);
-                if (!go) {
-                    ctl.enable(false);
-                    if (game.save(SLOT)) log.info('saved state');
-                    game.pause(true);
-                    menu();
-                } else { game.pause(false); ctl.enable(true); }
+            roms = listRoms(romDir);
+            if (sel && roms.indexOf(sel) < 0) { sel = roms.length ? roms[0] : null; loaded = false; }
+            let run = view.fullscreen();
+            if (run && !loaded) run = ensureLoaded();
+            if (run !== going) {
+                going = run;
+                if (ctx.controller) ctx.controller.grab(run);
+                if (!run) { ctl.enable(false); try { if (game.save(SLOT)) log.info('saved state'); } catch (e) {} game.pause(true); fps = 0; fpsN = 0; fpsT = Date.now(); }
+                else { game.pause(false); ctl.enable(true); }
             }
-            ctl.apply();
             applyFrameskip();
+            ctl.apply();
         }
         setInterval(sync, 200);
         if (ui.onFocus) ui.onFocus(() => sync());
         process.on('exit', () => { try { if (going) game.save(SLOT); } catch (e) {} });
 
-        /* ---------- drawing: the game across the screen ---------- */
-        let sr = null;
-        function geom(availW, availH) {
-            const mode = settings.get('scale');
-            if (mode === 'fill') return { w: availW, h: availH, x: 0, y: 0 };
-            if (mode === 'int') {
-                const k = Math.max(1, Math.floor(Math.min(availW / GBA_W, availH / GBA_H)));
-                const w = GBA_W * k, h = GBA_H * k;
-                return { w, h, x: Math.round((availW - w) / 2), y: Math.round((availH - h) / 2) };
-            }
-            // fit height, keep 3:2
-            const h = availH, w = Math.round(h * GBA_W / GBA_H);
-            return { w, h, x: Math.round((availW - w) / 2), y: 0 };
-        }
+        /* ---------- draw ---------- */
+        let lastSig = null;
         function render() {
-            const cv = ctx.canvas(W, H).clear('#000000');
-            const pl = cv.place;
-            const msg = err ? 'Emulator stopped' : !loaded ? 'Loading...' : !frames ? 'Starting...' : null;
-            if (pl && pl.full) {
-                if (!sr || sr.w !== pl.w || sr.h !== pl.h) sr = new Recorder(pl.w, pl.h);
-                sr.reset();
-                sr.fillRect(0, 0, pl.w, pl.h, '#000000');
-                if (msg) sr.text(msg, pl.w / 2, pl.h / 2, 30, '#ffffff', { align: 'center', font: 'bold' });
-                else { const g = geom(pl.w, pl.h); sr.image(IMG, g.x, g.y, g.w, g.h); }
-                cv.xf(1, 0, 0).append(sr).xf();
-            } else {
-                if (msg) cv.text(msg, W / 2, H / 2, 28, '#ffffff', { align: 'center', font: 'bold' });
-                else { const g = geom(W, H); cv.image(IMG, g.x, g.y, g.w, g.h); }
-            }
-            return ui.image('GAME_GFX', cv);
+            const full = view.fullscreen();
+            if (!full) {
+                const sig = [view.page, view.crumb, view.y, view.paused, sel, roms.length, settings.get('parkedOnly'), settings.get('sound'), settings.get('frameskip'), settings.get('scale'), settings.get('knob'), settings.get('side'), frames > 0, !!err, (view._flashT > Date.now() ? view._flash : '')].join('|');
+                if (sig === lastSig) return null;    // nothing changed: don't repaint the shell
+                lastSig = sig;
+            } else lastSig = null;
+            const cv = ctx.canvas(1440, 382).clear('#000000');
+            view.draw(cv);
+            return ui.image('MAIN_GFX', cv);
         }
-        // draw at 60 fps; the core paces itself (gba-core run())
-        ctx.loop('GAME', 60, render);
+        ctx.loop('MAIN', 60, render);
         log.info('gba app started');
     },
 });
-
-function mkdirp(d) { try { fs.mkdirSync(d); } catch (e) { if (e.code === 'ENOENT') { mkdirp(path.dirname(d)); fs.mkdirSync(d); } else if (e.code !== 'EEXIST') throw e; } }

@@ -1,13 +1,14 @@
 {
   "id": "gba",
   "title": "GBA",
-  "description": "Game Boy Advance emulator for the iDrive, for when you're parked (setting \"Parked only\", on by default). You supply your own game files; nothing is bundled. The game is drawn across the screen; the iDrive controller and the on-screen buttons play it.",
-  "version": "0.1.2",
+  "description": "A Game Boy Advance emulator for iDrive 8, for when you're parked. The game plays full screen; the iDrive knob and the on-screen buttons control it. A free homebrew game is built in; add your own under data/gba/rom.",
+  "version": "0.2.1",
   "vendor": "custom",
   "loggingId": "GBA1",
   "maxDiskUsage": 268435456,
   "iconGlyph": "gba",
   "mguHmi": ["ID7", "ID8"],
+  "autostart": false,
   "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
   "signals": {
     "de.bmw.infotainment.vehicle.Vehicle2": {
@@ -21,76 +22,22 @@
   "screens": [
     {
       "name": "MAIN",
-      "kind": "menu",
-      "title": "GBA",
-      "settings": true,
-      "items": [
-        ["button", "BTN_PLAY", "Play"],
-        ["button", "BTN_ROM", "Choose game"],
-        ["button", "BTN_RESET", "Reset game"],
-        ["text", "MENU_INFO", ""]
-      ]
-    },
-    {
-      "name": "GAME",
       "kind": "canvas",
       "title": "GBA",
-      "chrome": false,
-      "buttons": [
-        ["BTN_UP", "Up"],
-        ["BTN_DOWN", "Down"],
-        ["BTN_LEFT", "Left"],
-        ["BTN_RIGHT", "Right"],
-        ["BTN_A", "A"],
-        ["BTN_B", "B"],
-        ["BTN_L", "L"],
-        ["BTN_R", "R"],
-        ["BTN_START", "Start"],
-        ["BTN_SELECT", "Select"]
-      ]
+      "pageW": 1440
     }
   ],
   "settings": [
-    {"key": "parkedOnly", "label": "Parked only (pauses while driving)", "type": "bool", "default": true},
-    {
-      "key": "frameskip",
-      "label": "Frame skip (raise if the game runs slow)",
-      "type": "choice",
-      "default": "auto",
-      "options": [
-        ["0", "None (full speed only)"],
-        ["1", "Skip 1 (half the frames drawn)"],
-        ["2", "Skip 2"],
-        ["3", "Skip 3"],
-        ["auto", "Auto (keep sound smooth)"]
-      ]
-    },
-    {
-      "key": "scale",
-      "label": "Picture size",
-      "type": "choice",
-      "default": "fit",
-      "options": [
-        ["fit", "Fit height (pixel-sharp, pillarboxed)"],
-        ["fill", "Stretch to full width"],
-        ["int", "Integer only (crisp, smaller)"]
-      ]
-    },
-    {
-      "key": "sound",
-      "label": "Sound",
-      "type": "bool",
-      "default": false
-    },
-    {
-      "key": "knob",
-      "label": "iDrive knob controls",
-      "type": "choice",
-      "default": "dpad",
-      "options": [
-        ["dpad", "Push = D-pad, press = A"],
-        ["off", "Off (use the on-screen buttons only)"]
-      ]
-    }
+    {"key": "parkedOnly", "label": "Parked only", "type": "bool", "default": true},
+    {"key": "sound", "label": "Sound", "type": "bool", "default": false},
+    {"key": "showFps", "label": "Show frame rate", "type": "bool", "default": true},
+    {"key": "frameskip", "label": "Frame skip", "type": "choice", "default": "auto",
+      "options": [["auto", "Auto"], ["0", "None"], ["1", "Skip 1"], ["2", "Skip 2"], ["3", "Skip 3"]]},
+    {"key": "scale", "label": "Picture size", "type": "choice", "default": "fit",
+      "options": [["fit", "Fit height"], ["fill", "Stretch to full width"], ["int", "Integer only"]]},
+    {"key": "knob", "label": "iDrive knob", "type": "choice", "default": "off",
+      "options": [["on", "On"], ["off", "Off"]]},
+    {"key": "side", "label": "Driver's side", "type": "choice", "default": "right",
+      "options": [["right", "Right-hand drive"], ["left", "Left-hand drive"]]}
   ]
 }
