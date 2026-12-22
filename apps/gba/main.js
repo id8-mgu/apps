@@ -22,6 +22,22 @@ const { Controls } = require('./controls');
 const gamepad = require('./gamepad');
 const Parked = require('./kit/parked');
 const { View } = require('./view');
+const fonts = require('./kit/fonts'), carfont = require('./carfont');
+
+// Match the house style: text in Hind (the kit's stand-in), or the car's own BMW font where readable.
+Object.assign(fonts.alias, { label: 'hind', light: 'hindl', bold: 'hind', num: 'hind' });
+const FONT_DIRS = (process.env.GBA_FONT_DIRS ? process.env.GBA_FONT_DIRS.split(':') : ['/var/opt/car-fonts', '/usr/share/didui', '/mnt/dataro/dataro2/hmi/common/font', '/var/opt/cluster-render/fonts', '/usr/share']).map((d) => [d, d === '/usr/share' ? 4 : 2]);
+const FONT_NAMES = ['BMW_TA_LG.otf', 'BMWTALG.ttf', 'BMWTALG.otf', 'BMW_TA_LG.ttf', 'BMW_TA_RG.otf', 'BMWTARG.ttf', 'BMWTNA_LG.otf', 'BMWTNA_RG.otf'];
+function useCarFont(log) {
+    try {
+        const t = Date.now();
+        const f = carfont.find(FONT_DIRS, FONT_NAMES, log);
+        if (!f) { log.info("the car's font was not found: the app's own is used"); return; }
+        fonts.add('car', carfont.bake(carfont.parse(fs.readFileSync(f)), [32, 38, 44]));
+        Object.assign(fonts.alias, { label: 'car', light: 'car', bold: 'car', num: 'car' });
+        log.info("text in the car's font: " + f + ' (' + (Date.now() - t) + ' ms)');
+    } catch (e) { log.warn("the car's font: " + (e && e.message || e)); }
+}
 
 const IMG = 1;        // image slot for the game framebuffer
 const SLOT = 0;       // the single auto save-state slot
@@ -48,6 +64,7 @@ function seedRoms(romDir, log) {
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
+        useCarFont(log);
         const romDir = path.join(ctx.dataDir, 'gba', 'rom');
         mkdirp(romDir);
         seedRoms(romDir, log);
