@@ -1,0 +1,68 @@
+{
+ "id": "cabin_lights",
+ "title": "Cabin lighting",
+ "description": "Every cabin light in its own colour, looks for each drive mode, and lights that react to the car",
+ "version": "0.1.3",
+ "vendor": "custom",
+ "loggingId": "OCLI",
+ "iconGlyph": "ambient",
+ "mguHmi": [
+  "ID8"
+ ],
+ "requires": {
+  "idrive7-renderd": "2.1.18",
+  "mgu-inputgate": "1.1.0"
+ },
+ "autostart": true,
+ "screens": [
+  {
+   "name": "MAIN",
+   "kind": "canvas",
+   "title": "Cabin lighting",
+   "pageW": 1440
+  }
+ ],
+ "signals": {
+  "de.bmw.infotainment.vehicle.CDS": {
+   "_optional": "revs and oil temperature",
+   "statusEngineSpeed2": "rs",
+   "statusEngineTemperature": "rs"
+  },
+  "de.bmw.infotainment.drivingexcitement.FES": {
+   "_optional": "torque, for Boost glow",
+   "statusActualValueTorque2": "rs"
+  },
+  "de.bmw.infotainment.misc.MDrive": {
+   "_optional": "the drive modes",
+   "controlDisplayMSystems": "rs"
+  },
+  "de.bmw.body.Light": {
+   "_optional": "indicators and hazard lights",
+   "StatusFunctionsIndicators": "s"
+  },
+  "de.bmw.body.DoorsWindowsRoofMirrors": {
+   "_optional": "open doors",
+   "CentralLockingSystemAndPanelStatus": "s"
+  },
+  "de.bmw.infotainment.vehicle.Vehicle": {
+   "_optional": "day or night",
+   "statusDayNightChangeOver": "rs"
+  },
+  "de.bmw.infrastructure.VehicleCondition": {
+   "_optional": "the car left: its own lighting back",
+   "VehicleCondition": "s",
+   "vehicleConditionNoCrc": "s"
+  },
+  "de.bmw.infotainment.climate.Climate": {
+   "_optional": "heated and cooled seats",
+   "statusSeatHeatingDR": "rs",
+   "statusSeatHeatingPS": "rs",
+   "statusSeatClimateDR": "rs",
+   "statusSeatClimatePS": "rs"
+  },
+  "de.bmw.body.steeringwheelcomfort.SteeringWheelClimate": {
+   "_optional": "the heated steering wheel",
+   "heatingState": "rs"
+  }
+ }
+}

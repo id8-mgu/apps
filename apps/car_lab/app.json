@@ -2,7 +2,7 @@
   "id": "car_lab",
   "title": "Car Lab",
   "description": "Test bench: live signals, interior lights, control units, the interface catalogue, input, 4G stick and system checks, with a report",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "vendor": "custom",
   "loggingId": "OCLB",
   "iconGlyph": "CL",

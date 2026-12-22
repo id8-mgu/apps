@@ -1,12 +1,19 @@
 {
   "apps": {
+    "cabin_lights": {
+      "title": "Cabin lighting",
+      "description": "Colours, looks and lights that react to the car. Needs IterioDev Comfort.",
+      "icon": "cabin_lights.png"
+    },
     "car_lab": {
       "title": "Car Lab",
-      "description": "Live signals, lights and checks, with a report"
+      "description": "Live signals, lights and checks, with a report",
+      "icon": "car_lab.png"
     },
     "gba": {
       "title": "GBA",
-      "description": "Game Boy Advance emulator for when you are parked. Bring your own games."
+      "description": "Game Boy Advance emulator for when you are parked. Bring your own games.",
+      "icon": "gba.png"
     }
   }
 }

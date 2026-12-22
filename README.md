@@ -8,3 +8,4 @@ Apps for a BMW head unit with iDrive 8.
 GBA uses the mGBA core 0.10.3 (MPL-2.0, https://github.com/mgba-emu/mgba). No games are included.
 Font: Hind (SIL OFL, licence in `kit-changes/`).
 Built on the idrive7-apps kit (https://github.com/cauliflowermossgrape/idrive7-apps), licence in `kit-changes/`.
+The cabin picture in Cabin lighting is a BMW press photo, © BMW AG, and is not covered by any licence here.
