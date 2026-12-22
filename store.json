@@ -1,0 +1,12 @@
+{
+  "apps": {
+    "car_lab": {
+      "title": "Car Lab",
+      "description": "Live signals, lights and checks, with a report"
+    },
+    "gba": {
+      "title": "GBA",
+      "description": "Game Boy Advance emulator for when you are parked. Bring your own games."
+    }
+  }
+}

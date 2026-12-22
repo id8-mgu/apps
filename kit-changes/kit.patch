@@ -1,0 +1,623 @@
+diff --git a/kit/runtime/display.js b/kit/runtime/display.js
+index 385b09a..3aed586 100644
+--- a/kit/runtime/display.js
++++ b/kit/runtime/display.js
+@@ -63,7 +63,7 @@ const HMI7 = {
+     left: 84,                                   // the HMI's back arrow column (x 0..84): kept see-through
+     barTop: 596,                                // top of the HMI's own button bar (its 2 px edge line; body from 600)
+     colEnd: 530,                                // the back arrow column shows the HMI down to here (home, back arrow)
+-    headBg: '#000000',                          // the HMI's title / status strip
++    headBg: '#01090e',                          // the HMI's title / status strip
+     status: { x: 1340, h: 76 },                 // status icons top right (notifications .. clock)
+ };
+ /* iDrive 8 (Hmi8, 2880 x 960; mgu-render tells apps that size there): the app goes in the area under the HMI's
+@@ -88,6 +88,8 @@ const FULL = {
+     // the side margins are trimmed a little, so the content can be scaled up further
+     src: { x: 12, y: 38, w: 1576, h: 482 },
+ };
++// an iDrive 8 look (theme.m8) on iDrive 8's screen: the pages are a menu down the left, as in BMW's own, not a header
++const RAIL = 300;
+ const LAYOUTS = ['full', 'standard'];
+ // FrontCCU by name (the SDK's) or number: the push button pressed, and the tilts (display.js TILT's numbers)
+ const CCU_PRESS = { KEINE_BETAETIGUNG: 0, DREHGEBER_KURZ_GEDRUECKT: 1, DREHGEBER_LANG_GEDRUECKT: 2 };
+@@ -567,7 +569,7 @@ class Display {
+         const he = HMI.status.h ? this.headEnd : W;
+         if (this.own()) {
+             // header (tabs), page and the slim bar: the back column and the status corner stay the HMI's
+-            this.gpu.claim([{ x: hx, y: 0, w: he - hx, h: this.headH() }, { x: hx, y: this.headH(), w: W - hx, h: pl.h - this.headH() }].map(logical));
++            this.gpu.claim([{ x: hx, y: 0, w: he - hx, h: this.headH() }, { x: hx, y: this.headH(), w: W - hx, h: pl.h - this.headH() }].filter((q) => q.h > 0).map(logical));
+             return;
+         }
+         if (!this.onTab || this.tabs.length < 2) { this.gpu.claim([]); return; }
+@@ -629,20 +631,21 @@ class Display {
+             // iDrive 7: the surface covers the whole screen, so the HMI's own bar can't show under the back
+             // arrow column; the page content goes right of that column. iDrive 8: the area under its status bar
+             const a = HMI.area ? this._area(HMI) : { x: 0, y: 0, w: scr.w, h: scr.h };
+-            const w = a.w - HMI.left, h = a.h, src = FULL.src;
++            const rail = this.rail(), w = a.w - HMI.left - rail, h = a.h, src = FULL.src;
+             const ah = h - this.headH() - this.barH();
+             const s = Math.floor(Math.min(w / src.w, ah / src.h) * 1000) / 1000;
+-            pl = {
++            if (this.whole()) pl = { x: a.x, y: a.y, w: a.w, h, full: true, scale: a.w / this.screen.pageW, ox: 0, oy: 0 };
++            else pl = {
+                 x: a.x, y: a.y, w: a.w, h, full: true,
+                 scale: s,
+-                ox: HMI.left + Math.round((w - src.w * s) / 2 - src.x * s),
++                ox: rail ? HMI.left + rail : HMI.left + Math.round((w - src.w * s) / 2 - src.x * s),
+                 oy: Math.round(this.headH() + (ah - src.h * s) / 2 - src.y * s),
+             };
+             // no bar under the page (the kit's, emptied): a page that reaches down (its panels, a sheet: it reads
+             // extra, logical px below the app's 520, G.panel) starts where it does over the slim bar, and its
+             // panels go on down to the screen's bottom; any other stays centred (_reach picks one for each frame)
+             const spare = ah - 2 * PAGE_GAP - src.h * s;
+-            if (!this.barH() && spare > 0) {
++            if (!this.whole() && !this.barH() && spare > 0) {
+                 const top = Math.round(this.headH() + PAGE_GAP - src.y * s);
+                 if (this.screen && this.screen.chrome === false) {
+                     // a screen the app draws whole (a game, in screen pixels): its page right at the top
+@@ -905,16 +908,20 @@ class Display {
+         // compact header in the HMI strip's own black, only as wide as its name, tabs and badges:
+         // right of it the HMI's strip shows through (radio station, phone signal, status icons)
+         const hx = HMI.left - pl.x;
+-        const end = G.header(c, Object.assign({}, t, { bg: HMI.headBg }), hx, 0, HMI.status.x - pl.x - hx, FULL.headH,
++        const whole = this.whole(), rail = this.rail() || whole;     // (whole: no header, no menu of the kit's)
++        const end = rail ? 0 : G.header(c, Object.assign({}, t, { bg: HMI.headBg }), hx, 0, HMI.status.x - pl.x - hx, FULL.headH,
+             this.screen.title || this.spec.title, tb.tabs, tb.sel, tb.badges, true, true);
+         // the HMI's own title is in the strip under the header: a narrower header (a sheet: no tabs) stays
+         // as wide as the app's widest, so none of that title shows beside it
++        if (whole) c.tabRects = [];
++        else if (rail) this._drawRail(c, t, rail, H, tb);
+         if (!this.sheet) this.headMax = Math.max(this.headMax || 0, end);
+         const sx = this.headEnd = Math.min(HMI.status.x - pl.x, Math.ceil(Math.max(end, this.headMax || 0)));
+-        if (sx > end) { c.fillRect(end, 0, sx - end, FULL.headH - 2, HMI.headBg); c.fillRect(end, FULL.headH - 2, sx - end, 2, G.withAlpha('#ffffff', 0.22)); }
++        if (sx > end && !rail) { c.fillRect(end, 0, sx - end, FULL.headH - 2, HMI.headBg); c.fillRect(end, FULL.headH - 2, sx - end, 2, G.withAlpha('#ffffff', 0.22)); }
+         // the tab the controller is on (the kit holds it: Display._ccu)
+         const ft = this.focusTab != null && (!this.sheet || this.sheetHead) && (c.tabRects || []).find((q) => q.i === this.focusTab);
+-        if (ft) {
++        if (ft && rail) { c.fillRect(ft.x, ft.y, ft.w, ft.h, G.withAlpha('#ffffff', 0.08)); c.strokeRoundRect(ft.x + 2, ft.y + 2, ft.w - 4, ft.h - 4, 0, 3, '#ffffff'); }
++        else if (ft) {
+             c.strokeRoundRect(ft.x + 1, ft.y + 7, ft.w - 2, ft.h - 14, 12, 5, G.withAlpha(t.sel || t.accent, 0.28));
+             c.strokeRoundRect(ft.x + 4, ft.y + 10, ft.w - 8, ft.h - 20, 10, 2.5, t.sel || t.accent);
+         }
+@@ -923,7 +930,7 @@ class Display {
+         const age = Date.now() - this.pressedT, pt = onPage(this.focusKey), pp = age < PRESS_MS && onPage(this.pressed);
+         if (pp) {
+             // lit at once and fading; a ring in the selection colour spreading from it and fading (as the Store's)
+-            const px = pp.x * k + pl.ox, py = pp.y * k + pl.oy, pw = pp.w * k, ph = pp.h * k, pr = (pp.r != null ? pp.r : pp.h / 2) * k;
++            const px = pp.x * k + pl.ox, py = pp.y * k + pl.oy, pw = pp.w * k, ph = pp.h * k, pr = (t.m8 ? 0 : pp.r != null ? pp.r : pp.h / 2) * k;
+             const f = age / PRESS_MS, d = (2 + 14 * f) * k;
+             c.roundRect(px, py, pw, ph, pr, G.withAlpha(t.sel || t.accent, 0.35 * (1 - f)));
+             c.strokeRoundRect(px - d, py - d, pw + 2 * d, ph + 2 * d, pr + d, (3 * (1 - f) + 1) * k, G.withAlpha(t.sel || t.accent, 0.7 * (1 - f)));
+@@ -931,18 +938,23 @@ class Display {
+         // the controller on a page that scrolls: a frame round the page; on a list (cv.scroll = { y, bar }) its
+         // scroll bar in the colour of the selection (bar: where the page drew it, so it moves with the list)
+         const sb = this.focusKey === 'scroll' && !this.sheet && this.pageScroll;
+-        if (sb === true) c.strokeRoundRect(hx + 6, FULL.headH + 6, W - hx - 12, H - this.barH() - FULL.headH - 12, 14, 3, G.withAlpha(t.sel || t.accent, 0.8));
++        if (sb === true) c.strokeRoundRect(hx + rail + 6, this.headH() + 6, W - hx - rail - 12, H - this.barH() - this.headH() - 12, rail ? 0 : 14, 3, G.withAlpha(t.sel || t.accent, 0.8));
+         else if (sb && sb.bar) c.roundRect((sb.bar.x - 2) * k + pl.ox, sb.bar.y * k + pl.oy, (sb.bar.w + 4) * k, sb.bar.h * k, (sb.bar.w / 2 + 2) * k, t.sel || t.accent);
+         // the controller's mark: a white ring in a halo of the theme's colour (clear on a filled button too), the button lifted a little
+-        if (pt) {
++        if (pt && t.m8) {       // iDrive 8's own: square, lit blue, a white line round it
++            const fx = pt.x * k + pl.ox, fy = pt.y * k + pl.oy, fw = pt.w * k, fh = pt.h * k;
++            c.fillRect(fx, fy, fw, fh, G.withAlpha('#ffffff', 0.08)); c.strokeRoundRect(fx, fy, fw, fh, 0, 2.5, '#ffffff');
++        } else if (pt) {
+             const S = t.sel || t.accent, fx = pt.x * k + pl.ox, fy = pt.y * k + pl.oy, fw = pt.w * k, fh = pt.h * k, fr = (pt.r != null ? pt.r : pt.h / 2) * k;
+             c.roundRect(fx, fy, fw, fh, fr, G.withAlpha('#ffffff', 0.08));
+             c.strokeRoundRect(fx - 8, fy - 8, fw + 16, fh + 16, fr + 8, 6, G.withAlpha(S, 0.55));
+             c.strokeRoundRect(fx - 4, fy - 4, fw + 8, fh + 8, fr + 4, 2.5, '#ffffff');
+         }
+         // the strip's bottom edge continues under the see-through part
+-        c.fillRect(sx, 0, W - sx, FULL.headH, HMI.headBg);
+-        c.fillRect(sx, FULL.headH - 2, W - sx, 2, G.withAlpha('#ffffff', 0.22));
++        if (!rail) {
++            c.fillRect(sx, 0, W - sx, FULL.headH, HMI.headBg);
++            c.fillRect(sx, FULL.headH - 2, W - sx, 2, G.withAlpha('#ffffff', 0.22));
++        }
+         // slim bar: each label over its HMI button
+         const by = H - this.barH();
+         const btns = this.buttons().map((b) => ({ id: b.id, label: b.label, x: b.x - this.barOff - pl.x, w: b.w }));
+@@ -952,12 +964,27 @@ class Display {
+         // the HMI's status icons and its back arrow column (home button, back arrow) show through;
+         // the column under them is covered, so the HMI's own bar doesn't show at the bottom left, nor the
+         // mark the HMI draws above it when its bar is wider than the screen (eDrive's "Reset drive totals")
+-        c.clip(sx, 0, W - sx, HMI.status.h).clear(0).noclip();
++        if (!rail) c.clip(sx, 0, W - sx, HMI.status.h).clear(0).noclip();
+         if (hx > 0) c.clip(0, 0, hx, HMI.colEnd - pl.y).clear(0).noclip();
+-        drawCredit(c, W - 18, FULL.headH + 17);
++        if (!rail) drawCredit(c, W - 18, FULL.headH + 17);
+         r.xf(1, 0, 0).append(c).xf();
+     }
+ 
++    /** The page menu down the left: an icon (screen.icons: a letter of the 'hmiicons' font per page) and the name. */
++    _drawRail(c, t, w, h, tb) {
++        const n = tb.tabs.length || 1, foot = (tb.badges || []).length ? 44 : 0, step = Math.min(110, Math.floor((h - foot - 8) / n)), ic = this.railIcons || [];
++        c.gradientRect(0, 0, w, h, t.rail || [[0, '#0a2130'], [0.5, '#081a29'], [1, '#071520']]);
++        c.fillRect(w - 1, 0, 1, h, G.withAlpha('#ffffff', 0.07));
++        c.tabRects = [];
++        tb.tabs.forEach((name, i) => {
++            const y = 4 + i * step, on = i === tb.sel, col = on ? t.sel || t.accent : t.text, glyph = ic[i];
++            c.tabRects.push({ i, x: 0, y, w: w - 1, h: step });
++            if (glyph) c.text(glyph, 28, y + step / 2 + 27, 54, col, { font: 'hmiicons', literal: true });
++            c.text(name, ic.length ? 98 : 40, y + step / 2 + 11, 31, col, { font: 'label' });
++        });
++        (tb.badges || []).filter(Boolean).slice(0, 1).forEach((b) => c.text(b.text, 40, h - 16, 25, t[b.color] || b.color || t.warn, { font: 'label' }));
++    }
++
+     refreshLanguage() {
+         this._btns = null;
+         if (this.screen) {
+@@ -996,7 +1023,7 @@ class Display {
+      * bar buttons still exist in the HMI under the surface, for focus and taps, but aren't drawn).
+      */
+     barH() {
+-        if (this.screen && (this.screen.bar === false || this.screen.chrome === false)) return 0;
++        if (this.screen && (this.screen.bar === false || this.screen.chrome === false || this.whole())) return 0;
+         // the kit's bar with nothing left on it (its buttons on the page, Settings a tab): no bar
+         return this.ownable() && !this.buttons().length ? 0 : FULL.barH;
+     }
+@@ -1006,7 +1033,11 @@ class Display {
+         if (this.place) this._place();
+     }
+     /** Header height: 0 for "chrome": false (the app draws the whole screen itself, e.g. a game). */
+-    headH() { return this.screen && this.screen.chrome === false ? 0 : FULL.headH; }
++    headH() { return (this.screen && this.screen.chrome === false) || this.rail() || this.whole() ? 0 : FULL.headH; }
++    /** "pageW": n in app.json, on iDrive 8: the app's page is n wide and fills the app's area, its own menu in it. */
++    whole() { return HMI === HMI8 && !!(this.screen && this.screen.pageW); }
++    /** Width of the page menu at the left (iDrive 8 look on its screen), 0: the pages are in the header. */
++    rail() { return HMI === HMI8 && !this.whole() && this.theme().m8 && !(this.screen && this.screen.chrome === false) ? RAIL : 0; }
+ 
+     /**
+      * The HMI's bar buttons in screen pixels, unscrolled: [{ id, label, x, w }]. Where the kit runs
+diff --git a/kit/runtime/fonts.js b/kit/runtime/fonts.js
+index 38773f5..e734df1 100644
+--- a/kit/runtime/fonts.js
++++ b/kit/runtime/fonts.js
+@@ -9,6 +9,8 @@ const zlib = require('zlib');
+ 
+ const DIR = path.join(__dirname, 'fonts');
+ const families = Object.create(null);
++/** family drawn in place of another, for an app with its own look: { label: 'bsc' } */
++const alias = Object.create(null);
+ 
+ function family(name) {
+     if (families[name] !== undefined) return families[name];
+@@ -24,13 +26,16 @@ function family(name) {
+     return fam;
+ }
+ 
++/** A family made while the app runs (icons read from the car): sizes as in the baked files, alpha a Buffer. */
++function add(name, sizes) { families[name] = sizes; }
++
+ /** Smallest baked size >= requested (downscaling looks better), else largest. */
+ function get(name, size, text) {
+     // Shared supplemental atlases avoid duplicating glyphs in every numeric size.
+     if (text && /[\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\uac00-\ud7ff]/.test(text)) name = 'korean';
+     else if (text && /[\u3000-\u9fff\uff00-\uffef]/.test(text)) name = 'cjk';
+     else if (text && /[\u0400-\u04ff]/.test(text)) name = 'cyrillic';
+-    const fam = family(name) || family('label');
++    const fam = family(alias[name] || name) || family('label');
+     if (!fam) return null;
+     let best = null;
+     for (const f of fam) if (f.size >= size && (!best || f.size < best.size)) best = f;
+@@ -91,4 +96,4 @@ function measure(f, s) {
+     return w;
+ }
+ 
+-module.exports = { get, has, measure, piece, PIECE_H };
++module.exports = { alias, add, get, has, measure, piece, PIECE_H };
+diff --git a/kit/runtime/gauges.js b/kit/runtime/gauges.js
+index 336d46d..19e4920 100644
+--- a/kit/runtime/gauges.js
++++ b/kit/runtime/gauges.js
+@@ -73,7 +73,12 @@ function halo(cv, x, y, w, h, r, c, a, spread) {
+ /** A rounded box lit from below: colour c rising from alpha a0 at the top to a1 at the bottom. */
+ function litUp(cv, x, y, w, h, r, c, a0, a1) { cv.card(x, y, w, h, r, [[0, withAlpha(c, a0)], [1, withAlpha(c, a1)]]); }
+ /** The selected tab: lit from below, its line under the name glowing. */
+-function tabLit(cv, S, x, y, w, h, lw, lh, ly) {
++function tabLit(cv, S, x, y, w, h, lw, lh, ly, line) {
++    if (line) {             // iDrive 8: only a thin line, as wide as the name
++        halo(cv, x + (w - line) / 2, ly, line, lh, 1, S, 0.6, 8);
++        cv.fillRect(x + (w - line) / 2, ly, line, lh, S);
++        return;
++    }
+     litUp(cv, x + 1, y + 6, w - 2, h - 8, 6, S, 0, 0.3);
+     halo(cv, x + w / 2 - lw / 2, ly, lw, lh, lh / 2, S, 0.5, 8);
+     cv.roundRect(x + w / 2 - lw / 2, ly, lw, lh, lh / 2, S);
+@@ -725,7 +730,7 @@ function frame(cv, t, tabs, sel, badges) {
+     cv.fillRect(0, 0, W, BAR_H, t.bg);
+     cv.fillRect(0, 0, W, BAR_H, withAlpha('#ffffff', 0.07));
+     cv.fillRect(0, BAR_H - 1, W, 1, withAlpha('#ffffff', 0.18));
+-    const opt = Object.assign({ align: 'center' }, LABEL);
++    const opt = Object.assign({ align: 'center' }, t.m8 ? { font: 'label' } : LABEL);
+     const live = badges;
+     const labels = (tabs || []).map((n) => labelText(n));
+     const badgesW = live.reduce((a, b) => a + Math.max(24 * 3.5, cv.textWidth(b.text, 18, opt) + 24) + 24 * 0.4, 0);
+@@ -735,9 +740,9 @@ function frame(cv, t, tabs, sel, badges) {
+     labels.forEach((label, i) => {
+         const tw = widths[i], on = i === sel;
+         cv.tabRects.push({ i, x, y: 0, w: tw, h: BAR_H });
+-        if (on) tabLit(cv, S, x, 0, tw, BAR_H, 32, 3, BAR_H - 7);
++        if (on) tabLit(cv, S, x, 0, tw, BAR_H, 32, 3, BAR_H - 5, t.m8 && cv.textWidth(label, 22, opt));
+         cv.text(label, x + tw / 2, 25, 22, on ? t.text : t.dim, opt);
+-        if (i < tabs.length - 1) cv.fillRect(x + tw, 9, 1, BAR_H - 18, withAlpha('#ffffff', 0.12));
++        if (!t.m8 && i < tabs.length - 1) cv.fillRect(x + tw, 9, 1, BAR_H - 18, withAlpha('#ffffff', 0.12));
+         x += tw;
+     });
+     badgeRow(cv, t, W - 16, 6, 24, 18, badges);
+@@ -794,8 +799,8 @@ function header(cv, t, x, y, w, h, title, tabs, sel, badges, flat, compact) {
+ }
+ 
+ function headerCompact(cv, t, x, y, w, h, title, tabs, sel, badges) {
+-    const S = t.sel || t.accent, opt = Object.assign({ align: 'center' }, LABEL);
+-    const bopt = opt;
++    const S = t.sel || t.accent, opt = Object.assign({ align: 'center' }, t.m8 ? { font: 'label' } : LABEL);
++    const bopt = Object.assign({ align: 'center' }, LABEL);
+     const names = (tabs || []).map((n) => labelText(n));
+     const bh = 30, bsize = 17;
+     const bws = (badges || []).map((b) => Math.max(bh * 3.5, cv.textWidth(b.text, bsize, bopt) + bh));
+@@ -822,9 +827,9 @@ function headerCompact(cv, t, x, y, w, h, title, tabs, sel, badges) {
+         const on = i === sel, bw = tw[i];
+         if (tx + bw > x + room) return;
+         cv.tabRects.push({ i, x: tx, y, w: bw, h });
+-        if (on) tabLit(cv, S, tx, y, bw, h, 32, 3, y + h - 9);
++        if (on) tabLit(cv, S, tx, y, bw, h, 32, 3, y + h - (t.m8 ? 16 : 9), t.m8 && cv.textWidth(n, 21, opt));
+         cv.text(n, tx + bw / 2, y + h / 2 + 7, 21, on ? t.text : t.dim, opt);
+-        if (i < names.length - 1) cv.fillRect(tx + bw, y + h * 0.3, 1, h * 0.4, withAlpha('#ffffff', 0.14));
++        if (!t.m8 && i < names.length - 1) cv.fillRect(tx + bw, y + h * 0.3, 1, h * 0.4, withAlpha('#ffffff', 0.14));
+         tx += bw;
+     });
+     if (badgesW) badgeRow(cv, t, tx + 12 + badgesW, y + (h - bh) / 2, bh, bsize, badges);
+diff --git a/kit/runtime/kitpages.js b/kit/runtime/kitpages.js
+index 6d1e2c5..f3111db 100644
+--- a/kit/runtime/kitpages.js
++++ b/kit/runtime/kitpages.js
+@@ -57,6 +57,7 @@ function safeSheet(o) {
+                 return (this.child.draw(r, t) || []).map((q) => Object.assign({}, q, { act: () => Promise.resolve(q.act && q.act()).then((v) => { if (v === 'close') this.child = null; return null; }) }));
+             }
+             r.clear(t.bg);
++            if (t.m8) r.gradientRect(0, 0, 1700, 620, [[0, '#062c43'], [0.3, '#062a41'], [0.6, '#052337'], [1, '#041a2c']]);
+             const last = o.last || {};
+             // left: what happened
+             const x = 40, y = TOP + 8, w = 980, h = BOTTOM - y - 4;
+@@ -138,6 +139,7 @@ function historySheet(settings) {
+         },
+         draw(r, t) {
+             r.clear(t.bg);
++            if (t.m8) r.gradientRect(0, 0, 1700, 620, [[0, '#062c43'], [0.3, '#062a41'], [0.6, '#052337'], [1, '#041a2c']]);
+             const rows = this.rows();
+             this.focus = Math.min(this.focus, rows.length - 1);
+             r.text(note || (rows.length > 1 ? 'The last ' + (rows.length - 1) + ' changes, newest first. Going back is kept here too, so it can be undone.'
+diff --git a/kit/runtime/mgu.js b/kit/runtime/mgu.js
+index e05fd63..f94246f 100644
+--- a/kit/runtime/mgu.js
++++ b/kit/runtime/mgu.js
+@@ -45,6 +45,7 @@ carclock.init(DATA_DIR);
+ 
+ /* ---------------- logging: SDK logger (DLT) + small rotating file ---------------- */
+ const LOG_FILE = path.join(DATA_DIR, SPEC.id + '.log');
++const faults = new (require('./errors').Errors)({ dir: DATA_DIR, app: SPEC.id, version: SPEC.version });
+ const RUN_TAG = Date.now().toString(36);
+ // Drawn frames (the HMI screens' images without the GPU renderer, the home-screen widgets) are written to RAM, not to the
+ // eMMC: /tmp is tmpfs (one mount for every process), and the HMI takes a frame from there as from the app's resource
+@@ -87,6 +88,7 @@ function frameRefused(file, e) {
+     }
+ }
+ function fileLog(level, msg) {
++    try { if (/^(FATAL|ERROR|SDK_ERROR)$/.test(level)) faults.note(level, msg); faults.line(level + ' ' + msg); } catch (e) { /* never in the way of the app */ }
+     try {
+         const st = fs.existsSync(LOG_FILE) ? fs.statSync(LOG_FILE) : null;
+         if (st && st.size > 256 * 1024) fs.renameSync(LOG_FILE, LOG_FILE + '.1');
+@@ -127,7 +129,7 @@ let safeBoot = null;
+ process.on('uncaughtException', (e) => { fileLog('FATAL', 'uncaught: ' + (e && e.stack || e)); if (safeBoot) safeBoot.fail(e); process.exit(1); });
+ // the app's memory in MB: rss, the JS heap used / held, and outside the heap (Buffers: pictures, frames)
+ const memNow = () => { const m = process.memoryUsage(), mb = (x) => Math.round((x || 0) / 1048576); return 'rss=' + mb(m.rss) + 'MB heap=' + mb(m.heapUsed) + '/' + mb(m.heapTotal) + 'MB external=' + mb(m.external) + 'MB'; };
+-process.on('exit', (code) => fileLog(code ? 'FATAL' : 'INFO', 'exit code ' + code + ' ' + memNow()));
++process.on('exit', (code) => { fileLog(code ? 'FATAL' : 'INFO', 'exit code ' + code + ' ' + memNow()); if (faults.timer) faults.write(); });
+ 
+ /* ---------------- settings (persisted in data/settings.json) ---------------- */
+ class Settings {
+@@ -757,6 +759,8 @@ async function runInner(impl) {
+     } catch (e) { log.info('memory level: ' + (e && e.message || e)); }
+     // safe boot (safeboot.js): two failed starts in a row and this one is safe mode: no background work, the
+     // settings' defaults in memory only, a page saying what failed
++    // (app.json's "reports": the address of the maker's service; without one nothing is ever sent)
++    const reports = new (require('./reports').Reports)({ url: process.env.MGU_REPORTS || SPEC.reports || '', dir: DATA_DIR, app: SPEC.id, version: SPEC.version, faults, log }).start();
+     safeBoot = new SafeBoot(DATA_DIR);
+     const boot = safeBoot.begin();
+     if (boot.safe) log.warn('safe mode: ' + boot.fails + ' failed starts in a row, the last ' + (boot.last && boot.last.step) + ': ' + (boot.last && boot.last.error));
+@@ -805,9 +809,11 @@ async function runInner(impl) {
+     const ui = new Ui(app);
+     const display = new Display(ui, log, SPEC, settings, () => themes.theme(settings.get('theme')));
+     ui.display = display;
++    reports.hmi = ui.id8 ? 'ID8' : 'ID7';
++    ui.onVisible((name, v) => { if (v) reports.opened(); });
+     display.frontCcu(require('./signals'));
+     const ctx = {
+-        app, ui, settings, log, spec: SPEC, dataDir: DATA_DIR, display, widget, background,
++        app, ui, settings, log, spec: SPEC, dataDir: DATA_DIR, display, widget, background, reports,
+         signals: require('./signals'),
+         /**
+          * onPanic(fn): fn(true, by) when Stop all is pressed in any app (at once if it is on already), fn(false) when
+@@ -853,6 +859,8 @@ async function runInner(impl) {
+         sheet(sh) { return display.openSheet(sh); },
+         /** hideButton(id): leave bar button id out where the kit runs the screen (its job is on the page there). */
+         hideButton(id) { display.hideButton(id); },
++        /** the page menu's icons (iDrive 8 look): a letter of the 'hmiicons' font per page, the settings last */
++        railIcons(list) { display.railIcons = list; },
+         /**
+          * onScroll(fn): fn(dy) scrolls a page drawn with cv.scroll = true by dy px (+ = further down), from a
+          * finger dragged on it or the controller turned while on it; returns false when already at that end.
+diff --git a/kit/runtime/record.js b/kit/runtime/record.js
+index 6d98ffd..50758d3 100644
+--- a/kit/runtime/record.js
++++ b/kit/runtime/record.js
+@@ -125,6 +125,14 @@ class Recorder {
+         this.images.add(id);
+         this.n += 7; return this;
+     }
++    /** Pixel image `id` over a rect in mgu-render's own dialect (premultiplied, filtered; r: corner radius). Only where the kit runs the screen (cv.own); software playback skips it. */
++    picture(id, x, y, w, h, r) {
++        if (!imageById.has(id) || !(w > 0 && h > 0)) return this;
++        this._grow(7); const f = this.f, i = this.n;
++        this.u[i] = OP.IMAGE; f[i + 1] = x; f[i + 2] = y; f[i + 3] = w; f[i + 4] = h; f[i + 5] = r || 0; this.u[i + 6] = id;
++        this.images.add(id);
++        this.n += 7; return this;
++    }
+     clear(c) { this._grow(2); this.u[this.n++] = OP.CLEAR; this.u[this.n++] = pack(c || [0, 0, 0, 0]); return this; }
+ 
+     fillRect(x, y, w, h, c) {
+diff --git a/kit/runtime/renderd.js b/kit/runtime/renderd.js
+index c08c225..6c9d200 100644
+--- a/kit/runtime/renderd.js
++++ b/kit/runtime/renderd.js
+@@ -36,7 +36,7 @@ const E = { READY: 101, TICK: 102, ERROR: 103, STATS: 104, CCU: 105 };
+ const CLAIM = 9, TOUCH = 105, CLOSED = 106;
+ // mgu-render/1 (mgu-store native/mgu-render/PROTOCOL.md)
+ const X = { MODE: 0x4d520001, GRAB: 0x4d520002, WHEEL: 0x4d520006, READY: 0x4d520101, STATE: 0x4d520102, CCU: 0x4d520103 };
+-const X_MODE_LAYER = 1;
++const X_MODE_LAYER = 1, X_IMAGE = 10;
+ 
+ function msg(type, payload) {
+     const len = payload ? payload.length : 0;
+@@ -334,12 +334,11 @@ class RenderClient extends EventEmitter {
+     }
+     /** upload a pixel image when this connection hasn't got its current version */
+     _ensureImage(id) {
+-        if (this.native) { if (!this.imgWarned) { this.imgWarned = true; this.log.warn('renderd: pixel images need the upstream dialect'); } return; }
+         const im = rec.imageById.get(id);
+         if (!im || !im.data) return;
+         if (this.sent.image.get(id) === im.ver) return;
+         const n = im.w * im.h * 4, b = this._imageBuf(8 + 12 + n);
+-        b.writeUInt32LE(M.IMAGE, 0); b.writeUInt32LE(12 + n, 4);
++        b.writeUInt32LE(this.native ? X_IMAGE : M.IMAGE, 0); b.writeUInt32LE(12 + n, 4);     // (mgu-render's own: 10, premultiplied, at most 1024 a side)
+         b.writeUInt32LE(id, 8); b.writeUInt32LE(im.w, 12); b.writeUInt32LE(im.h, 16);
+         Buffer.from(im.data.buffer, im.data.byteOffset, n).copy(b, 20);
+         this._write(b);
+diff --git a/kit/runtime/sheet.js b/kit/runtime/sheet.js
+index 7884e6c..49ec0ce 100644
+--- a/kit/runtime/sheet.js
++++ b/kit/runtime/sheet.js
+@@ -28,6 +28,11 @@ const ROW_H = 66, GAP = 8;
+ function pill(r, t, x, y, w, h, label, on, opts) {
+     const o = opts || {}, S = t.sel || t.accent;
+     const c = o.color || S;
++    if (t.m8) {
++        if (on) r.fillRect(x, y, w, h, c); else { r.fillRect(x, y, w, h, '#011e2e'); r.strokeRoundRect(x + 0.5, y + 0.5, w - 1, h - 1, 0, 1, o.color || '#2b516f'); }
++        r.text(label, x + w / 2, y + h / 2 + 8, 23, on ? '#ffffff' : o.color || '#ffffff', { align: 'center' });
++        return;
++    }
+     r.roundRect(x, y, w, h, h / 2, on ? withAlpha(c, 0.9) : withAlpha('#ffffff', 0.08));
+     if (!on) r.strokeRoundRect(x, y, w, h, h / 2, 1.5, withAlpha(o.color || '#ffffff', o.color ? 0.7 : 0.22));
+     r.text(label, x + w / 2, y + h / 2 + 9, 24, on ? '#ffffff' : o.color || t.text, { align: 'center', font: 'bold', spacing: 1 });
+@@ -74,10 +79,13 @@ function list(r, t, key, rows, focus, y0, controller) {
+         const y = y0 + i * (ROW_H + GAP) - sy;
+         if (y + ROW_H < y0 || y > bottom) return;
+         const x = 40, w = W - 80, on = i === focus && controller;
+-        r.roundRect(x, y, w, ROW_H, 14, on ? withAlpha(S, 0.22) : withAlpha('#ffffff', 0.05));
+-        if (on) r.strokeRoundRect(x, y, w, ROW_H, 14, 2, S);
++        const sl = ROW_H * 0.577;
++        if (t.m8) {         // iDrive 8: a flat row with a hairline under it, the chosen one blue with a slanted end
++            if (on) { r.rampRect(x, y, w - sl, ROW_H, 0, ['#166db8', '#135c9b', '#0e4b7d', '#0b3c63', '#0a385a']); r.fill([[x + w - sl, y], [x + w, y], [x + w - sl, y + ROW_H]], '#0a385a'); } else r.fillRect(x, y + ROW_H + GAP / 2, w, 1, '#2b516f');
++        } else r.roundRect(x, y, w, ROW_H, 14, on ? withAlpha(S, 0.22) : withAlpha('#ffffff', 0.05));
++        if (on && !t.m8) r.strokeRoundRect(x, y, w, ROW_H, 14, 2, S);
+         const cy = y + ROW_H / 2;
+-        let right = x + w - 28;
++        let right = x + w - (t.m8 ? 44 : 28);
+         if (row.kind === 'toggle') { toggle(r, t, right - 76, cy - 19, row.on); right -= 100; } else if (row.kind === 'more') { chevron(r, t, right - 9, cy, t.dim); right -= 34; } else if (row.kind === 'radio') {
+             r.circle(right - 15, cy, 15, row.on ? S : withAlpha('#ffffff', 0.25));
+             r.circle(right - 15, cy, row.on ? 6 : 12, row.on ? '#ffffff' : t.bg);
+@@ -85,7 +93,7 @@ function list(r, t, key, rows, focus, y0, controller) {
+         }
+         const vw = row.value != null ? Math.min(560, r.textWidth(String(row.value), 26)) : 0;
+         // (row.color: a row of the kit's own that must stand out, e.g. Stop all in red)
+-        if (row.color) r.roundRect(x, y, 8, ROW_H, 4, row.color);
++        if (row.color && !t.m8) r.roundRect(x, y, 8, ROW_H, 4, row.color);
+         if (row.value != null) r.text(fit(r, row.value, 26, 560), right, cy + 9, 26, row.color || (row.on && row.kind === 'radio' ? t.text : t.dim), { align: 'right' });
+         r.text(fit(r, row.label, 28, right - vw - 40 - (x + 28)), x + 28, cy + 10, 28, row.color || t.text, row.color ? { font: 'bold' } : undefined);
+         rects.push({ i, x, y: Math.max(y, y0), w, h: Math.min(y + ROW_H, bottom) - Math.max(y, y0) });
+@@ -159,6 +167,7 @@ function listSheet(settings, title, opts) {
+                 try { return (this.child.draw(r, t) || []).map((q) => Object.assign({}, q, { act: () => this.fromChild(q.act && q.act()) })); } catch (e) { this.child = null; throw e; }
+             }
+             r.clear(t.bg);
++            if (t.m8) r.gradientRect(0, 0, 1700, 620, [[0, '#062c43'], [0.3, '#062a41'], [0.6, '#052337'], [1, '#041a2c']]);
+             const rows = this.rows();
+             // a switch that hid settings below the focus ("when"): the focus stays on the list
+             if (!this.open) this.focus = Math.min(this.focus, rows.length - 1);
+@@ -242,6 +251,7 @@ function cardSheet(spec) {
+         focus: 0, controller: false, onClose: null,
+         draw(r, t) {
+             r.clear(t.bg);
++            if (t.m8) r.gradientRect(0, 0, 1700, 620, [[0, '#062c43'], [0.3, '#062a41'], [0.6, '#052337'], [1, '#041a2c']]);
+             const targets = [];
+             const actions = get('actions') || [];
+             this.focus = Math.max(-1, Math.min(this.focus, actions.length - 1));
+diff --git a/kit/runtime/themes.js b/kit/runtime/themes.js
+index f9ea5b3..90b739b 100644
+--- a/kit/runtime/themes.js
++++ b/kit/runtime/themes.js
+@@ -25,6 +25,15 @@ const THEMES = {
+         bar: '#a8101c', hang: '#ef2b2d', sel: '#ef2b2d', selText: '#ffffff', marker: '#ef2b2d',
+         hotRamp: ['#1f5fd0', '#3d9bff', '#3d9bff', '#c04cdc', '#ef2b2d'],
+     },
++    // iDrive 8's own menus, colours measured on its screens (gauges.js and sheet.js draw flat rows and plain tabs for it)
++    m8: {
++        name: 'iDrive 8', m8: true,
++        bg: '#041a2c', panelTop: '#062c43', panelBottom: '#041c2e', panelEdge: '#2b516f',
++        tab: '#ffffff', track: '#0b3c63', tick: '#5c6f7d', text: '#ffffff', dim: '#718899',
++        accent: '#166db8', accent2: '#22a2f2', ok: '#00dd00', warn: '#ffd200', crit: '#ff0000', cold: '#22a2f2',
++        glow: '#166db855', stripes: ['#166db8'], oil: '#fd2e2f', bar: '#166db8', sel: '#22a2f2', selText: '#ffffff',
++        marker: '#ffffff', ramp: ['#0a385a', '#166db8', '#22a2f2'], hotRamp: ['#166db8', '#22a2f2', '#fd2e2f'],
++    },
+     ice: {
+         name: 'Ice White',
+         bg: '#050607', panelTop: '#1a1c20', panelBottom: '#0d0e10', panelEdge: '#2e3138',
+diff --git a/kit/tools/bake_fonts.py b/kit/tools/bake_fonts.py
+index 53c173b..83c6ad1 100644
+--- a/kit/tools/bake_fonts.py
++++ b/kit/tools/bake_fonts.py
+@@ -31,6 +31,9 @@ FAMILIES = {
+     'num':   ('Ubuntu[wdth,wght].ttf', (75, 500), [(40, TEXT), (64, DIGITS), (96, DIGITS), (150, DIGITS)]),
+     'light': ('Ubuntu[wdth,wght].ttf', (85, 300), [(32, TEXT), (64, TEXT), (110, DIGITS)]),
+     'gear':  ('Ubuntu[wdth,wght].ttf', (75, 700), [(200, GEAR), (300, GEAR)]),
++    # Car Lab's iDrive 8 look: Hind (SIL OFL 1.1, fonts/OFL-Hind.txt), the free face nearest to BMW's own
++    'hind': ('Hind-Regular.ttf', None, [(24, TEXT), (32, TEXT), (44, TEXT)]),
++    'hindl': ('Hind-Light.ttf', None, [(44, TEXT), (96, TEXT)]),
+     'gear_barlow': ('Barlow-SemiBold.ttf', None, [(200, GEAR), (300, GEAR)]),
+ }
+ 
+@@ -54,6 +57,8 @@ def bake(fname, var, size, charset):
+             bbox = font.getbbox(ch, anchor='ls')       # relative to baseline
+         except Exception:
+             continue
++        if ord(ch) > 126 and bytes(font.getmask(ch)) == bytes(font.getmask('\U000F0000')):
++            continue        # not in this font
+         adv = font.getlength(ch)
+         w, h = max(0, bbox[2] - bbox[0]), max(0, bbox[3] - bbox[1])
+         if w and h:
+diff --git a/kit/tools/build.py b/kit/tools/build.py
+index a7cfb39..18283b7 100644
+--- a/kit/tools/build.py
++++ b/kit/tools/build.py
+@@ -610,9 +610,7 @@ def check_catalog_glyphs(font_dir, catalogs):
+ 
+ def build(app_id, language='en', preview_only=False):
+     language = normalize_language(language)
+-    if not preview_only and not all(os.path.isfile(os.path.join(SDK, name)) for name in ('index.js', 'package.json')):
+-        raise SystemExit('BMW oap-sdk is missing. Extract it from your own head unit with kit/tools/extract_sdk.js, '
+-                         'or use --preview-only for an offline preview (no installable package).')
++    defer_sdk = not all(os.path.isfile(os.path.join(SDK, name)) for name in ('index.js', 'package.json'))   # the car's installer makes it
+     adir = os.path.join(APPS, app_id)
+     spec = json.load(open(os.path.join(adir, 'app.json'), encoding='utf-8'))
+     spec = localize_spec(spec, language)
+@@ -666,6 +664,8 @@ def build(app_id, language='en', preview_only=False):
+     # impl.background runs then, without screens
+     if spec.get('autostart'):
+         pkg['mguAppStartType'] = 'autostart'
++    if spec.get('reports'):
++        pkg['mguInternet'] = True    # the Store's internet, for the maker's reports (kit/runtime/reports.js)
+     json.dump(pkg, open(os.path.join(src, 'package.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
+     json.dump(manifest, open(os.path.join(src, 'manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
+     shutil.copy(os.path.join(KIT, 'platform', 'permissions.json'), os.path.join(src, 'permissions.json'))
+@@ -713,7 +713,7 @@ def build(app_id, language='en', preview_only=False):
+         json.dump(missing, open(os.path.join(src, 'javascript', 'kit', 'missing-interfaces.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
+     if app_id != 'redline':
+         # Barlow is only the gear on Redline's HUD layouts: other apps don't carry its atlas
+-        for name in ('gear_barlow.json', 'OFL-Barlow.txt'):
++        for name in ('gear_barlow.json', 'OFL-Barlow.txt') + (() if app_id in ('car_lab', 'cabin_lights') else ('hind.json', 'hindl.json', 'OFL-Hind.txt')):
+             p = os.path.join(src, 'javascript', 'kit', 'fonts', name)
+             if os.path.exists(p):
+                 os.remove(p)
+@@ -769,7 +769,7 @@ def build(app_id, language='en', preview_only=False):
+             body = file.read()
+         with open(entry, 'wb') as file:
+             file.write(comment.encode('utf-8') + body)
+-    rt_spec = {k: spec.get(k) for k in ('id', 'title', 'version', 'screens', 'settings', 'config', 'startWidget')}
++    rt_spec = {k: spec.get(k) for k in ('id', 'title', 'version', 'screens', 'settings', 'config', 'startWidget', 'reports')}
+     rt_spec['stateIds'] = state_ids
+     json.dump(rt_spec, open(os.path.join(src, 'javascript', 'kit', 'app-spec.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
+     locale = {'language': language, 'strings': load_locale(language)}
+@@ -786,8 +786,11 @@ def build(app_id, language='en', preview_only=False):
+     if preview_only:
+         print('%s %s: offline preview in %s (NO SDK, NOT INSTALLABLE)' % (app_id, ver, stage))
+         return
+-    shutil.copy(os.path.join(SDK, 'index.js'), os.path.join(src, 'node_modules', 'oap-sdk', 'index.js'))
+-    shutil.copy(os.path.join(SDK, 'package.json'), os.path.join(src, 'node_modules', 'oap-sdk', 'package.json'))
++    if defer_sdk:
++        shutil.rmtree(os.path.join(src, 'node_modules'), ignore_errors=True)
++    else:
++        shutil.copy(os.path.join(SDK, 'index.js'), os.path.join(src, 'node_modules', 'oap-sdk', 'index.js'))
++        shutil.copy(os.path.join(SDK, 'package.json'), os.path.join(src, 'node_modules', 'oap-sdk', 'package.json'))
+ 
+     # --- rhmiData: package format (inside source/) and installed format ---
+     icon = spec['id'] + '_icon.png'
+diff --git a/kit/tools/emu.js b/kit/tools/emu.js
+index 2c50717..5443654 100644
+--- a/kit/tools/emu.js
++++ b/kit/tools/emu.js
+@@ -157,6 +157,15 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
+     '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.map': 'application/json' };
+ // another site's page in the browser (Origin) or a DNS name pointed at 127.0.0.1 (Host) gets nothing
+ const ours = (req) => HOSTS.indexOf(String(req.headers.host)) >= 0 && (!req.headers.origin || HOSTS.some((h) => req.headers.origin === 'http://' + h));
++/** the page for iDrive 8's screen: its size, and a picture of the real HMI (EMU_FRAME) behind the app's area */
++const id8Page = (f, d) => {
++    const n = path.basename(f);
++    if (n === 'emu-app.js') return Buffer.from(d.toString('utf8').replace('const W = 1920, H = 720;', 'const W = 2880, H = 960;'));
++    if (n === 'index.html') return Buffer.from(d.toString('utf8').replace('width="1920" height="720"', 'width="2880" height="960"'));
++    if (n === 'emu.css') return Buffer.from(d.toString('utf8').replace('aspect-ratio: 1920 / 720', 'aspect-ratio: 2880 / 960').replace('calc(100cqw / 1920)', 'calc(100cqw / 2880)') +
++        '\n#hmi { background: #000 url(/hmi8.png) 0 0 / 100% 100% no-repeat !important; }\n#hmi > * { display: none !important; }\n');
++    return d;
++};
+ const server = http.createServer((req, res) => {
+     const fail = (code) => { res.writeHead(code, { 'content-type': 'text/plain' }); res.end(String(code)); };
+     try {
+@@ -167,14 +176,14 @@ const server = http.createServer((req, res) => {
+         // an app's tile icon: /icon/<id>.png, for the ids in apps/ only
+         const ic = /^\/icon\/([A-Za-z0-9_-]+)\.png$/.exec(u);
+         if (ic && listApps().indexOf(ic[1]) < 0) { fail(404); return; }
+-        const f = ic ? path.join(ROOT, 'apps', ic[1], 'icon.png') : u === '/bg' && BG ? BG : path.join(WEB, u === '/' ? 'index.html' : path.normalize(u).replace(/^([/\\])+/, ''));
+-        if (!ic && f !== BG && f.indexOf(WEB + path.sep) !== 0) { fail(403); return; }
++        const f = ic ? path.join(ROOT, 'apps', ic[1], 'icon.png') : u === '/bg' && BG ? BG : u === '/hmi8.png' && process.env.EMU_FRAME ? process.env.EMU_FRAME : path.join(WEB, u === '/' ? 'index.html' : path.normalize(u).replace(/^([/\\])+/, ''));
++        if (!ic && f !== BG && f !== process.env.EMU_FRAME && f.indexOf(WEB + path.sep) !== 0) { fail(403); return; }
+         fs.readFile(f, (e, d) => {
+             if (e) { fail(404); return; }
+             // (cross-origin isolated: a finer performance.now() for the draw times; everything the page loads is from here)
+             res.writeHead(200, { 'content-type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store',
+                 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp' });
+-            res.end(d);
++            res.end(ID8 ? id8Page(f, d) : d);
+         });
+     } catch (e) { fail(500); }
+ });
+@@ -204,8 +213,9 @@ const X = { MODE: 0x4d520001, GRAB: 0x4d520002, PIXMAP: 0x4d520003, PIXELS: 0x4d
+ // shortest payload per type (bytes), as kit/renderd/src/main.c checks them; shorter: "bad message"
+ const MIN = { 2: 28, 3: 4, 4: 12, 5: 8, 6: 12, 8: 4, 9: 4, 10: 4, 11: 4, 12: 4, 13: 8, 14: 4 };
+ MIN[X.MODE] = 4; MIN[X.GRAB] = 4; MIN[X.PIXMAP] = 20; MIN[X.PIXELS] = 4; MIN[X.PALETTE] = 4 + 768;
+-const SCREEN = { w: 1920, h: 720 };
+-const BACK_COL = { w: 84, h: 530, head: 76 };   // the HMI's home (in its strip) and back arrow column: must match display.js HMI.left / colEnd / status.h
++const ID8 = process.env.EMU_HMI === 'ID8';       // iDrive 8's 2880 x 960 screen: its status strip above the app, its climate bar below
++const SCREEN = ID8 ? { w: 2880, h: 960 } : { w: 1920, h: 720 };
++const BACK_COL = ID8 ? { w: 0, h: 0, head: 0 } : { w: 84, h: 530, head: 76 };   // the HMI's home (in its strip) and back arrow column: must match display.js HMI.left / colEnd / status.h
+ const T0 = Date.now();
+ let R = null;                                   // the app's connection
+ let pageFps = 60;
+@@ -283,7 +293,7 @@ function handle(c, type, p, whole) {
+         if (f.slice(1).indexOf('proto=mgu-render/1') >= 0) {
+             c.dialect = 'native';
+             // version 1, layer mode, caps: touch routing (if on) | controller gate | pixmaps; no embed; app area; pixmap side; 60 Hz
+-            toApp(msg(X.READY, [1, 1, (c.touch ? 1 : 0) | 2 | 8, 0, 0, 0, 0, 108, 82, 1790, 638, 2048, 60000]));
++            toApp(msg(X.READY, [1, 1, (c.touch ? 1 : 0) | 2 | 8, 0, 0, 0, 0].concat(ID8 ? [0, 76, 2880, 764] : [108, 82, 1790, 638], [2048, 60000])));
+         }
+         toApp(msg(E.READY, [4, SCREEN.w, SCREEN.h, c.touch ? 1 : 0]));
+         appLog('info', 'renderer: ' + c.app + ' connected' + (c.dialect ? ', mgu-render/1' : ''));
+diff --git a/kit/tools/hu-stub.js b/kit/tools/hu-stub.js
+index 4f069e2..c886cc0 100644
+--- a/kit/tools/hu-stub.js
++++ b/kit/tools/hu-stub.js
+@@ -91,6 +91,7 @@ function headUnit(stage, o) {
+         // as mgu.js: the app's own rows at the bottom of the drawn settings
+         settingsRow(row) { if (row && row.label) hu.settingsRows.push(row); },
+         hideButton(id) { display.hideButton(id); },
++        railIcons(list) { display.railIcons = list; },
+         onScroll(fn) { display.onScroll = fn; },
+         onLayout(fn) { display.onLayout(fn); },
+         controller: { grab(on) { display.grab(on); }, onInput(fn) { display.onCcu = fn; } },

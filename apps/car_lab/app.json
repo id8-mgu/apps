@@ -1,0 +1,486 @@
+{
+  "id": "car_lab",
+  "title": "Car Lab",
+  "description": "Test bench: live signals, interior lights, control units, the interface catalogue, input, 4G stick and system checks, with a report",
+  "version": "0.13.0",
+  "vendor": "custom",
+  "loggingId": "OCLB",
+  "iconGlyph": "CL",
+  "mguHmi": [
+    "ID8"
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.18",
+    "mgu-inputgate": "1.1.0"
+  },
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "its rows on the Signals page",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "its rows on the Signals page",
+      "statusRangeTankStatus": "rs",
+      "statusBordcomputerAverage": "rs",
+      "statusBordcomputerTravelData": "rs",
+      "statusDisplayElectricalPowerDistribution": "rs",
+      "displayRangeElectricVehicle": "rs",
+      "statusBordcomputerElectricData": "rs",
+      "statusConsumptionAverageElectricVehicle": "rs",
+      "statusKombiSelection": "rs",
+      "statusShowTimeDate": "rs",
+      "timeDateUTC": "rs",
+      "statusActiveCCMessage": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "_optional": "its rows on the Signals page",
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs",
+      "statusBattery2": "rs",
+      "statusEngineStatus": "rs",
+      "datenFahrdynamiksensorErweitert": "rs",
+      "statusHandBrake": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "its rows on the Signals page",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs",
+      "statusInjectionVolume": "rs",
+      "statusPushButtonMSA2": "rs",
+      "statusYawVelocityVehicle": "rs",
+      "statusIndicate": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "its rows on the Signals page",
+      "statusNewCurrentUnitsStatusExt": "rs",
+      "statusDayNightChangeOver": "rs",
+      "chargingStatus2": "rs",
+      "displayChargingCurrentLimit2": "rs",
+      "lastStateCallCharging": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "its rows on the Signals page",
+      "statusCarSpeed2": "rs",
+      "statusVehiclePartType": "rs",
+      "statusLightStatus": "rs",
+      "statusOilDipstick2": "rs",
+      "statusVehicleMass": "rs",
+      "highVoltageStorageInfoToExternal": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "its rows on the Signals page",
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusVehicleDynamicEngine": "rs",
+      "displaySportPowertrain": "s",
+      "statusActualValueTorque2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "statusDSCSwitchHMI": "rs",
+      "statusVehicleDynamicEngineMaxValue": "rs",
+      "operationPaddleSwitch": "s",
+      "statusElectricVehicleDriveSystemState": "rs"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "_optional": "its rows on the Signals page",
+      "basicDataSet": "s"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "its rows on the Signals page",
+      "ExteriorTemperature": "s",
+      "UnitBN2020": "rs"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "its rows on the Signals page",
+      "statusTyreTemperature": "rs",
+      "statusTyrePressure": "rs",
+      "statusTargetTyrePressure": "rs",
+      "statusTyreState": "rs",
+      "statusAvailableTypeTyreList": "rs",
+      "statusFrontAxleTyre": "rs",
+      "statusRearAxleTyre": "rs",
+      "statusSummerTyre": "rs",
+      "statusWinterTyre": "rs",
+      "statusTyresStatus": "rs"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "its rows on the Signals page",
+      "statusMSystem": "rs",
+      "dataDisplayGearbox": "s",
+      "controlDisplayMSystems": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "its rows on the Signals page",
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s",
+      "Range": "s"
+    },
+    "de.bmw.infotainment.checkcontrol.CheckControlMaster": {
+      "_optional": "its rows on the Signals page",
+      "basicList": "rs"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "_optional": "its rows on the Signals page",
+      "ccList": "rs",
+      "newCCMessage": "rs",
+      "cbsDataServiceList": "rs",
+      "cbsDataSBA": "rs"
+    },
+    "de.bmw.body.interiorillumination.AmbientLight": {
+      "_optional": "its rows on the Signals page",
+      "ambientLightActive": "rs",
+      "brightnessAmbientLight": "rs",
+      "currentInteriorLightProfile": "rs",
+      "alertsAmbientLightActive": "rs",
+      "brightnessAmbientContourLine": "rs",
+      "chargingStagingActive": "rs",
+      "currentProgram": "rs",
+      "dimmedWhileDrivingAtNight": "rs",
+      "incomingCallAmbientLightActive": "rs",
+      "ipaAmbientLightActive": "rs",
+      "lockUnlockAmbientLightActive": "rs",
+      "loudspeakerAmbientLightActive": "rs",
+      "mModeAmbientLightActive": "rs",
+      "smartbarAmbientLightActive": "rs",
+      "startupInteriorLightProfile": "rs",
+      "welcomeGoodbyeAmbientLightActive": "rs",
+      "wirelessChargingAmbientLightActive": "rs"
+    },
+    "de.bmw.infotainment.misc.ComfortFunctionIuK": {
+      "_optional": "its rows on the Signals page",
+      "statusAmbientLightInteriorColour": "rs"
+    },
+    "de.bmw.body.Light": {
+      "_optional": "its rows on the Signals page",
+      "StatusFunctionsIndicators": "s",
+      "StatusFunctionsIndicators2": "s",
+      "IndicatorSteeringColumn": "s",
+      "IndicatorSteeringColumnComplete": "s"
+    },
+    "de.bmw.body.DoorsWindowsRoofMirrors": {
+      "_optional": "its rows on the Signals page",
+      "CentralLockingSystemAndPanelStatus": "s",
+      "CentralLockingAndDoorLock": "s",
+      "CentralLockingSystemAndPanelStatus2": "s",
+      "ExteriorMirrors": "s",
+      "statusTailgate": "rs"
+    },
+    "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "Main_Instance",
+      "waypoints": "rs",
+      "currentRoad": "rs",
+      "activeRouteChange": "rs",
+      "currentLaneGuiding": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "Main_Instance",
+      "finalDestinationInfo": "rs",
+      "nextDestinationInfo": "rs",
+      "allDestinationsInfo": "rs",
+      "guidanceState": "rs",
+      "guidingProvider": "rs",
+      "currentRoad": "rs",
+      "travelledDistance": "rs",
+      "travelledTime": "rs",
+      "conclusiveDart": "rs",
+      "currentLaneGuiding": "rs",
+      "nextIntersection": "rs",
+      "currentTrafficSituation": "rs"
+    },
+    "de.bmw.infotainment.navigation.navigationstatus.NavigationStatus": {
+      "_optional": "its rows on the Signals page",
+      "currentLocation": "rs"
+    },
+    "de.bmw.infotainment.vehicle.TPMSInternalData": {
+      "_optional": "its rows on the Signals page",
+      "statusWheelTypeChange": "rs",
+      "tpmsCalibrationData": "rs",
+      "tpmsErfsActualTireData": "rs",
+      "qrCodeData": "rs",
+      "tyreDataRadioReceiver": "rs",
+      "tpmsInternalLastValues": "rs"
+    },
+    "de.bmw.infotainment.climate.Climate2": {
+      "_optional": "its rows on the Signals page",
+      "statusAirConditionParkFunctions": "rs",
+      "statusTemperatureInside": "rs",
+      "statusAirConditionDRStatus": "rs",
+      "statusAirConditionPSStatus": "rs",
+      "statusACFront": "rs",
+      "statusActualValuePowerACCompressor": "rs",
+      "statusACFrontFunctions": "rs"
+    },
+    "de.bmw.infotainment.climate.Climate": {
+      "_optional": "its rows on the Signals page",
+      "statusSeatAutoClimateDR": "rs",
+      "statusSeatAutoClimatePS": "rs",
+      "statusSeatHeatingDR": "rs",
+      "statusSeatHeatingPS": "rs",
+      "statusACFront": "rs",
+      "statusSeatHeatingDRR": "rs",
+      "statusSeatHeatingPSR": "rs"
+    },
+    "de.bmw.body.steeringwheelcomfort.SteeringWheelClimate": {
+      "_optional": "its rows on the Signals page",
+      "heatingState": "rs"
+    },
+    "de.bmw.infotainment.controlelements.SteeringWheelPushButton": {
+      "_optional": "its rows on the Signals page",
+      "statusSearchSwitch1": "rs",
+      "operationSteerWheelFAV": "rs",
+      "operationSteerWheelFC": "rs",
+      "statusAudioVolumeButton": "rs",
+      "statusPTTButton1": "rs",
+      "statusRotaryPress": "rs",
+      "statusRotarySteps": "rs",
+      "statusSpecialFunctionButton": "rs",
+      "statusSpecialFunctionButton2": "rs",
+      "statusSteerWheelFCLED": "rs",
+      "statusTelephoneButton": "rs"
+    },
+    "de.bmw.infotainment.climate.climatemaster.ClimateMaster": {
+      "_optional": "its rows on the Signals page",
+      "statusSteeringWheelHeating": "rs",
+      "statusAvailableSteeringWheelHeating": "rs",
+      "statusAirCondAC": "rs",
+      "statusClimateSystemOn": "rs",
+      "statusAirCondMaxAC": "rs",
+      "statusTemperature": "rs",
+      "statusAirBlowLevel": "rs",
+      "statusSeatClimateHeating": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs",
+      "trackProgress": "rs",
+      "menu": "rs",
+      "mainMenuMetadata": "rs",
+      "coverArt": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    },
+    "de.bmw.infotainment.controlelements.FrontCCU": {
+      "_optional": "its rows on the Signals page",
+      "statusRotaryEncoderState": "rs",
+      "statusPushButtonsState": "rs"
+    },
+    "de.bmw.powertrain.AcceleratorPedal": {
+      "_optional": "its rows on the Signals page",
+      "AngleAcceleratorPedal": "s"
+    },
+    "de.bmw.chassis.SteeringAngle": {
+      "_optional": "its rows on the Signals page",
+      "ActualSteeringAngleDriver": "s",
+      "actualSteeringAngleDriverNoCRC": "s"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_optional": "its rows on the Signals page",
+      "functionalLibraryData": "rs"
+    },
+    "de.bmw.infotainment.displaydata.DisplayDataServer2": {
+      "_optional": "its rows on the Signals page",
+      "functionalLibraryData": "rs"
+    },
+    "de.bmw.powertrain.Powertrain": {
+      "_optional": "its rows on the Signals page",
+      "ActualValueRPMWheel": "s",
+      "dataDisplayGearboxSecure": "s",
+      "WheelMomentDrive4": "s"
+    },
+    "de.bmw.chassis.VehicleModel": {
+      "_optional": "its rows on the Signals page",
+      "LaneSlope": "s",
+      "MassVehicle": "s"
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "_optional": "its rows on the Signals page",
+      "StabilizationManagement": "s",
+      "StandStillFunction": "s"
+    },
+    "de.bmw.infotainment.connectivity.telephony.ConnectivityAggregator": {
+      "_optional": "its rows on the Signals page",
+      "aggregatedCallState": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment": {
+      "_optional": "its rows on the Signals page",
+      "statusPowerRelativRecuperation": "rs",
+      "statusReasonPowerUpCombustionEngine": "rs",
+      "statusPowerTrainSailing": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "_optional": "its rows on the Signals page",
+      "displayPowerDrive": "s",
+      "displayPowerDrive2": "s",
+      "statusBatteryTemperature": "rs",
+      "statusChargeOfBatteryHybrid": "rs",
+      "statusPowerRelativHybrid": "rs",
+      "statusOperatingModeHybrid": "rs"
+    },
+    "de.bmw.infotainment.lsc.LSCDataSink": {
+      "_optional": "its rows on the Signals page",
+      "statusHighVoltageStorage": "s"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic": {
+      "_optional": "its rows on the Signals page",
+      "averageConsumption": "rs",
+      "currentConsumption": "rs",
+      "bcDataAll": "rs"
+    },
+    "de.bmw.dass.driverassistanceapplications.LateralCollisionAvoidance": {
+      "_optional": "its rows on the Signals page",
+      "lateralCollisionAvoidanceQualifiers": "s"
+    },
+    "de.bmw.infotainment.vehicle.Charging": {
+      "_optional": "its rows on the Signals page",
+      "statusChargingCable": "rs",
+      "displayChargingStatus": "s",
+      "lastStateCallCharging": "s"
+    },
+    "de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "Main_Instance",
+      "registeredViews": "rs"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic3": {
+      "_optional": "its rows on the Signals page",
+      "bcDataAll": "rs"
+    },
+    "de.bmw.infotainment.ConsumptionHistory3": {
+      "_optional": "its rows on the Signals page",
+      "resetOption": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "HMI_CID",
+      "currentTimeZone": "rs",
+      "currentDisplayLanguage": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmicontext2.HMIContext2": {
+      "_optional": "its rows on the Signals page",
+      "currentDisplayLanguage": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediasource.MediaSource": {
+      "_optional": "its rows on the Signals page",
+      "activeSourceId": "rs",
+      "sources": "rs"
+    },
+    "de.bmw.dass.GapVehicleAhead": {
+      "_optional": "its rows on the Signals page",
+      "GapVehicleDrivingAhead": "s",
+      "DataFrontVehicle": "s",
+      "DataFrontVehicleExtended": "s"
+    },
+    "de.bmw.dass.DisplayForesight": {
+      "_optional": "its rows on the Signals page",
+      "displayForesight": "s"
+    },
+    "de.bmw.infotainment.navigation.trafficwidget.TrafficWidget": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "Main_Instance",
+      "trafficLineForActiveGuidedRoute": "rs",
+      "trafficWidgetPanel": "rs"
+    },
+    "de.bmw.infotainment.ConditionBasedServicesLegacy": {
+      "_optional": "its rows on the Signals page",
+      "cBSMessageParticleFilter": "s"
+    },
+    "de.bmw.infotainment.navigation.positioning.Positioning": {
+      "_optional": "its rows on the Signals page",
+      "_instances": "Main_Instance",
+      "currentLocation": "rs"
+    },
+    "de.bmw.infotainment.GPSData": {
+      "_optional": "its rows on the Signals page",
+      "GPSPositionCAN": "rs",
+      "GPSPositionExtendedCAN": "rs"
+    },
+    "de.bmw.infotainment.ControllerElements": {
+      "_optional": "its rows on the Signals page",
+      "ZBETouchFrontSide": "rs"
+    },
+    "de.bmw.body.interiorillumination.flexlight.FlexLight": {
+      "_optional": "its rows on the Signals page",
+      "coneStatusList": "rs",
+      "flexLightDriverSyncActive": "rs",
+      "flexLightPermanentOffActive": "rs",
+      "interiorLightActive": "rs"
+    },
+    "de.bmw.body.interiorillumination.DimmingInteriorIllumination": {
+      "_optional": "its rows on the Signals page",
+      "controlDimming": "s",
+      "statusDimmingSwitch": "s"
+    },
+    "de.bmw.body.interiorillumination.InteriorLightDimming": {
+      "_optional": "its rows on the Signals page",
+      "brightnessCockpit": "rs"
+    },
+    "de.bmw.infotainment.misc.SeatFunction": {
+      "_optional": "its rows on the Signals page",
+      "operationSeatMenuDR": "s",
+      "operationSeatMenuPS": "s",
+      "statusRequestMMIDisplay": "rs",
+      "statusSeatAdjustment": "rs",
+      "statusSeatAdjustmentDR": "rs",
+      "statusSeatAdjustmentPS": "rs",
+      "statusSeatBackInterlockDR": "s",
+      "statusSeatBackInterlockPS": "s"
+    },
+    "de.bmw.body.windowmaster.WindowLifter": {
+      "_optional": "its rows on the Signals page",
+      "windowMovement": "s",
+      "windowOpeningWidth": "s",
+      "windowStatus": "s"
+    },
+    "de.bmw.body.windowmaster.WindowLifterMaster": {
+      "_optional": "its rows on the Signals page",
+      "windowStatus": "rs"
+    },
+    "de.bmw.body.Wiper": {
+      "_optional": "its rows on the Signals page",
+      "rainSensorWiperSpeed": "s",
+      "wiper": "s",
+      "wiperSteeringColumn": "s"
+    },
+    "de.bmw.infrastructure.occupantmodel.SeatInformation": {
+      "_optional": "its rows on the Signals page",
+      "seatOccupancyStatusForEachSeat": "rs"
+    },
+    "de.bmw.dass.BeltContactSeatOccupancy": {
+      "_optional": "its rows on the Signals page",
+      "StatusActivationSeatbeltReminder": "rs",
+      "StatusBeltContactSeatOccupying": "s"
+    },
+    "de.bmw.body.drivinglight.LightswitchOperation": {
+      "_optional": "its rows on the Signals page",
+      "mainLightswitchState": "rs"
+    },
+    "de.bmw.body.Light2": {
+      "_optional": "its rows on the Signals page",
+      "indicatorSteeringColumn": "s",
+      "lampExterior": "s",
+      "lampExterior2": "s",
+      "lowBeam": "rs",
+      "statusFunctionsIndicatorsEth": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Car Lab",
+      "pageW": 1440
+    }
+  ]
+}
