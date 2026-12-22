@@ -7,9 +7,8 @@
  * RuntimeDirectory), and apps can see it (his apps connect to it).
  *
  * Comfort running for the seats alone (its ambient off) leaves the lights to this app: o.comfort is true only while
- * Comfort runs AND its ambient is on, or its settings cannot be read (then, as before, this app stands aside). Its
- * data.json is read, not its socket: a connection makes it ask the seat modules again, and its last client leaving
- * stops a seat move.
+ * Comfort runs AND its ambient is on. Comfort says so itself once this app is connected (tell()); before that its
+ * data.json is read. That switch stays on when the Ambient Light app is removed: Comfort goes on setting its colours.
  *
  *   const o = new Others({ log }); o.start();
  *   o.comfort -> true while Comfort runs with its ambient on        o.running -> Comfort runs at all
@@ -25,12 +24,15 @@ const EVERY_MS = 10000;
 class Others extends EventEmitter {
     constructor(o) {
         super();
-        this.log = o && o.log; this.comfort = false; this._timer = null;
+        this.log = o && o.log; this.comfort = false; this.told = null; this._timer = null;
     }
 
     start() { this.check(); this._timer = setInterval(() => this.check(), EVERY_MS); return this; }
 
     stop() { clearInterval(this._timer); }
+
+    /** what Comfort itself says over its socket (comfort.js), which counts before its file: { on } or null */
+    tell(a) { this.told = a ? a.on : null; this.check(); }
 
     /** Comfort's ambient: true (on: its colour or its drive-mode colours), false (off), null (cannot be read) */
     static lightsOn() {
@@ -44,8 +46,9 @@ class Others extends EventEmitter {
     check() {
         let running = false;
         try { running = fs.statSync(COMFORT_SOCK).isSocket(); } catch (e) { /* not running */ }
-        const lights = running ? Others.lightsOn() : false;
-        const on = running && lights !== false;
+        const lights = !running ? false : this.told !== null ? this.told : Others.lightsOn();
+        // settings that cannot be read are no proof: Comfort says it itself once this app is connected
+        const on = running && lights === true;
         if (running !== this.running && this.log) {
             if (running) this.log.info('IterioDev\'s Comfort tool is running');
             else if (this.running !== undefined) this.log.info('IterioDev\'s Comfort tool is no longer running');
@@ -54,9 +57,7 @@ class Others extends EventEmitter {
         if (on === this.comfort) return;
         this.comfort = on;
         if (this.log) {
-            if (on) this.log.warn(lights === null
-                ? 'IterioDev\'s Comfort tool is running and its settings cannot be read: it may write the ambient lights too, so this app stands aside'
-                : 'IterioDev\'s Comfort tool writes the ambient lights (its own colour or its drive-mode colours are on), so the colours jump between the two apps');
+            if (on) this.log.warn('IterioDev\'s Comfort tool writes the ambient lights (its own colour or its drive-mode colours are on), so the colours jump between the two apps');
             else this.log.info('IterioDev\'s Comfort tool no longer writes the ambient lights');
         }
         this.emit('change');

@@ -44,16 +44,18 @@ function background(bg) {
     const model = new Model(saved.state);
     const write = () => { timer = null; try { fs.writeFileSync(file + '.new', JSON.stringify({ state: model.s, lights: known })); fs.renameSync(file + '.new', file); } catch (e) { log.warn('state.json: ' + e.message); } };
     const changed = () => { if (!timer) timer = setTimeout(write, 1000); };
-    const driver = new Driver({ model, link: comfort.connect(log), log, known, retryMs: +process.env.CABIN_RETRY_MS || 4000 });
+    const link = comfort.connect(log), driver = new Driver({ model, link, log, known, retryMs: +process.env.CABIN_RETRY_MS || 4000 });
     driver.on('known', (l) => { known = l; changed(); });
     const others = new Others({ log }).start();
+    let held = false;
+    link.onAmbient((a) => { others.tell(a); if (held && a && !a.on && !a.lit) driver.refresh(); if (a) held = a.on || a.lit; });
     model.start(Date.now());
     changed();
     car.listen(signals, model, log, (key) => { if (key === 'away') { log.info(model.car.away ? 'the car was left' : 'the car is in use'); if (!model.car.away) { model.start(Date.now()); changed(); } } });
     if (bg.onPanic) bg.onPanic((on) => { driver.panic = on; });
     setInterval(() => model.tick(Date.now()), 50);
     driver.run();
-    return { model, driver, others, changed };
+    return { model, driver, others, changed, link };
 }
 
 mgu.run({
@@ -63,13 +65,14 @@ mgu.run({
         useCarFont(log);
         const view = new View({
             model, changed: b.changed, writeMs: () => driver.writeMs, status: () => driver.why,
-            conflict: () => (others.comfort ? 'Ambient Light by IterioDev' : driver.overridden ? 'Another app, most likely Ambient Config,' : null),
+            driver, comfortOn: () => others.comfort, comfortOff: () => b.link.ambientOff(),
+            conflict: () => (others.comfort ? 'IterioDev Comfort' : driver.overridden ? 'Another app, most likely Ambient Config,' : null),
             recheck: () => { others.check(); return others.comfort ? Promise.resolve(true) : driver.recheck(); },
         });
         const render = () => { const cv = ctx.canvas(1440, 382).clear('#000000'); view.draw(cv); return ui.image('MAIN_GFX', cv); };
         ctx.onTouch((p, x, y) => view.touch(p, x, y));
         ctx.onScroll((dy) => view.scroll(dy));
-        ui.onVisible((name, v) => { if (name === 'MAIN') { driver.watching = v; if (!v) { model.preview = ''; view.pickFor = ''; view.drop = false; } } });
+        ui.onVisible((name, v) => { if (name === 'MAIN') { driver.watching = v; if (!v) { model.preview = ''; view.pickFor = ''; view.drop = false; view.leaveRoof(); } } });
         driver.watching = ui.isVisible ? !!ui.isVisible('MAIN') : false;
         ctx.loop('MAIN', 15, render);
         Promise.resolve(render()).then(() => log.info('first frame done')).catch((e) => log.warn('first render: ' + (e && e.stack || e)));

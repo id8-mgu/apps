@@ -9,7 +9,9 @@ const net = require('net');
 const SOCK = process.env.CAR_LAB_COMFORT || '/run/iteriodev-comfort/ctl.sock';
 
 function connect(log) {
-    let sock = null, buf = '', id = 0, wait = {}, chain = Promise.resolve();
+    let sock = null, buf = '', id = 0, wait = {}, chain = Promise.resolve(), told = null;
+    /** Comfort says at each change what its own ambient light does: { on: its colours are set, lit: it holds the lights }; null = not known */
+    const tell = (a) => { if (told) told(a); };
     const failAll = (why) => { const w = wait; wait = {}; Object.keys(w).forEach((k) => w[k].no(new Error(why))); };
     function open() {
         if (sock) return Promise.resolve(sock);
@@ -19,7 +21,7 @@ function connect(log) {
             s.setEncoding('utf8');
             s.on('connect', () => { up = true; sock = s; buf = ''; ok(s); });
             s.on('error', (e) => { if (!up) no(new Error(e.code === 'ENOENT' || e.code === 'ECONNREFUSED' ? 'IterioDev Comfort is not running' : 'Comfort: ' + (e.code || e.message))); });
-            s.on('close', () => { if (sock === s) { sock = null; failAll('Comfort closed the connection'); } });
+            s.on('close', () => { if (sock === s) { sock = null; tell(null); failAll('Comfort closed the connection'); } });
             s.on('data', (d) => {
                 buf += d;
                 if (buf.length > 1e6) { s.destroy(); return; }
@@ -28,6 +30,8 @@ function connect(log) {
                     const l = buf.slice(0, n); buf = buf.slice(n + 1);
                     let m = null;
                     try { m = JSON.parse(l); } catch (e) { continue; }
+                    const a = m && m.state && m.state.ambient, set = a && a.settings;
+                    if (set) tell({ on: set.on === true || !!(set.modes && set.modes.on === true), lit: a.lit === true });
                     const r = m && m.diag, w = r && wait[r.id];
                     if (!w) continue;
                     delete wait[r.id];
@@ -53,6 +57,10 @@ function connect(log) {
             return b.slice(3);
         }),
         light: (bus, bytes) => send(0x40, 0x2e, [bus.write >> 8, bus.write & 255].concat(bytes), 5000),
+        /** fn({ on, lit } | null) whenever Comfort tells */
+        onAmbient: (fn) => { told = fn; },
+        /** Comfort's own colours off (its Ambient Light app's switch, which stays on when that app is removed). Only ever on the owner's press */
+        ambientOff: () => open().then((s) => { s.write(JSON.stringify({ op: 'ambient', settings: { on: false, modes: { on: false } } }) + '\n'); }),
         close: () => { if (sock) sock.destroy(); },
     };
 }

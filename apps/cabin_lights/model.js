@@ -4,7 +4,8 @@
  * revs, doors ...) and the options. Pure: a state, a car, a clock in; a colour per light out. No I/O.
  * A colour is [hue 0-359, strength 0-100, brightness 0-100]; brightness is the lamp's own, sent apart from the colour.
  */
-// locs: the light modules (lin.js) behind each one. The roof's is a guess (0x15), to be tried in the car. The door M
+// locs: the light modules (lin.js) behind each one. The roof's is a guess (0x15) that did nothing on
+// the car (2026-12-22): Options, Find the roof light looks for the real one (state roofAt). The door M
 // panels (0x51 0x52 0x55 0x56) have fixed colours: never written.
 const L = [
     { id: 'pHandle', g: 'doors', side: 'P', x: 0, name: 'Passenger door handle', loc: 0x0e, at: 1.1 },
@@ -42,8 +43,8 @@ const FX = { solid: ['Steady', 'The lights stay on your colour.'], breathing: ['
     wave: ['Wave', 'The lights brighten one after the other, across the cabin.'] };
 // what is kept on the car (state.json)
 const fresh = () => ({ z: wearing(() => BLUE), look: '', anim: 'solid', speed: 50, to: VIOLET, byMode: false, modeLook: Object.assign({}, DEFLOOK),
-    live: { warm: true, rev: false, boost: false, redline: true, sport: true, seats: true }, al: { turn: true, door: true, hazard: true, welcome: true, night: false, dayoff: false },
-    white: true, off: false, startWith: '', lhd: false, mine: [], count: 0 });
+    live: { warm: false, rev: false, boost: false, redline: false, sport: false, seats: false }, al: { turn: false, door: false, hazard: false, welcome: false, night: false, dayoff: false },
+    v: 2, roofAt: null, white: false, off: false, startWith: '', lhd: false, mine: [], count: 0 });
 
 const isC = (c) => Array.isArray(c) && c.length === 3 && c.every((v) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 360);
 const isZ = (z) => !!z && typeof z === 'object' && L.every((l) => isC(z[l.id]));
@@ -52,6 +53,9 @@ function restore(o) {
     const s = fresh();
     if (!o || typeof o !== 'object') return s;
     if (isZ(o.z)) s.z = every((l) => o.z[l.id].slice());
+    // before 0.1.6 (no v) most of these were on without being chosen: they start again from off, once
+    if (o.v !== 2) o = Object.assign({}, o, { white: false, live: null, al: null });
+    if (Array.isArray(o.roofAt) && (o.roofAt[0] === 0 || o.roofAt[0] === 1) && o.roofAt[1] >= 1 && o.roofAt[1] <= 26) s.roofAt = [o.roofAt[0], o.roofAt[1] | 0];
     ['byMode', 'white', 'off', 'lhd'].forEach((k) => { if (typeof o[k] === 'boolean') s[k] = o[k]; });
     ['live', 'al'].forEach((k) => Object.keys(s[k]).forEach((q) => { if (o[k] && typeof o[k][q] === 'boolean') s[k][q] = o[k][q]; }));
     const move = (a, b) => { if (FX[a.anim]) b.anim = a.anim; if (a.speed >= 0 && a.speed <= 100) b.speed = a.speed; if (isC(a.to)) b.to = a.to.slice(); return b; };

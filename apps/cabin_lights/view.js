@@ -46,6 +46,7 @@ class View {
         this.open('colour');
     }
     open(page) {
+        this.leaveRoof();
         this.page = page; this.fx = this.naming = this.resetting = this.startPick = this.drop = false; this.name = ''; this.y = 0; this.max = 0; this.drag = null;
         this.m.preview = ''; this.pickFor = '';
     }
@@ -128,12 +129,16 @@ class View {
         cv.fillRect(x - 6, y - 4, w + 12, h + 12, '#00000070');
         cv.fillRect(x, y, w, h, '#052337'); cv.strokeRoundRect(x, y, w, h, 0, 1, LINE); cv.fillRect(x, y, w, 2, HEAD);
         this.t('Another app is changing your lights', x + 22, y + 36, 22, TEXT);
-        this.wrap(busy ? 'Checking the lights...' : name + (this.popState === 'still' ? ' is still changing them.' : ' is setting its own colours.') + ' Turn off its colours first, then press Check again.', x + 22, y + 68, 18, '#c6d8e4', w - 44, 24);
+        const ctl = this.o.comfortOn && this.o.comfortOn();
+        this.wrap(busy ? (ctl ? 'Turning them off...' : 'Checking the lights...') : ctl ? 'IterioDev Comfort is still setting colours for its Ambient Light app, even if you removed that app.' : name + (this.popState === 'still' ? ' is still changing them.' : ' is setting its own colours.') + ' Turn off its colours first, then press Check again.', x + 22, y + 68, 18, '#c6d8e4', w - 44, 24);
         const by = y + h - 64, bw = (w - 54) / 2;
         cv.fillRect(x + 22, by + 45, bw, 1, LINE); this.t('Close', x + 22 + bw / 2, by + 29, 18, TEXT, { align: 'center' });
-        this.lit(x + 32 + bw, by, bw, 46, 14, TABLIT); this.t('Check again', x + 32 + bw * 1.5, by + 29, 18, TEXT, { align: 'center' });
+        this.lit(x + 32 + bw, by, bw, 46, 14, TABLIT); this.t(ctl ? 'Turn them off' : 'Check again', x + 32 + bw * 1.5, by + 29, 18, TEXT, { align: 'center' });
         this.tap(x + 22, by, bw, 46, 'pop-close', () => { this.popState = 'closed'; });
-        if (!busy) this.tap(x + 32 + bw, by, bw, 46, 'pop-check', () => { this.popState = 'busy'; return this.o.recheck().then((on) => { this.popState = on ? 'still' : ''; }); });
+        if (!busy) this.tap(x + 32 + bw, by, bw, 46, 'pop-check', () => {
+            this.popState = 'busy';
+            if (ctl) return this.o.comfortOff().catch(() => {}).then(() => new Promise((r) => setTimeout(r, 6000))).then(() => { if (this.popState === 'busy') this.popState = ''; });
+            return this.o.recheck().then((on) => { this.popState = on ? 'still' : ''; }); });
         this.tap(x, y, w, h, 'pop-none', () => {});
     }
     drawMenu(x) {
@@ -154,7 +159,7 @@ class View {
         parts.forEach((p, i) => { if (i) { this.chev(tx + 13, 20.5, 0.85, HEAD, 1.5); tx += 26; } tx += this.fit(p, tx, 26.5, 18, HEAD, x + PW - 20 - tx); });
     }
     back() {
-        if (this.naming) { this.naming = false; this.name = ''; } else if (this.fx) this.fx = false; else if (this.pickFor) { this.pickFor = this.m.preview = ''; } else { this.resetting = this.startPick = false; }
+        if (this.naming) { this.naming = false; this.name = ''; } else if (this.fx) this.fx = false; else if (this.pickFor) { this.pickFor = this.m.preview = ''; } else { this.resetting = this.startPick = false; this.leaveRoof(); }
         this.y = 0;
     }
     tabs(list, y) {
@@ -314,7 +319,23 @@ class View {
         this.head(['Reactive']);
         this.list(Object.keys(LIVE).map((k) => { const o = k in s.live ? s.live : s.al; return { key: k, label: LIVE[k][0], about: LIVE[k][1], box: true, on: o[k], lit: this.lastLive === k, run: () => { o[k] = !o[k]; this.lastLive = k; this.changed(); } }; }));
     }
+    leaveRoof() { if (this.roofPage) { this.roofPage = false; this.o.driver.roofStop(); } }
+    drawRoof() {
+        const d = this.o.driver, t = d.test && !d.test.stop ? d.test : null, go = (label, about) => ({ key: 'roofgo', label, about, run: () => { d.roofStart(); } });
+        this.head(['Options', 'Find the roof light'], true);
+        if (!t) { this.list([go('Start', 'Takes a minute or two')], 'Do this parked, in the dark. Some lights turn green, and you say if the roof is one of them.'); return; }
+        if (t.stage === 'busy') { this.list([{ key: 'roofwait', label: 'Changing the lights', about: 'Wait a moment' }], 'Look up at the roof, front and back.'); return; }
+        if (t.stage === 'ask') {
+            this.list([{ key: 'roofyes', label: 'Yes', about: 'The roof is green', run: () => d.roofAnswer(true) }, { key: 'roofno', label: 'No', about: 'The roof is not green', run: () => d.roofAnswer(false) }],
+                'Question ' + t.n + '. Is the roof green, front or back? Other lights may be green too.');
+            return;
+        }
+        const R = { found: ['Roof light found', 'Roof now changes with your colours'], together: ['Roof light not separate', 'It only changes with all the lights together'],
+            none: ['Roof light not found', 'This app cannot reach it'], error: ['Not finished', 'The lights did not answer'] }[t.result];
+        this.list([{ key: 'roofdone', label: R[0], about: R[1] }, go('Try again', 'Starts from the first question')]);
+    }
     drawOptions() {
+        if (this.roofPage) { this.drawRoof(); return; }
         const m = this.m, s = m.s, run = (k, fn) => () => { this.lastOpt = k; fn(); this.changed(); };
         if (this.startPick) {
             this.head(['Options', 'Start with'], true);
@@ -327,6 +348,7 @@ class View {
         this.list([{ key: 'off', label: 'Cabin lighting', about: s.off ? "BMW's own lighting is on" : 'This app sets your lights', note: s.off ? 'Off' : 'On', box: true, on: !s.off, run: run('off', () => { s.off = !s.off; }) },
             al('welcome'), { key: 'white', label: 'White footwells', about: 'Footwells turn white when door is open', box: true, on: s.white, run: run('white', () => { s.white = !s.white; }) }, al('night'), al('dayoff'),
             { key: 'start', label: 'Start with', about: (m.find(s.startWith) || { label: 'Last used' }).label, more: true, run: run('start', () => { this.startPick = true; this.y = 0; }) },
+            { key: 'roof', label: 'Find the roof light', about: s.roofAt ? 'Found' : 'Not found yet', more: true, run: run('roof', () => { this.roofPage = true; this.y = 0; }) },
             { key: 'side', label: 'Configuration', about: s.lhd ? 'Left-hand drive' : 'Right-hand drive', note: 'Change', run: run('side', () => { s.lhd = !s.lhd; }) }].map((r) => Object.assign(r, { lit: this.lastOpt === r.key })));
     }
     draw(cv) {
