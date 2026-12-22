@@ -64,15 +64,13 @@ void MGU_EXPORT(mgu_key)(int down, int bit) {
 }
 
 static void to_rgba(void) {
-    /* mGBA 32-bit mColor is 0xFFRRGGBB in a native uint32 (XRGB8888). On little-endian wasm the
-     * bytes in memory are B,G,R,X. We emit R,G,B,255. If the test pattern ever shows swapped red
-     * and blue on the car, flip the two indexed reads below - this is the one place color order
-     * is decided. */
+    /* mGBA's 32-bit color_t is BGR8 (M_RGB5_TO_BGR8 / M_RGB8_TO_NATIVE = 0x00BBGGRR), so on
+     * little-endian wasm the bytes in memory are R,G,B,X (red in the low byte). We emit R,G,B,255. */
     for (int i = 0; i < GBA_W * GBA_H; i++) {
         uint32_t c = cbuf[i];
-        fb[i * 4 + 0] = (uint8_t)(c >> 16);   /* R */
+        fb[i * 4 + 0] = (uint8_t)(c);         /* R */
         fb[i * 4 + 1] = (uint8_t)(c >> 8);    /* G */
-        fb[i * 4 + 2] = (uint8_t)(c);         /* B */
+        fb[i * 4 + 2] = (uint8_t)(c >> 16);   /* B */
         fb[i * 4 + 3] = 255;
     }
 }
