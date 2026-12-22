@@ -93,7 +93,7 @@ A test app for people who write apps for the car.
 No commercial games are included. Only use games you have the right to use.
 
 **Good to know**
-- **Known problem:** in the first test in a car, games did not start and the app did not fill the screen. This is being looked into.
+- **Known problem:** in the first test in a car, with an older version, games did not start and the app did not fill the screen. Version 0.2.4 should fix this, but it has not been tried in a car yet.
 - There is no sound yet.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.
