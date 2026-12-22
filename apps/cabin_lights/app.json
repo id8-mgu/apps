@@ -2,7 +2,7 @@
  "id": "cabin_lights",
  "title": "Cabin lighting",
  "description": "Every cabin light in its own colour, looks for each drive mode, and lights that react to the car",
- "version": "0.1.3",
+ "version": "0.1.4",
  "vendor": "custom",
  "loggingId": "OCLI",
  "iconGlyph": "ambient",

@@ -2,7 +2,7 @@
   "id": "gba",
   "title": "GBA",
   "description": "Game Boy Advance emulator for the iDrive, for when you're parked (setting \"Parked only\", on by default). You supply your own game files; nothing is bundled. The game is drawn across the screen; the iDrive controller and the on-screen buttons play it.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "vendor": "custom",
   "loggingId": "GBA1",
   "maxDiskUsage": 268435456,
