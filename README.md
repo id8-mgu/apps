@@ -94,7 +94,7 @@ A test app for people who write apps for the car.
 No commercial games are included. Only use games you have the right to use.
 
 **Good to know**
-- **Known problem:** in the test car, games start but run far too slowly to play. This was last checked with version 0.2.7.
+- **Known problem being fixed:** earlier versions started a game but drew it far too slowly to play, because each frame was sent to the screen and waited to be acknowledged. Version 0.2.8 reworks the picture to use the renderer's self-refreshing video path (the game's frames go through shared memory and the screen redraws on its own clock), which should restore full speed. Awaiting confirmation in the test car.
 - There is no sound yet.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.

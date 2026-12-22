@@ -79,10 +79,15 @@ class View {
         if (o.err()) { this.t('Emulator stopped', x0 + w / 2, h / 2, 26, TEXT, { align: 'center', font: 'bold' }); return; }
         if (o.current() && o.hasFrame()) { const g = this.geom(w, h); this.blit(o.IMG, x0 + g.x, g.y, g.w, g.h); }
     }
-    /* Draw the game picture in the renderer's own order: cv.picture on mgu-render/1 (native), else cv.image. */
+    /*
+     * Draw the game picture. Best: cv.video (a self-refreshing shared-memory frame the renderer redraws on its own,
+     * so the picture keeps real speed instead of a frame-per-send round trip). Else the renderer's own image order:
+     * cv.picture on mgu-render/1 (native), else cv.image (software/preview).
+     */
     blit(id, x, y, w, h) {
         const cv = this.cv;
-        if (cv.native && cv.picture) cv.picture(id, x, y, w, h, 0);
+        if (cv.canVideo && this.o.VID != null) cv.video(this.o.VID, x, y, w, h, 0);
+        else if (cv.native && cv.picture) cv.picture(id, x, y, w, h, 0);
         else cv.image(id, x, y, w, h);
     }
     playPrompt(cx, cy, name) {

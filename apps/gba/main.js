@@ -19,6 +19,7 @@ const mgu = require('./kit/mgu');
 const { setImage } = require('./kit/record');
 const { Gba, KEY } = require('./gba-core');
 const { Controls } = require('./controls');
+const { VideoShm } = require('./videoshm');
 const gamepad = require('./gamepad');
 const Parked = require('./kit/parked');
 const { View } = require('./view');
@@ -39,7 +40,9 @@ function useCarFont(log) {
     } catch (e) { log.warn("the car's font: " + (e && e.message || e)); }
 }
 
-const IMG = 1;        // image slot for the game framebuffer
+const IMG = 1;        // image slot for the game framebuffer (fallback path)
+const VID = 1;        // video id for the game framebuffer (fast shared-memory path; separate namespace from IMG)
+const VIDEO_FILE = '/dev/shm/mgu-video-gba';
 const SLOT = 0;       // the single auto save-state slot
 
 function mkdirp(d) {
@@ -75,10 +78,21 @@ mgu.run({
         const game = new Gba({ wasm: path.join(__dirname, 'gba.wasm'), romDir, dataDir: ctx.dataDir, log });
         let err = null, frames = 0, loaded = false;
         let fps = 0, fpsN = 0, fpsT = Date.now();
+        // The fast path: the renderer reads the game's frames from shared memory and redraws on its own clock, so the
+        // picture keeps real speed. Made the first time the renderer says it can (ctx.canVideo); the image path is the
+        // fallback (older renderer, software preview) and when the shared-memory file can't be opened.
+        let shm = null, videoTried = false;
         game.onFrame = (px, w, h) => {
-            setImage(IMG, w, h, px); frames++; fpsN++;
+            frames++; fpsN++;
             const now = Date.now();
             if (now - fpsT >= 500) { fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; }
+            if (!shm && !videoTried && ctx.canVideo && ctx.canVideo()) {
+                videoTried = true;
+                try { shm = new VideoShm(VIDEO_FILE, w, h); ctx.videoFile(VID, shm.path); log.info('video path on: ' + shm.path + ' (' + w + 'x' + h + ')'); }
+                catch (e) { shm = null; log.warn('video path off (' + (e && e.message || e) + '); using the image path'); }
+            }
+            if (shm) { try { shm.writeRGBA(px, w, h); } catch (e) { log.warn('video write: ' + (e && e.message || e)); shm.close(); shm = null; setImage(IMG, w, h, px); } }
+            else setImage(IMG, w, h, px);
         };
         game.onDead = (e) => { err = e; };
         try { game.start(); } catch (e) { err = e; log.error('gba start', e); }
@@ -120,7 +134,7 @@ mgu.run({
             hasSave: () => game.hasSave(SLOT),
             driving: () => settings.get('parkedOnly') !== false && parked.moving(),
             err: () => (err ? (err.message || String(err)) : null),
-            IMG, ctl,
+            IMG, VID, ctl,
             act: {
                 select(name) { sel = name; loaded = false; if (ensureLoaded()) { view.paused = false; view.page = 'Play'; view.crumb = null; } else view.flash('Could not load ' + name); },
                 save() { if (ensureLoaded() && game.save(SLOT)) view.flash('Saved'); },
@@ -160,7 +174,7 @@ mgu.run({
         }
         setInterval(sync, 200);
         if (ui.onFocus) ui.onFocus(() => sync());
-        process.on('exit', () => { try { if (going) game.save(SLOT); } catch (e) {} });
+        process.on('exit', () => { try { if (going) game.save(SLOT); } catch (e) {} try { if (shm) shm.close(); } catch (e) {} });
 
         /* ---------- draw ---------- */
         let lastSig = null;
