@@ -26,7 +26,13 @@ const { View } = require('./view');
 const IMG = 1;        // image slot for the game framebuffer
 const SLOT = 0;       // the single auto save-state slot
 
-function mkdirp(d) { try { fs.mkdirSync(d, { recursive: true }); } catch (e) { if (e.code !== 'EEXIST') throw e; } }
+function mkdirp(d) {
+    // Node 8.16.2 (the OAP runtime) ignores { recursive: true }, so build the parents by hand.
+    d = path.resolve(d);
+    const parent = path.dirname(d);
+    if (parent !== d && !fs.existsSync(parent)) mkdirp(parent);
+    try { fs.mkdirSync(d); } catch (e) { if (e.code !== 'EEXIST') throw e; }
+}
 function listRoms(dir) { try { return fs.readdirSync(dir).filter((f) => /\.(gba|zip|agb|bin)$/i.test(f)).sort(); } catch (e) { return []; } }
 
 /** copy the built-in homebrew game(s) into the car's rom folder the first time, so there is something to play */

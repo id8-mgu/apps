@@ -34,7 +34,7 @@ const ICON = {
 };
 const MENU = [['Play', 'play'], ['Games', 'games'], ['Controls', 'controls'], ['Options', 'options']];
 
-const FRAMESKIP = [['auto', 'Auto (keep sound smooth)'], ['0', 'None (full speed only)'], ['1', 'Skip 1'], ['2', 'Skip 2'], ['3', 'Skip 3']];
+const FRAMESKIP = [['auto', 'Auto (recommended)'], ['0', 'None (full speed only)'], ['1', 'Skip 1'], ['2', 'Skip 2'], ['3', 'Skip 3']];
 const SCALES = [['fit', 'Fit height (pixel-sharp)'], ['fill', 'Stretch to full width'], ['int', 'Integer only (crisp, smaller)']];
 const SIDES = [['right', 'Right-hand drive'], ['left', 'Left-hand drive']];
 const KNOBMAP = [['Tip up, down, left, right', 'D-pad'], ['Press the knob in', 'A'], ['BACK', 'B'], ['MENU', 'Start'], ['OPTION', 'Select']];
@@ -167,8 +167,8 @@ class View {
         this.head(['Controls']);
         const rows = [{ key: 'knob', label: 'iDrive knob', about: 'Play with the controller', box: true, on, lit: on, note: on ? 'On' : 'Off', run: () => o.set('knob', on ? 'off' : 'on') }];
         if (on) KNOBMAP.forEach(([a, b], i) => rows.push({ key: 'km' + i, label: a, note: b }));
-        rows.push({ key: 'screen', label: 'On-screen buttons', about: 'D-pad, A, B, L, R, Start, Select \u2014 always on' });
-        rows.push({ key: 'usb', label: 'USB controller', about: 'Plug one in and it maps automatically' });
+        rows.push({ key: 'screen', label: 'On-screen buttons', about: 'D-pad, A, B, L, R, Start, Select, always on' });
+        rows.push({ key: 'usb', label: 'USB controller', about: 'Works where the car exposes the pad' });
         this.list(rows);
     }
     drawOptions() {
@@ -177,10 +177,9 @@ class View {
         if (this.crumb === 'Picture size') return this.choice('Picture size', SCALES, 'scale');
         if (this.crumb === 'Driver\'s side') return this.choice('Driver\'s side', SIDES, 'side');
         this.head(['Options']);
-        const parked = o.get('parkedOnly') !== false, sound = o.get('sound') === true, showFps = o.get('showFps') !== false;
+        const parked = o.get('parkedOnly') !== false, showFps = o.get('showFps') !== false;
         this.list([
             { key: 'parked', label: 'Parked only', about: 'Pauses the game while you\'re driving', box: true, on: parked, lit: parked, note: parked ? 'On' : 'Off', run: () => o.set('parkedOnly', !parked) },
-            { key: 'sound', label: 'Sound', about: 'Game sound through the speakers', box: true, on: sound, note: sound ? 'On' : 'Off', run: () => o.set('sound', !sound) },
             { key: 'showfps', label: 'Show frame rate', about: 'A small fps number while you play', box: true, on: showFps, note: showFps ? 'On' : 'Off', run: () => o.set('showFps', !showFps) },
             { key: 'frameskip', label: 'Frame skip', about: this.labelOf(FRAMESKIP, o.get('frameskip')), more: true, run: () => { this.crumb = 'Frame skip'; this.y = 0; } },
             { key: 'scale', label: 'Picture size', about: this.labelOf(SCALES, o.get('scale')), more: true, run: () => { this.crumb = 'Picture size'; this.y = 0; } },
