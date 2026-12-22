@@ -77,7 +77,13 @@ class View {
         const cv = this.cv, o = this.o;
         cv.fillRect(x0, 0, w, h, '#000000');
         if (o.err()) { this.t('Emulator stopped', x0 + w / 2, h / 2, 26, TEXT, { align: 'center', font: 'bold' }); return; }
-        if (o.current() && o.hasFrame()) { const g = this.geom(w, h); cv.image(o.IMG, x0 + g.x, g.y, g.w, g.h); }
+        if (o.current() && o.hasFrame()) { const g = this.geom(w, h); this.blit(o.IMG, x0 + g.x, g.y, g.w, g.h); }
+    }
+    /* Draw the game picture in the renderer's own order: cv.picture on mgu-render/1 (native), else cv.image. */
+    blit(id, x, y, w, h) {
+        const cv = this.cv;
+        if (cv.native && cv.picture) cv.picture(id, x, y, w, h, 0);
+        else cv.image(id, x, y, w, h);
     }
     playPrompt(cx, cy, name) {
         const cv = this.cv, s = 22;
