@@ -42,6 +42,7 @@ Then, with the car parked:
 - **Options:** a welcome sweep, white footwells when a door is open, dimmer at night, off by day, and left-hand or right-hand drive.
 
 ![The Colour page](screenshots/cabin-lighting-colour.webp)
+
 ![The Reactive page](screenshots/cabin-lighting-reactive.webp)
 
 **Good to know**
@@ -64,6 +65,7 @@ A test app for people who write apps for the car.
 - **Show report as a code:** lets you read the report with your phone.
 
 ![Live signals](screenshots/car-lab-signals.webp)
+
 ![The list of interior lights](screenshots/car-lab-lights.webp)
 
 **Good to know**
@@ -116,7 +118,7 @@ If an app ever starts sending anything, this section will say so first.
 
 ## Licence
 
-No open licence has been chosen for this project's own code yet, so for now all rights to it are reserved. You are welcome to install and use the apps.
+This project's own code is under the [MIT licence](LICENSE). You can use, change and share it, as long as you keep the copyright notice.
 
 The built-in Snake game is free for any use ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
