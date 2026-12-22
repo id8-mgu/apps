@@ -59,7 +59,8 @@ A test app for people who write apps for the car.
 
 - **Collect:** runs every check in one go and saves a report.
 - **Guided test:** asks you to do one thing at a time, such as opening a door, and lists the signals that changed.
-- **Signals:** shows 244 car signals live, and which of them your car answers.
+- **Wheel and pedals:** tests, while parked, whether the steering wheel, pedals, paddles and wheel buttons could control a game.
+- **Signals:** shows 248 car signals live, and which of them your car answers.
 - **Lights:** lists the interior lights and can light one at a time, so you can see where it is.
 - **Car:** shows the head unit's state, the control units that answer, what apps can reach, a check for USB 4G sticks, and a touchscreen and controller test.
 - **Show report as a code:** lets you read the report with your phone.

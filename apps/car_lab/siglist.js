@@ -127,7 +127,8 @@ module.exports = {
    "n": "1",
    "f": [
     "ActualSteeringAngleDriver",
-    "actualSteeringAngleDriverNoCRC"
+    "actualSteeringAngleDriverNoCRC",
+    "SteeringAngleFrontAxleEffective"
    ]
   },
   {
@@ -143,7 +144,8 @@ module.exports = {
    "n": "1",
    "f": [
     "StabilizationManagement",
-    "StandStillFunction"
+    "StandStillFunction",
+    "stabilizationManagementHU"
    ]
   },
   {
@@ -368,6 +370,14 @@ module.exports = {
     "statusVehicleDynamicEngineMaxValue",
     "operationPaddleSwitch",
     "statusElectricVehicleDriveSystemState"
+   ]
+  },
+  {
+   "i": "de.bmw.infotainment.drivingexcitement.XView",
+   "n": "1",
+   "f": [
+    "statusSteeringAngleDriver",
+    "statusFrontAxleSteeringAngle"
    ]
   },
   {
@@ -906,7 +916,11 @@ module.exports = {
   "de.bmw.powertrain.AcceleratorPedal|AngleAcceleratorPedal",
   "de.bmw.powertrain.Powertrain|ActualValueRPMWheel",
   "de.bmw.powertrain.Powertrain|dataDisplayGearboxSecure",
-  "de.bmw.powertrain.Powertrain|WheelMomentDrive4"
+  "de.bmw.powertrain.Powertrain|WheelMomentDrive4",
+  "de.bmw.chassis.SteeringAngle|SteeringAngleFrontAxleEffective",
+  "de.bmw.chassis.VehicleStabilizationManagement|stabilizationManagementHU",
+  "de.bmw.infotainment.drivingexcitement.XView|statusSteeringAngleDriver",
+  "de.bmw.infotainment.drivingexcitement.XView|statusFrontAxleSteeringAngle"
  ],
  "known": [
   "de.bmw.body.DoorsWindowsRoofMirrors",
@@ -947,6 +961,7 @@ module.exports = {
   "de.bmw.infotainment.drivingexcitement.Efficiencytainment",
   "de.bmw.infotainment.drivingexcitement.Efficiencytainment2",
   "de.bmw.infotainment.drivingexcitement.FES",
+  "de.bmw.infotainment.drivingexcitement.XView",
   "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer",
   "de.bmw.infotainment.entertainment.mediasource.MediaSource",
   "de.bmw.infotainment.hmi.hmicontext.HMIContext",

@@ -2,7 +2,8 @@
 /**
  * Car Lab - a test bench for the car's hooks, to find out what an app could use before one is written.
  *
- *   Collect   every check in one go into one report; a guided test (do this, see which signals move); a recorder
+ *   Collect   every check in one go into one report; a guided test (do this, see which signals move); a recorder;
+ *             a wheel and pedals test (wheeltest.js), parked, with the engine off and with it on
  *   Signals   every readable signal in the manifest, live: does it answer, its value, how often it changes
  *   Lights    the interior lights fitted; light one for 10 s, find out where each is, or hold the seats' for 10 min
  *   Car       the head unit; which control units answer; what its software knows (interfaces, the ones no known app
@@ -22,7 +23,7 @@ const L = require('./lights'), CAT = require('./catalogue'), probes = require('.
 const LOOK = require('./look'), modem = require('./modem');
 const fonts = require('./kit/fonts'), carfont = require('./carfont');
 const hmiicons = require('./hmiicons');
-const comfort = require('./comfort'), deep = require('./deep'), STEPS = require('./steps');
+const comfort = require('./comfort'), deep = require('./deep'), STEPS = require('./steps'), WT = require('./wheeltest');
 
 // the factory screens' kind of type (Hind, free) in place of the kit's
 Object.assign(fonts.alias, { label: 'hind', light: 'hindl', bold: 'hind', num: 'hind' });
@@ -98,7 +99,7 @@ mgu.run({
         /* ---------- signals ---------- */
         const rows = [];
         SIG.list.forEach((x) => x.f.forEach((f) => rows.push({ i: x.i, f, text: '', n: 0, at: 0, state: 'waiting' })));
-        const subs = {};
+        const subs = {}, wheel = WT.create(rows);
         let onlyLive = false, started = false;
         async function startSignals() {
             if (started) return;
@@ -108,7 +109,7 @@ mgu.run({
                 rows.filter((r) => r.i === x.i).forEach((r) => {
                     h[r.f] = (v) => {
                         const s = line(v), all = parts(v), was = r.all || {}, ch = Object.keys(all).filter((k) => all[k] !== was[k]);
-                        r.state = 'answers'; moved(r, s, all, ch); if (ch.length || !r.at) r.n++; r.text = s; r.all = all; r.at = Date.now();
+                        r.state = 'answers'; wheel.message(r, all, ch); moved(r, s, all, ch); if (ch.length || !r.at) r.n++; r.text = s; r.all = all; r.at = Date.now();
                     };
                 });
                 try { subs[x.i] = await ctx.signals.watch(x.i, x.n, h, log); } catch (e) { subs[x.i] = { error: String(e) }; }
@@ -177,6 +178,21 @@ mgu.run({
             statusCarSpeed2: (v) => { const k = v && v.speedVehicleCentreOfGravity; if (typeof k === 'number' && k !== 65535) { speed = k * 0.015625; speedAt = Date.now(); } },
         }, log, { pollMs: 2000 });
         const standing = () => speed !== null && speed < 0.5 && Date.now() - speedAt < SPEED_FRESH_MS;
+
+        /* ---------- wheel and pedals: standing and in Park, or it stops ---------- */
+        const now1 = (i, f, m) => { const r = rows.find((x) => x.i === i && x.f === f); return r && r.at && r.all ? r.all[m] : undefined; };
+        const gear = () => now1('de.bmw.infrastructure.VehicleInformation', 'DataPowerTrain2', 'statusGearSelectionDrive');
+        const rpm = () => { const n = Number(now1('de.bmw.infotainment.vehicle.CDS', 'statusEngineSpeed2', 'actualValueRPMEngineCrankshaft')); return isFinite(n) && n < 65535 ? n : null; };
+        const parked = () => (!standing() ? 'Only while the car stands still' : gear() !== 'P' ? 'Put the car in Park first' : '');
+        /** why this half cannot start; the accelerator is only asked for with the engine off */
+        const wheelWhy = (set) => parked() || (rpm() === null ? 'The car does not say if the engine runs' : set === 'off' && rpm() > 0 ? 'Turn the engine off, ignition on' : set === 'on' && !(rpm() > 0) ? 'Start the engine first, outdoors' : '');
+        const wheelTimer = setInterval(() => {
+            const r = wheel.run; if (!r) return;
+            const w = !visible ? 'the app was left' : parked() ? 'the car is not in Park or may move' : r.set === 'off' && rpm() > 0 ? 'the engine started' : '';
+            if (w) { wheel.stop(); say('Test stopped: ' + w); return; }
+            wheel.clock(); if (!wheel.run) { ui8.reset(); say('Test finished'); save(); }
+        }, 50);
+        if (wheelTimer.unref) wheelTimer.unref();
 
         /* ---------- lights ---------- */
         let mods = null, lightMsg = '', reading = false, unlockedTill = 0, hold = null, stopAll = false;
@@ -362,7 +378,7 @@ mgu.run({
                 lights: mods && mods.map((m) => ({ bus: m.bus.name, nad: m.nad, location: L.hex(m.loc), name: m.name, rgb: m.rgb, bright: m.bright, faults: m.faults, seen: seen[m.key] })), lightsNote: lightMsg,
                 units: units && units.map((u) => ({ address: L.hex(u.a), name: ECU[u.a], index: u.index, software: u.software, why: u.why })), unitsNote: unitMsg,
                 interfaces: cat && { from: cat.from, tried: cat.tried, count: Object.keys(cat.data).length, data: cat.data, instances: cat.data[CAT.INSTANCES], zeroIds: cat.data[CAT.ZERO] },
-                fit: fit(), guided, recording: lastRec, headUnit: around, speedTest: rate, collected: all && all.done, system: sys, places, usb, modem: Object.assign({}, lookNet(), { log: netLog.map((e) => new Date(e.at).toISOString() + ' ' + e.s) }), icons: iconsFound + ' of ' + ICONS.length, fps: fps(), input: events.map((e) => e.s),
+                fit: fit(), guided, wheelTest: wheel.report(), recording: lastRec, headUnit: around, speedTest: rate, collected: all && all.done, system: sys, places, usb, modem: Object.assign({}, lookNet(), { log: netLog.map((e) => new Date(e.at).toISOString() + ' ' + e.s) }), icons: iconsFound + ' of ' + ICONS.length, fps: fps(), input: events.map((e) => e.s),
             };
         }
         function save() {
@@ -375,6 +391,7 @@ mgu.run({
             out.push('', 'Lights: ' + lightMsg); (mods || []).forEach((m) => out.push(m.bus.name + ' ' + m.nad + ' ' + L.hex(m.loc) + ' ' + m.name + (seen[m.key] ? ' SEEN AS ' + seen[m.key] : '') + (m.faults.length ? ' FAULT ' + m.faults.join(', ') : '')));
             out.push('', 'Units: ' + unitMsg); (units || []).forEach((u) => out.push(L.hex(u.a) + ' ' + ECU[u.a] + ' ' + (u.index || u.why)));
             guided.forEach((g) => out.push('Step: ' + g.step + ': ' + (g.changes.map((c) => short(c.signal.replace(/\.[^.]*$/, '')) + '.' + short(c.signal)).join(', ') || 'nothing')));
+            ['off', 'on'].forEach((k) => { if (wheel.done(k)) wheel.verdict(k).forEach((v) => out.push('Engine ' + k + ', ' + v[0] + ': ' + v[1])); });
             if (rate) out.push('Speed: ' + rate.js + ' JS, ' + rate.wasm + ' wasm');
             if (cat) out.push('', 'Interfaces: ' + Object.keys(cat.data).length + ' from ' + cat.from);
             if (net) { out.push('', '4G stick: ' + net.verdict); net.steps.forEach((x) => out.push('- ' + x.q + ': ' + x.a)); }
@@ -396,6 +413,7 @@ mgu.run({
             guideClock();
             if (guide) { drawGuide(); return; }
             if (codes) { drawCodes(); return; }
+            if (sub === 'wheel') { drawWheel(); return; }
             const busy = !!(all && all.busy), n = all ? Object.keys(all.done).length : 0;
             ui8.title(n + ' of ' + JOBS.length + ' done', busy ? 'Keep this app open' : n === JOBS.length ? 'The report is saved' : '', n / JOBS.length);
             ui8.table(JOBS.map((j, i) => {
@@ -407,6 +425,7 @@ mgu.run({
             ui8.list([
                 { key: 'Collect everything', label: 'Collect everything', about: busy ? 'Working, about two minutes' : 'Runs every check, about two minutes', off: busy, lit: busy, run: collect },
                 { key: 'Guided test', label: 'Guided test', about: !standing() ? 'Only while the car stands still' : guided.length ? guided.length + ' of ' + STEPS.length + ' steps done' : 'Do one thing at a time, see what moves', more: true, off: busy || !standing(), run: () => { noisy = {}; guided = []; ui8.reset(); startStep(0); } },
+                { key: 'wheel', label: 'Wheel and pedals', about: 'Could they steer a game while parked', more: true, off: busy, run: into('wheel') },
                 { key: 'rec', label: 'Record signals', about: rec ? 'Recording, ' + ago(Date.now() - rec.at) + ', ' + rec.n + ' changes' : lastRec ? lastRec.changes + ' changes in ' + ago(lastRec.seconds * 1000) : 'Records a drive, up to an hour', box: true, on: !!rec, run: toggleRec },
                 saveRow(),
                 { key: 'qr', label: 'Show report as a code', about: 'Read it with your phone', more: true, run: () => { codes = { list: plainPages(summary(), 'large', 'Car Lab ' + ctx.spec.version), i: 0, done: {} }; ui8.reset(); } },
@@ -432,6 +451,37 @@ mgu.run({
             ui8.head(['Collect', 'Guided test'], stop);
             ui8.list(g.running ? [{ key: 'Done', label: 'Done', about: 'I have done it', run: endStep }, { key: 'Skip', label: 'Skip', about: 'Go to the next step', run: go(g.step + 1) }, { key: 'Stop', label: 'Stop', about: 'Ends the test and saves the report', run: stop }]
                 : [{ key: 'Next', label: 'Next', about: g.step + 1 < STEPS.length ? STEPS[g.step + 1] : 'Finish and save the report', lit: true, run: go(g.step + 1) }, { key: 'Again', label: 'Again', about: 'Repeat this step', run: go(g.step) }, { key: 'Stop', label: 'Stop', about: 'Ends the test and saves the report', run: stop }]);
+        }
+        /** the wheel's angle as a bar from the middle; 90 degrees to each side, or 10 with the engine off */
+        function drawAngle(y, wide) {
+            const d = wheel.degrees(), x = ui8.mx + 30, w = 778, mid = x + w / 2, f = d ? Math.max(-1, Math.min(1, -d.deg / wide)) : 0, cv = ui8.cv;
+            cv.fillRect(x, y, w, 8, LINE); if (d) cv.fillRect(f < 0 ? mid + f * w / 2 : mid, y, Math.abs(f) * w / 2, 8, HEAD);
+            cv.fillRect(mid - 0.5, y - 6, 1, 20, DIM); if (d) cv.fillRect(mid + f * w / 2 - 2, y - 8, 4, 24, TEXT);
+        }
+        function drawWheel() {
+            const r = wheel.run, home = () => { wheel.stop(); sub = ''; ui8.reset(); };
+            if (r) {
+                const st = r.steps[r.i], l = wheel.left(), d = wheel.degrees(), stop = () => { wheel.stop(); ui8.reset(); save(); };
+                ui8.title('Step ' + (r.i + 1) + ' of ' + r.steps.length, r.phase === 'ready' ? 'Get ready, ' + l.s : r.phase === 'go' ? l.s + ' s left' : '', r.phase === 'go' ? 1 - l.f : 0);
+                ui8.wrap(r.phase === 'ask' ? st.ask : st.t, ui8.mx + 30, 96, 26, r.phase === 'ready' ? DIM : TEXT, 778, 34, 2);
+                if (r.phase !== 'ask') ui8.fit(r.phase === 'ready' ? 'Wait' : 'Now', ui8.mx + 30, 186, 22, r.phase === 'ready' ? DIM : GO, 300);
+                ui8.t(d ? d.deg.toFixed(1) + '°' : 'No steering angle yet', ui8.mx + 30, 280, 22, d ? TEXT : DIM);
+                drawAngle(306, r.set === 'off' ? 10 : 90);
+                ui8.head(['Collect', 'Wheel and pedals'], stop);
+                const say3 = (a, about) => ({ key: a, label: a, about, run: () => wheel.answer(a) });
+                ui8.list(r.phase === 'ask' ? [say3('Yes', 'It did its normal job too'), say3('No', 'Nothing else happened'), say3('Not sure', 'Go to the next step')]
+                    : [{ key: 'Again', label: 'Again', about: 'Start this step over', run: wheel.again }, { key: 'Skip', label: 'Skip', about: 'Go to the next step', run: wheel.skip }, { key: 'Stop', label: 'Stop', about: 'Ends the test and saves the report', run: stop }]);
+                return;
+            }
+            const d = wheel.degrees(), br = wheel.value(WT.DSC, 'StabilizationManagement', 'statusBrakingDriver'), pa = wheel.value(WT.FES, 'operationPaddleSwitch'), pe = wheel.value(WT.PEDAL, 'AngleAcceleratorPedal', 'actualValueAngleAcceleratorPedal');
+            const per = (x) => (x ? wheel.rate(x.r) + ' a second' : '--'), any = wheel.done('off') + wheel.done('on');
+            const live = [['Steering wheel', d ? d.deg.toFixed(2) + '°' : null, per(d)], ['Brake', br && String(br.v), per(br)], ['Paddles', pa && pa.v, per(pa)], ['Accelerator', pe && (pe.v === undefined ? null : Math.round(pe.v * 0.25) / 10 + ' %'), per(pe)], ['Engine', rpm() === null ? null : rpm() > 0 ? 'On' : 'Off', '']].map((x) => ({ n: x[0], v: x[1] === null || x[1] === undefined ? 'Nothing yet' : x[1], r: x[2], c: x[1] === null || x[1] === undefined ? OFF : GO }));
+            const res = []; ['off', 'on'].forEach((k) => { if (wheel.done(k)) wheel.verdict(k).forEach((v) => res.push({ n: v[0], v: v[1], r: 'Engine ' + k, c: v[2] === null ? OFF : v[2] ? GO : CRIT })); });
+            ui8.title(any ? 'Results' : 'Live now', any ? 'Live values are below them' : '');
+            ui8.table(res.concat(live), (q) => { ui8.dot(q.c); ui8.cell(q.n, 56, 250, TEXT); ui8.cell(q.v, 260, 680, q.c === OFF ? DIM : TEXT); ui8.cell(q.r, 690, 808, DIM, true); });
+            ui8.head(['Collect', 'Wheel and pedals'], home);
+            const row = (k, label, about) => { const w = wheelWhy(k), n = wheel.done(k), all = WT.SETS[k].length; return { key: 'wheel-' + k, label, about: w || (n ? n + ' of ' + all + ' steps done' : about), more: true, off: !!w, run: () => { ui8.reset(); wheel.start(k); } }; };
+            ui8.list([row('off', 'Engine off test', 'Small wheel movements, about a minute'), row('on', 'Engine on test', 'Wheel, brake, paddles and buttons'), saveRow()], 'Keep the car in Park. With the engine on, be outdoors and leave the accelerator alone.');
         }
         const TINT = { answers: GO, silent: WARN, error: CRIT }, cap = (s) => s[0].toUpperCase() + s.slice(1);
         function drawSignals() {
@@ -555,7 +605,7 @@ mgu.run({
         function drawOptions() {
             const rp = ctx.reports && ctx.reports.url ? ctx.reports : null, a = rows.filter((r) => r.at).length;
             ui8.title('What the report holds', saved());
-            ui8.table([['Signals', a + ' of ' + rows.length + ' answer'], ['Guided test', guided.length ? guided.length + ' of ' + STEPS.length + ' steps' : 'Not done yet'], ['Recording', lastRec ? lastRec.changes + ' changes' : rec ? 'Recording now' : 'None yet'], ['Lights', mods ? mods.length + ' found, ' + Object.keys(seen).length + ' looked for' : 'Not read yet'], ['Control units', units ? units.length + ' answered' : 'Not asked yet'],
+            ui8.table([['Signals', a + ' of ' + rows.length + ' answer'], ['Guided test', guided.length ? guided.length + ' of ' + STEPS.length + ' steps' : 'Not done yet'], ['Wheel and pedals', wheel.done('off') + wheel.done('on') ? wheel.done('off') + wheel.done('on') + ' of ' + (WT.SETS.off.length + WT.SETS.on.length) + ' steps' : 'Not done yet'], ['Recording', lastRec ? lastRec.changes + ' changes' : rec ? 'Recording now' : 'None yet'], ['Lights', mods ? mods.length + ' found, ' + Object.keys(seen).length + ' looked for' : 'Not read yet'], ['Control units', units ? units.length + ' answered' : 'Not asked yet'],
                 ['Interfaces', cat ? Object.keys(cat.data).length + ' found' : 'Not read yet'], ['Left out', 'VIN, position, calls, accounts and what plays']], (x) => { ui8.cell(x[0], 30, 200, DIM); ui8.cell(x[1], 210, 808, TEXT); });
             ui8.head(['Options']);
             ui8.list([saveRow(), rp && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rp.on, run: () => rp.set(!rp.on) },

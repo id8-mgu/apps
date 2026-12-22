@@ -2,7 +2,7 @@
   "id": "car_lab",
   "title": "Car Lab",
   "description": "Test bench: live signals, interior lights, control units, the interface catalogue, input, 4G stick and system checks, with a report",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "vendor": "custom",
   "loggingId": "OCLB",
   "iconGlyph": "CL",
@@ -283,7 +283,8 @@
     "de.bmw.chassis.SteeringAngle": {
       "_optional": "its rows on the Signals page",
       "ActualSteeringAngleDriver": "s",
-      "actualSteeringAngleDriverNoCRC": "s"
+      "actualSteeringAngleDriverNoCRC": "s",
+      "SteeringAngleFrontAxleEffective": "s"
     },
     "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
       "_optional": "its rows on the Signals page",
@@ -307,7 +308,8 @@
     "de.bmw.chassis.VehicleStabilizationManagement": {
       "_optional": "its rows on the Signals page",
       "StabilizationManagement": "s",
-      "StandStillFunction": "s"
+      "StandStillFunction": "s",
+      "stabilizationManagementHU": "s"
     },
     "de.bmw.infotainment.connectivity.telephony.ConnectivityAggregator": {
       "_optional": "its rows on the Signals page",
@@ -473,6 +475,11 @@
       "lampExterior2": "s",
       "lowBeam": "rs",
       "statusFunctionsIndicatorsEth": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.XView": {
+      "_optional": "the wheel test",
+      "statusSteeringAngleDriver": "rs",
+      "statusFrontAxleSteeringAngle": "rs"
     }
   },
   "screens": [
