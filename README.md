@@ -79,10 +79,10 @@ A test app for people who write apps for the car.
 
 - **Full screen:** the game fills the main view, with touch buttons on the driver's side.
 - **Games:** a small Snake game is built in. You can add your own.
-- **Controls:** touch buttons, or the iDrive controller if you turn it on.
+- **Controls:** touch buttons, or the iDrive controller if you turn it on. While a game is full screen the app holds the controller, so the knob and presses go to the game.
 - **Save state:** keeps your place in a game, and loads it again later.
 - **Parked only:** pauses the game when the car moves. It is on from the start, so please leave it on.
-- **Options:** picture size, frame skip, a frame rate display, and left-hand or right-hand drive.
+- **Options:** picture size, frame skip (Auto by default), a speed display, and left-hand or right-hand drive.
 
 ![The Controls page](screenshots/gba-controls.webp)
 
@@ -94,7 +94,8 @@ A test app for people who write apps for the car.
 No commercial games are included. Only use games you have the right to use.
 
 **Good to know**
-- **Known problem being fixed:** earlier versions started a game but drew it far too slowly to play, because each frame was sent to the screen and waited to be acknowledged. Version 0.2.8 reworks the picture to use the renderer's self-refreshing video path (the game's frames go through shared memory and the screen redraws on its own clock), which should restore full speed. Awaiting confirmation in the test car.
+- **Speed:** the picture goes through the renderer's self-refreshing video path (frames in shared memory, the screen redraws on its own clock), which fixed the old slideshow. The readout in the corner shows the drawn frames per second and the game speed, where 1.0x is full speed. **Frame skip** on Auto drops only the picture on some frames while the game keeps running, so a heavier game holds its speed on a slower head unit by updating the screen a little less often.
+- **Heavier games:** the simplest games run full speed. The most demanding ones (for example large role-playing games) can run below full speed on this head unit even with frames skipped, because the limit is the processor emulating the console, not the screen. The speed readout tells you where a given game stands.
 - There is no sound yet.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.

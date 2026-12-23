@@ -2,7 +2,7 @@
   "id": "gba",
   "title": "GBA",
   "description": "A Game Boy Advance emulator for iDrive 8, for when you're parked. The game plays full screen; the iDrive knob and the on-screen buttons control it. A free homebrew game is built in; add your own under data/gba/rom.",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "vendor": "custom",
   "loggingId": "GBA1",
   "maxDiskUsage": 268435456,

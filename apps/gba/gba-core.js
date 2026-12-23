@@ -54,6 +54,7 @@ class Gba {
         this.paused = false;
         this.onFrame = null;
         this.rom = null;
+        this.ticks = 0;   /* total emulated frames run (drawn or skipped); drives the game-speed readout */
         this.out = '';
     }
 
@@ -272,6 +273,7 @@ class Gba {
     tick() {
         this.frameReady = false;
         this.guard(() => this.x.mgu_tick());
+        this.ticks++;
         return this.frameReady;
     }
 

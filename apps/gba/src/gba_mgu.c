@@ -17,6 +17,13 @@
 #include <mgba/core/core.h>
 #include <mgba/core/serialize.h>
 #include <mgba/gba/core.h>
+/* struct GBA: reach video.frameskip to skip the PPU render too. mgu_abi.h defines GBA_H (screen height)
+ * as a macro, which collides with this header's own #ifndef GBA_H include guard and would skip its body.
+ * Undefine our macro across the include, then restore it so the array-size uses below still work. */
+#pragma push_macro("GBA_H")
+#undef GBA_H
+#include <mgba/internal/gba/gba.h>
+#pragma pop_macro("GBA_H")
 #include <mgba-util/vfs.h>
 
 static struct mCore *core = NULL;
@@ -24,13 +31,19 @@ static uint32_t cbuf[GBA_W * GBA_H];        /* core draws here (mColor = 32-bit)
 static uint8_t  fb[GBA_W * GBA_H * 4];      /* we hand RGBA bytes to JS */
 static uint32_t keymask = 0;
 static char argbuf[1024];
-static int skip = 0, skipctr = 0;
+static int skip = 0;
 
 char *MGU_EXPORT(mgu_argbuf)(void) { return argbuf; }
 int MGU_EXPORT(mgu_width)(void) { return GBA_W; }
 int MGU_EXPORT(mgu_height)(void) { return GBA_H; }
 uint8_t *MGU_EXPORT(mgu_screen)(void) { return fb; }
-void MGU_EXPORT(mgu_frameskip)(int n) { skip = (n < 0) ? 0 : (n > 8 ? 8 : n); }
+/* n frames skipped between drawn ones. This drives mGBA's own video.frameskip, so the PPU does NOT render the
+ * skipped frames (the real cost saved), not just the copy out. The CPU still runs every frame, so game time keeps
+ * advancing: skipping lets more frames of game run per second on a slow unit (real speed) while drawing fewer. */
+void MGU_EXPORT(mgu_frameskip)(int n) {
+    skip = (n < 0) ? 0 : (n > 8 ? 8 : n);
+    if (core) ((struct GBA *)core->board)->video.frameskip = skip;
+}
 int MGU_EXPORT(mgu_sram_dirty)(void) { return 0; }   /* battery save flush: wire later */
 
 int MGU_EXPORT(mgu_start)(void) {
@@ -77,10 +90,13 @@ static void to_rgba(void) {
 
 void MGU_EXPORT(mgu_tick)(void) {
     if (!core) return;
+    struct GBA *gba = core->board;
     core->setKeys(core, keymask);
+    /* mGBA renders this frame iff its counter is <= 0 now (it decrements/resets inside runFrame); present exactly
+     * those, so to_rgba never copies a frame the PPU skipped. */
+    int rendered = gba->video.frameskipCounter <= 0;
     core->runFrame(core);
-    if (skip && ++skipctr <= skip) return;    /* ran the frame, but don't present it */
-    skipctr = 0;
+    if (!rendered) return;
     to_rgba();
     js_frame();
 }

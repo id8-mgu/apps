@@ -271,11 +271,16 @@ class View {
         cv.polyline([[mt.x + 16, mt.y + 20], [mt.x + 30, mt.y + 20]], 1.7, mon ? HEAD : '#dce8f3');
         cv.polyline([[mt.x + 16, mt.y + 25], [mt.x + 30, mt.y + 25]], 1.7, mon ? HEAD : '#dce8f3');
         this.t('Menu', mt.x + 40, mt.y + 26, 15, mon ? HEAD : '#dce8f3');
-        // frame-rate readout, in the top corner opposite the Menu tab
+        // readout in the top corner opposite the Menu tab: drawn frames per second, and the game speed (1.0x = real
+        // time). Colour follows SPEED, since that is the real health of the game; a low drawn fps at 1.0x just means the
+        // picture refreshes less often while the game runs full speed.
         if (o.get('showFps') !== false && o.fps && o.hasFrame()) {
-            const f = o.fps() | 0, c = f >= 55 ? '#8fe39a' : (f >= 40 ? WARN : '#ffb0a6');
-            if (this.lhd()) this.t(f + ' fps', 1440 - 16, 30, 15, c, { align: 'right' });
-            else this.t(f + ' fps', 16, 30, 15, c);
+            const f = o.fps() | 0;
+            const s = o.spd ? o.spd() : 1;
+            const c = s >= 0.95 ? '#8fe39a' : (s >= 0.7 ? WARN : '#ffb0a6');
+            const txt = f + ' fps \u00b7 ' + s.toFixed(1) + 'x';
+            if (this.lhd()) this.t(txt, 1440 - 16, 30, 15, c, { align: 'right' });
+            else this.t(txt, 16, 30, 15, c);
         }
     }
 

@@ -78,6 +78,10 @@ mgu.run({
         const game = new Gba({ wasm: path.join(__dirname, 'gba.wasm'), romDir, dataDir: ctx.dataDir, log });
         let err = null, frames = 0, loaded = false;
         let fps = 0, fpsN = 0, fpsT = Date.now();
+        // Game speed: emulated frames per second / 59.73. 1.0 = real time. The paced loop never fast-forwards, so this
+        // only dips below 1.0 when the chip can't keep up. It is the honest meter of whether a game runs full speed,
+        // and (with the drawn fps beside it) tells apart a slow chip from a display that just refreshes less often.
+        let spd = 1, spdTicks = 0, spdT = Date.now(), autoSkip = 0;
         // The fast path: the renderer reads the game's frames from shared memory and redraws on its own clock, so the
         // picture keeps real speed. Made the first time the renderer says it can (ctx.canVideo); the image path is the
         // fallback (older renderer, software preview) and when the shared-memory file can't be opened.
@@ -110,7 +114,26 @@ mgu.run({
             if (loaded) { settings.set('_lastRom', sel, 'app'); applyFrameskip(); if (game.load(SLOT)) log.info('resumed save state'); }
             return loaded;
         }
-        function applyFrameskip() { const f = settings.get('frameskip'); game.frameskip(f === 'auto' ? 0 : (Number(f) || 0)); }
+        // "auto" lets the app pick the frame skip itself (adaptiveSkip below hill-climbs it toward real speed); a fixed
+        // number is honoured as given. Frame skip drops only the PICTURE on some frames; the game itself still runs every
+        // frame, so skipping turns saved draw time into more game speed on a slow chip.
+        function applyFrameskip() {
+            const f = settings.get('frameskip');
+            if (f === 'auto') { game.frameskip(autoSkip); }
+            else { autoSkip = Number(f) || 0; game.frameskip(autoSkip); }
+        }
+        // Called ~2x/sec while a game is on. Measures real game speed, and in "auto" nudges the frame skip: skip more when
+        // the game is running slow, ease off once it holds full speed. Clamped 0..4 so the picture never stutters needlessly.
+        function adaptiveSkip(playing) {
+            const now = Date.now(), tk = game.ticks || 0, dt = now - spdT;
+            if (dt < 450) return;
+            const tps = (tk - spdTicks) * 1000 / dt;
+            spd = playing ? Math.min(1, tps / 59.7275) : 1;
+            spdTicks = tk; spdT = now;
+            if (!playing || settings.get('frameskip') !== 'auto') return;
+            if (tps < 57 && autoSkip < 4) { autoSkip++; game.frameskip(autoSkip); }
+            else if (tps >= 59.3 && autoSkip > 0) { autoSkip--; game.frameskip(autoSkip); }
+        }
 
         /* ---------- controls ---------- */
         const ctl = new Controls(game, { log, knob: () => settings.get('knob') });
@@ -131,6 +154,8 @@ mgu.run({
             current: () => sel,
             hasFrame: () => frames > 0,
             fps: () => fps,
+            spd: () => spd,
+            skip: () => autoSkip,
             hasSave: () => game.hasSave(SLOT),
             driving: () => settings.get('parkedOnly') !== false && parked.moving(),
             err: () => (err ? (err.message || String(err)) : null),
@@ -166,9 +191,10 @@ mgu.run({
             if (run !== going) {
                 going = run;
                 if (ctx.controller) ctx.controller.grab(run);
-                if (!run) { ctl.enable(false); try { if (game.save(SLOT)) log.info('saved state'); } catch (e) {} game.pause(true); fps = 0; fpsN = 0; fpsT = Date.now(); }
-                else { game.pause(false); ctl.enable(true); }
+                if (!run) { ctl.enable(false); try { if (game.save(SLOT)) log.info('saved state'); } catch (e) {} game.pause(true); fps = 0; fpsN = 0; fpsT = Date.now(); spd = 1; spdTicks = game.ticks || 0; spdT = Date.now(); }
+                else { game.pause(false); ctl.enable(true); spdTicks = game.ticks || 0; spdT = Date.now(); }
             }
+            adaptiveSkip(going);
             applyFrameskip();
             ctl.apply();
         }
