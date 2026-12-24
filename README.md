@@ -132,7 +132,7 @@ No commercial games are included. Only use games you have the right to use.
 - There is no sound yet.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.
-- **Share reports:** from 0.2.11, on from the start, under Options. It sends the app's own errors and anonymous usage numbers to the maker, never your games, their names or your save states, see [Privacy](#privacy). You can turn it off there.
+- **Share reports:** on from the start, under Options. It sends the app's own errors and anonymous usage numbers to the maker, never your games, their names or your save states, see [Privacy](#privacy). You can turn it off there.
 
 ## Performance
 
@@ -159,7 +159,7 @@ No commercial games are included. Only use games you have the right to use.
 - The correction uses the outside temperature from the car. The app does not read the air pressure, so it takes 1,013 hPa.
 - Whether left and right are the correct way round has not been checked in a car.
 - Braking distances are always in metres.
-- From 0.2.0 it sends its own errors and anonymous usage numbers, unless you turn that off. Your times, distances, speeds and dyno runs are never sent. See [Privacy](#privacy).
+- It sends its own errors and anonymous usage numbers, unless you turn that off. Your times, distances, speeds and dyno runs are never sent. See [Privacy](#privacy).
 - It only reads signals the car sends anyway, and does not need IterioDev Comfort.
 
 ## Seats
@@ -214,18 +214,20 @@ No commercial games are included. Only use games you have the right to use.
 
 This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send anonymous usage numbers and their own errors to the maker, as described here.** This is on from the start, and you can turn it off in each app under **Options**, **Share reports**. Older versions send nothing.
+**The apps send anonymous usage numbers and their own errors to the maker, as described here.** This is on from the start, and you can turn it off in each app under **Options**, **Share reports**.
 
 ### What an app sends
 
-- **Once a day:** the app's name and version, iDrive 7 or 8, whether the app was opened, and whether this is its first report ever and its first this month.
+- **Once a day:** the app's name and version, iDrive 7 or 8, whether the app was opened, and whether this is its first report ever and its first this month. After days without internet, it can also send the dates the app was used.
 - **When something in the app fails:** the error text, how often it happened, and up to 15 lines of the app's own log from just before it. The app takes out anything shaped like a VIN, a network address or an exact position first, and the service does it again.
 
 These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or where you are. An error text or log line can hold a value the app was working with at that moment, such as a temperature. Fault Scanner does not log fault codes or the values kept with them.
 
 **Why:** to see how many cars use each app and which versions, and to find and fix faults.
 
-**When:** only while the Store's internet is on for the app. With **Share reports** off, nothing is sent, and what happened while it was off is not sent later. There is one gap in the first versions that send reports: if the same error happens again after you turn sharing back on, the log lines from its first time can go with it. The next version of each app closes it. Faults from before an app could send stay on the head unit.
+**When:** only while the Store's internet is on for the app. What could not be sent waits on the head unit and goes at the next connection: at most 62 days of use and 40 different errors for each app.
+
+**When it is off:** with **Share reports** off, nothing is sent, and what happened while it was off is not sent later. There is one gap, which the next update of each app closes: if the same error happens again after you turn sharing back on, the log lines from its first time can go with it.
 
 ### What is kept, and where
 
@@ -251,7 +253,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, GBA, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. Older versions do not send it.
+- **Errors:** the apps keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out, and send it as described above.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If this changes, this section will say so first.
