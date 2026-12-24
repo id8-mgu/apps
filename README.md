@@ -9,6 +9,7 @@ Free apps for BMW M cars with an iDrive 8 head unit that has the [MGU Store](htt
 | <img src="icons/fault_scanner.png" width="56" alt=""> | [Fault Scanner](#fault-scanner) | Reads the fault codes of every control unit, and shows messages and service dates |
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while you are parked |
 | <img src="icons/performance.png" width="56" alt=""> | [Performance](#performance) | Times acceleration and braking, shows g-forces, and estimates power |
+| <img src="icons/pong.png" width="56" alt=""> | [Pong](#pong) | Bat and ball with the iDrive controller while you are parked, alone or with a passenger |
 | <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while you are parked |
 | <img src="icons/vitals.png" width="56" alt=""> | [Vitals](#vitals) | Engine temperatures, boost, warm-up, tyres and trips |
 
@@ -162,6 +163,25 @@ No commercial games are included. Only use games you have the right to use.
 - It sends its own errors and anonymous usage numbers, unless you turn that off. Your times, distances, speeds and dyno runs are never sent. See [Privacy](#privacy).
 - It only reads signals the car sends anyway, and does not need IterioDev Comfort.
 
+## Pong
+
+![A rally against the car](screenshots/pong-game.webp)
+
+- **One player:** play against the car. Turn the iDrive controller to move your bat and press it to serve, or use the touchscreen. There are three levels, and the car misses more as a rally goes on.
+- **Two players:** driver against passenger. One has the controller and the other the touchscreen, and you choose who has which.
+- **Scores:** your top score, longest rally, and games won and lost. Your top score is your biggest win. Two player games do not count.
+- **Controls:** bat speed, and which way the bat moves when you turn the controller.
+- **Options:** curve shots, a rally counter, bat size, share reports (see [Privacy](#privacy)), and left-hand or right-hand drive.
+- **Full screen:** the page is hidden while you play. When the game is paused, the red arrow hides it too.
+
+![The Scores page](screenshots/pong-scores.webp)
+
+**Good to know**
+- It has been tested on a computer with a pretend car, not in a car yet. How quickly the bat follows the controller, and whether the controller and the touchscreen work well at the same time, is not known.
+- It works only in Park, and pauses when the car moves or leaves Park. If the car does not send its gear, only the speed is checked.
+- To pause, push the controller to the right or tap a menu button. A push to the left may be taken by the car's own menu.
+- There is no sound.
+
 ## Seats
 
 ![The driver seat moving forward while its arrow is held](screenshots/seats-moving.webp)
@@ -247,6 +267,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating | Your colours, looks and options |
 | Car Lab | The signals, lights and control units it lists | A report, and a recording if you start one |
 | Performance | Speed, acceleration, revs, gear, outside temperature and the iDrive controller | Your results with their date and time, the last two dyno runs, and your options |
+| Pong | Speed and gear, to play only in Park, and the iDrive controller | Your scores and options |
 | Seats | Speed, and the seats' positions from Comfort | Which side the driver sits on. Comfort keeps the seat positions |
 | Fault Scanner | Fault codes, Check Control messages, service items, and speed, revs and ignition before it clears codes | The last scan and your options |
 | Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, and the iDrive controller | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
@@ -270,13 +291,13 @@ These parts belong to others and keep their own terms:
 |---|---|---|
 | [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
 | [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
-| Hind | Text | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
+| Hind | Text, and the large digits in Pong | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
 | Sarpanch | The large digits in Performance and Vitals | SIL Open Font License, [licence](apps/performance/NOTICE) |
 | Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
 | Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. No licence here covers it |
 | Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. No licence here covers it |
 
-BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. This project is not connected to either company.
+BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. Pong is a trademark of Atari. This project is not connected to any of these companies.
 
 ## What is in this repository
 

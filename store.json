@@ -25,6 +25,11 @@
       "description": "Acceleration timer, g-forces, braking distance and an estimated dyno",
       "icon": "performance.png"
     },
+    "pong": {
+      "title": "Pong",
+      "description": "Bat and ball with the iDrive controller while parked, for one or two players",
+      "icon": "pong.png"
+    },
     "seats": {
       "title": "Seats",
       "description": "Move the front seats from the screen while parked. Needs IterioDev Comfort.",

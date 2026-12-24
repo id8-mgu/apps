@@ -1,0 +1,39 @@
+{
+ "id": "pong",
+ "title": "Pong",
+ "description": "Pong with the iDrive knob while parked, against the car or your passenger",
+ "version": "0.1.0",
+ "reports": "https://id8-apps.pages.dev",
+ "vendor": "custom",
+ "loggingId": "OPNG",
+ "iconGlyph": "pong",
+ "mguHmi": [
+  "ID8"
+ ],
+ "requires": {
+  "idrive7-renderd": "2.1.18",
+  "mgu-inputgate": "1.1.0"
+ },
+ "screens": [
+  {
+   "name": "MAIN",
+   "kind": "canvas",
+   "title": "Pong",
+   "pageW": 1440
+  }
+ ],
+ "signals": {
+  "de.bmw.infotainment.vehicle.Vehicle2": {
+   "_optional": "the speed: the game stops when the car moves",
+   "statusCarSpeed2": "rs"
+  },
+  "de.bmw.infrastructure.VehicleInformation": {
+   "_optional": "the gear: the game runs only in Park",
+   "DataPowerTrain2": "s"
+  },
+  "de.bmw.infotainment.controlelements.FrontCCU": {
+   "_optional": "the iDrive knob, which moves the bat",
+   "statusRotaryEncoderState": "rs"
+  }
+ }
+}
