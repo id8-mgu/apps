@@ -3,7 +3,8 @@
  * Car Lab - a test bench for the car's hooks, to find out what an app could use before one is written.
  *
  *   Collect   every check in one go into one report; a guided test (do this, see which signals move); a recorder;
- *             a wheel and pedals test (wheeltest.js), parked, with the engine off and with it on
+ *             a wheel and pedals test (wheeltest.js), parked, with the engine off and with it on,
+ *             a sound test (soundtest.js): one quiet beep on a press, parked, nothing recorded
  *   Signals   every readable signal in the manifest, live: does it answer, its value, how often it changes
  *   Lights    the interior lights fitted; light one for 10 s, find out where each is, or hold the seats' for 10 min
  *   Car       the head unit; which control units answer; what its software knows (interfaces, the ones no known app
@@ -23,7 +24,7 @@ const L = require('./lights'), CAT = require('./catalogue'), probes = require('.
 const LOOK = require('./look'), modem = require('./modem');
 const fonts = require('./kit/fonts'), carfont = require('./carfont');
 const hmiicons = require('./hmiicons');
-const comfort = require('./comfort'), deep = require('./deep'), STEPS = require('./steps'), WT = require('./wheeltest');
+const comfort = require('./comfort'), deep = require('./deep'), STEPS = require('./steps'), WT = require('./wheeltest'), SOUND = require('./soundtest');
 
 // the factory screens' kind of type (Hind, free) in place of the kit's
 Object.assign(fonts.alias, { label: 'hind', light: 'hindl', bold: 'hind', num: 'hind' });
@@ -193,6 +194,15 @@ mgu.run({
             wheel.clock(); if (!wheel.run) { ui8.reset(); say('Test finished'); save(); share.send('Wheel and pedals'); }
         }, 50);
         if (wheelTimer.unref) wheelTimer.unref();
+
+        /* ---------- sound test: only on a press, standing and in Park, or it stops ---------- */
+        const sound = SOUND.create({ signals: ctx.signals, log, line, app: ctx.app, dataDir: ctx.dataDir, folders: ctx.soundFolders, done: (t) => { ui8.reset(); say(t); save(); share.send('Sound test'); } });
+        const soundTimer = setInterval(() => {
+            const w = !sound.run ? '' : !visible ? 'the app was left' : parked() ? 'the car is not in Park or may move' : '';
+            if (w) { sound.stop(); say('Test stopped: ' + w); }
+        }, 100);
+        if (soundTimer.unref) soundTimer.unref();
+        if (ctx.app && ctx.app.on) ctx.app.on('shutdown', () => sound.stop());
 
         /* ---------- lights ---------- */
         let mods = null, lightMsg = '', reading = false, unlockedTill = 0, hold = null, stopAll = false;
@@ -384,7 +394,7 @@ mgu.run({
                 lights: mods && mods.map((m) => ({ bus: m.bus.name, nad: m.nad, location: L.hex(m.loc), name: m.name, rgb: m.rgb, bright: m.bright, faults: m.faults, seen: seen[m.key] })), lightsNote: lightMsg,
                 units: units && units.map((u) => ({ address: L.hex(u.a), name: ECU[u.a], index: u.index, software: u.software, why: u.why })), unitsNote: unitMsg,
                 interfaces: cat && { from: cat.from, tried: cat.tried, count: Object.keys(cat.data).length, data: cat.data, instances: cat.data[CAT.INSTANCES], zeroIds: cat.data[CAT.ZERO] },
-                fit: fit(), guided, wheelTest: wheel.report(), recording: lastRec, headUnit: around, tailnet: tail, widgets, speedTest: rate, collected: all && all.done, system: sys, places, usb, modem: Object.assign({}, lookNet(), { log: netLog.map((e) => new Date(e.at).toISOString() + ' ' + e.s) }), icons: iconsFound + ' of ' + ICONS.length, fps: fps(), input: events.map((e) => e.s),
+                fit: fit(), guided, wheelTest: wheel.report(), sound: sound.report(), recording: lastRec, headUnit: around, tailnet: tail, widgets, speedTest: rate, collected: all && all.done, system: sys, places, usb, modem: Object.assign({}, lookNet(), { log: netLog.map((e) => new Date(e.at).toISOString() + ' ' + e.s) }), icons: iconsFound + ' of ' + ICONS.length, fps: fps(), input: events.map((e) => e.s),
             };
         }
         function save() {
@@ -398,6 +408,7 @@ mgu.run({
             out.push('', 'Units: ' + unitMsg); (units || []).forEach((u) => out.push(L.hex(u.a) + ' ' + ECU[u.a] + ' ' + (u.index || u.why)));
             guided.forEach((g) => out.push('Step: ' + g.step + ': ' + (g.changes.map((c) => short(c.signal.replace(/\.[^.]*$/, '')) + '.' + short(c.signal)).join(', ') || 'nothing')));
             ['off', 'on'].forEach((k) => { if (wheel.done(k)) wheel.verdict(k).forEach((v) => out.push('Engine ' + k + ', ' + v[0] + ': ' + v[1])); });
+            sound.results.forEach((r) => out.push('Sound, ' + r.name + ': ' + r.verdict));
             if (rate) out.push('Speed: ' + rate.js + ' JS, ' + rate.wasm + ' wasm');
             if (cat) out.push('', 'Interfaces: ' + Object.keys(cat.data).length + ' from ' + cat.from);
             if (net) { out.push('', '4G stick: ' + net.verdict); net.steps.forEach((x) => out.push('- ' + x.q + ': ' + x.a)); }
@@ -424,6 +435,7 @@ mgu.run({
             if (guide) { drawGuide(); return; }
             if (codes) { drawCodes(); return; }
             if (sub === 'wheel') { drawWheel(); return; }
+            if (sub === 'sound') { drawSound(); return; }
             const busy = !!(all && all.busy), n = all ? Object.keys(all.done).length : 0;
             ui8.title(n + ' of ' + JOBS.length + ' done', busy ? 'Keep this app open' : n === JOBS.length ? 'The report is saved' : '', n / JOBS.length);
             ui8.table(JOBS.map((j, i) => {
@@ -436,6 +448,7 @@ mgu.run({
                 { key: 'Collect everything', label: 'Collect everything', about: busy ? 'Working, about two minutes' : 'Runs every check, about two minutes', off: busy, lit: busy, run: collect },
                 { key: 'Guided test', label: 'Guided test', about: !standing() ? 'Only while the car stands still' : guided.length ? guided.length + ' of ' + STEPS.length + ' steps done' : 'Do one thing at a time, see what moves', more: true, off: busy || !standing(), run: () => { noisy = {}; guided = []; ui8.reset(); startStep(0); } },
                 { key: 'wheel', label: 'Wheel and pedals', about: 'Could they steer a game while parked', more: true, off: busy, run: into('wheel') },
+                { key: 'sound', label: 'Sound test', about: 'Can an app play a sound', more: true, off: busy, run: into('sound') },
                 { key: 'rec', label: 'Record signals', about: rec ? 'Recording, ' + ago(Date.now() - rec.at) + ', ' + rec.n + ' changes' : lastRec ? lastRec.changes + ' changes in ' + ago(lastRec.seconds * 1000) : 'Records a drive, up to an hour', box: true, on: !!rec, run: toggleRec },
                 saveRow(), share.row(),
                 { key: 'qr', label: 'Show report as a code', about: 'Read it with your phone', more: true, run: () => { codes = { list: plainPages(summary(), 'large', 'Car Lab ' + ctx.spec.version), i: 0, done: {} }; ui8.reset(); } },
@@ -493,6 +506,24 @@ mgu.run({
             ui8.head(['Collect', 'Wheel and pedals'], home);
             const row = (k, label, about) => { const w = wheelWhy(k), n = wheel.done(k), all = WT.SETS[k].length; return { key: 'wheel-' + k, label, about: w || (n ? n + ' of ' + all + ' steps done' : about), more: true, off: !!w, run: () => { ui8.reset(); wheel.start(k); } }; };
             ui8.list([row('off', 'Engine off test', 'Small wheel movements, about a minute'), row('on', 'Engine on test', 'Wheel, brake, paddles and buttons'), saveRow()], 'Keep the car in Park. With the engine on, be outdoors and leave the accelerator alone.');
+        }
+        function drawSound() {
+            const r = sound.run, l = sound.results, why = parked(), n = SOUND.TRIES.length;
+            if (r) {
+                if (r.phase === 'ask') ui8.full = false;      // the answers are in the panel
+                const stop = () => { sound.stop(); ui8.reset(); save(); share.send('Sound test'); };
+                ui8.title('Sound ' + (r.i + 1) + ' of ' + n, r.phase === 'listen' ? 'Listen' : r.phase === 'ask' ? '' : 'Getting ready');
+                ui8.wrap(r.phase === 'ask' ? 'Did you hear it?' : SOUND.TRIES[r.i].name, ui8.mx + 30, 96, 26, r.phase === 'play' ? DIM : TEXT, ui8.cw - 60, 34, 2);
+                ui8.head(['Collect', 'Sound test'], stop);
+                ui8.list((r.phase === 'ask' ? [{ key: 'Yes', label: 'Yes', about: 'Ends the test and saves the report', run: () => sound.answer(true) }, { key: 'No', label: 'No', about: r.i + 1 < n ? 'Tries another way' : 'Ends the test and saves the report', run: () => sound.answer(false) }, { key: 'Again', label: 'Play it again', about: 'The same sound once more', run: sound.again }] : [])
+                    .concat({ key: 'Stop', label: 'Stop', about: 'Ends the test and saves the report', run: stop }));
+                return;
+            }
+            ui8.title(l.length ? 'Results' : 'Not done yet', '');
+            if (l.length) ui8.table(l, (q) => { ui8.dot(q.heard ? GO : CRIT); ui8.cell(q.name, 56, 330, TEXT); ui8.cell(q.verdict, 340, 808, DIM); });
+            else ui8.say(['Plays a short, quiet beep and asks if you heard it.', 'If not, it tries two other ways. The last one takes the place of your music for a moment.', 'The microphone is not used.']);
+            ui8.head(['Collect', 'Sound test'], () => { sub = ''; ui8.reset(); });
+            ui8.list([{ key: 'play', label: 'Play the beep', about: why || (l.length ? 'Starts again from the first sound' : 'Up to three sounds, under a minute'), off: !!why, run: () => { ui8.reset(); sound.start(); } }, saveRow()], 'Keep the car in Park, with the volume where you normally have it.');
         }
         const TINT = { answers: GO, silent: WARN, error: CRIT }, cap = (s) => s[0].toUpperCase() + s.slice(1);
         function drawSignals() {

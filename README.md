@@ -65,6 +65,7 @@ A test app for people who write apps for the car.
 - **Collect:** runs every check in one go and saves a report.
 - **Guided test:** asks you to do one thing at a time, such as opening a door, and lists the signals that changed.
 - **Wheel and pedals:** tests, while parked, whether the steering wheel, pedals, paddles and wheel buttons could control a game.
+- **Sound test:** plays a short, quiet beep while parked, asks if you heard it, and tries two other ways if not. It does not use the microphone. Not tried in a car yet.
 - **Signals:** shows 248 car signals live, and which of them your car answers.
 - **Lights:** lists the interior lights and can light one at a time, so you can see where it is.
 - **Car:** shows the head unit's state, the control units that answer, what apps can reach (including a Tailscale proxy, if you run one), a check for USB 4G sticks, and a touchscreen and controller test.
@@ -273,7 +274,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, and the iDrive controller | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
-- **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
+- **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, the audio connections it can make if you run the sound test, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
 - **Errors:** the apps keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out, and send it as described above.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 

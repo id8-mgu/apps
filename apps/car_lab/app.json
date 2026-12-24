@@ -2,7 +2,7 @@
   "id": "car_lab",
   "title": "Car Lab",
   "description": "Test bench: live signals, interior lights, control units, the interface catalogue, input, 4G stick and system checks, with a report",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "reports": "https://id8-apps.pages.dev",
   "vendor": "custom",
   "loggingId": "OCLB",
@@ -486,6 +486,19 @@
       "_optional": "the wheel test",
       "statusSteeringAngleDriver": "rs",
       "statusFrontAxleSteeringAngle": "rs"
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "the sound test",
+      "_methods": ["connect", "disconnect", "getListMainSources", "getListMainSinks"],
+      "listOfMainConnections": "r"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the sound test",
+      "_instances": ["OapGenericOverlay", "OapGenericMedia"],
+      "_methods": ["playFile"],
+      "_broadcasts": ["playbackErrorEvent"],
+      "playerState": "rs",
+      "currentItemTime": "rs"
     }
   },
   "screens": [

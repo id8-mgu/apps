@@ -36,7 +36,7 @@ function create(rp, make, say) {
         draw(ui, back) {
             const cv = ui.cv, x = ui.mx + 30, w = ui.cw - 60, kw = w / 10, kh = 58, top = 114;
             if (rp.paired) {
-                ui.title('This car is paired'); ui.say(['This car sends its whole report after Collect everything, the guided test and the wheel test.', 'It leaves out the VIN, position, calls, accounts and what plays. With Share reports off, nothing is sent.', 'Without internet, the newest five reports wait here and go at the next connection. Unpairing, or turning Share reports off, deletes them.']);
+                ui.title('This car is paired'); ui.say(['This car sends its whole report after Collect everything, the guided test, the wheel test and the sound test.', 'It leaves out the VIN, position, calls, accounts and what plays. With Share reports off, nothing is sent.', 'Without internet, the newest five reports wait here and go at the next connection. Unpairing, or turning Share reports off, deletes them.']);
                 ui.head(['Options', 'Pair this car'], back);
                 ui.list([{ key: 'unpair', label: 'Unpair', about: 'This car can no longer send its report', run: () => { rp.unpair(); last = ''; say('This car is not paired any more'); } }]);
                 return;
