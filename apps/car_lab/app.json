@@ -2,10 +2,16 @@
   "id": "car_lab",
   "title": "Car Lab",
   "description": "Test bench: live signals, interior lights, control units, the interface catalogue, input, 4G stick and system checks, with a report",
-  "version": "0.15.0",
+  "version": "0.16.0",
+  "reports": "https://id8-apps.pages.dev",
   "vendor": "custom",
   "loggingId": "OCLB",
   "iconGlyph": "CL",
+  "startWidget": {
+    "name": "Carlab test",
+    "layoutId8": "LT_StartmenuWidget_Basic",
+    "cells": { "Title": ["Carlab test", "Text"] }
+  },
   "mguHmi": [
     "ID8"
   ],

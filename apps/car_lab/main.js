@@ -19,7 +19,7 @@ const mgu = require('./kit/mgu');
 const { plainPages, SIZES } = require('./kit/qrlog'), qr = require('./kit/qr');
 const { ECU } = require('./kit/ecus');
 const SIG = require('./siglist');
-const L = require('./lights'), CAT = require('./catalogue'), probes = require('./probes');
+const L = require('./lights'), CAT = require('./catalogue'), probes = require('./probes'), tailnet = require('./tailnet'), widgetlook = require('./widgetlook'), SHARE = require('./share');
 const LOOK = require('./look'), modem = require('./modem');
 const fonts = require('./kit/fonts'), carfont = require('./carfont');
 const hmiicons = require('./hmiicons');
@@ -92,8 +92,8 @@ mgu.run({
         useCarFont(log);
         const link = comfort.connect(log);
         let iconsFound = 0;
-        let codes = null, page = 'collect', sub = '', picked = null, visible = true, note = '', noteAt = 0, savedAt = 0;
-        const ui8 = new LOOK.Look(MENU, (p) => { page = p; frames = []; up(); });
+        let codes = null, page = 'collect', sub = '', picked = null, visible = false, note = '', noteAt = 0, savedAt = 0;
+        const ui8 = new LOOK.Look(MENU, (p) => { page = p; frames = []; share.clear(); up(); });
         const say = (s) => { note = s; noteAt = Date.now(); log.info(s); };
 
         /* ---------- signals ---------- */
@@ -154,7 +154,7 @@ mgu.run({
         const recTimer = setInterval(() => { flush(); if (rec && Date.now() - rec.at > REC_MAX_MS) stopRec('one hour is the limit'); else if (rec && rec.bytes > REC_MAX_BYTES) stopRec('the file is full'); }, 2000);
         if (recTimer.unref) recTimer.unref();
         function startStep(i) {
-            if (i >= STEPS.length) { guide = null; say('Guided test finished'); save(); return; }
+            if (i >= STEPS.length) { guide = null; say('Guided test finished'); save(); share.send('Guided test'); return; }
             guide = { step: i, running: true, till: Date.now() + STEP_MS, changes: {}, result: null };
         }
         const movedList = (g) => Object.keys(g.changes).map((k) => g.changes[k]).filter((c) => Object.keys(c.values).length);
@@ -190,7 +190,7 @@ mgu.run({
             const r = wheel.run; if (!r) return;
             const w = !visible ? 'the app was left' : parked() ? 'the car is not in Park or may move' : r.set === 'off' && rpm() > 0 ? 'the engine started' : '';
             if (w) { wheel.stop(); say('Test stopped: ' + w); return; }
-            wheel.clock(); if (!wheel.run) { ui8.reset(); say('Test finished'); save(); }
+            wheel.clock(); if (!wheel.run) { ui8.reset(); say('Test finished'); save(); share.send('Wheel and pedals'); }
         }, 50);
         if (wheelTimer.unref) wheelTimer.unref();
 
@@ -349,7 +349,7 @@ mgu.run({
 
         /* ---------- everything in one go ---------- */
         const JOBS = [['Car signals', 'signals'], ['Interior lights', 'lights'], ['Control units', 'units'], ['Car interfaces', 'ifaces'], ['Head unit', 'deep'], ['4G stick', 'modem'], ['Speed test', 'speed'], ['Save the report', 'save']];
-        let all = null, around = null, rate = null;
+        let all = null, around = null, rate = null, tail = null, widgets = null;
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         async function collect() {
             if (all && all.busy) return;
@@ -359,7 +359,7 @@ mgu.run({
                 lights: async () => { await readLights(); return lightMsg; },
                 units: async () => { await findUnits(); return unitMsg; },
                 ifaces: async () => { await loadCat(); return cat && cat.from ? Object.keys(cat.data).length + ' found' : 'No catalogue this app may read'; },
-                deep: async () => { around = await deep.look(); probe(); return around.processes.length + ' programs, ' + Object.keys(around.tools).length + ' tools'; },
+                deep: async () => { around = await deep.look(); tail = await tailnet.look(); widgets = await widgetlook.look(); probe(); return around.processes.length + ' programs, ' + Object.keys(around.tools).length + ' tools'; },
                 modem: async () => { const c = lookNet(); return c.good + ' of 4. ' + c.verdict; },
                 speed: async () => { rate = await deep.speed(); return rate.js + ' million steps a second, WebAssembly ' + (rate.wasm || 'failed'); },
                 save: async () => { if (!save()) throw new Error(note); return 'Saved'; },
@@ -369,6 +369,7 @@ mgu.run({
                 try { a.done[JOBS[i][1]] = await run[JOBS[i][1]](); } catch (e) { a.done[JOBS[i][1]] = 'Failed: ' + (e.message || e); log.warn(JOBS[i][0] + ': ' + e); }
             }
             a.busy = false; a.at = JOBS.length;
+            share.send('Collect everything');
         }
         /** the signals a fuller build would ask for, checked against this car's own list */
         const fit = () => (cat && cat.from ? SIG.want.map((w) => { const p = w.split('|'), m = cat.data[p[0]]; return { signal: p[0] + '.' + p[1], here: !m ? 'no interface' : !m[p[1]] ? 'no such signal' : 'yes ' + m[p[1]].slice(2) }; }) : null);
@@ -383,7 +384,7 @@ mgu.run({
                 lights: mods && mods.map((m) => ({ bus: m.bus.name, nad: m.nad, location: L.hex(m.loc), name: m.name, rgb: m.rgb, bright: m.bright, faults: m.faults, seen: seen[m.key] })), lightsNote: lightMsg,
                 units: units && units.map((u) => ({ address: L.hex(u.a), name: ECU[u.a], index: u.index, software: u.software, why: u.why })), unitsNote: unitMsg,
                 interfaces: cat && { from: cat.from, tried: cat.tried, count: Object.keys(cat.data).length, data: cat.data, instances: cat.data[CAT.INSTANCES], zeroIds: cat.data[CAT.ZERO] },
-                fit: fit(), guided, wheelTest: wheel.report(), recording: lastRec, headUnit: around, speedTest: rate, collected: all && all.done, system: sys, places, usb, modem: Object.assign({}, lookNet(), { log: netLog.map((e) => new Date(e.at).toISOString() + ' ' + e.s) }), icons: iconsFound + ' of ' + ICONS.length, fps: fps(), input: events.map((e) => e.s),
+                fit: fit(), guided, wheelTest: wheel.report(), recording: lastRec, headUnit: around, tailnet: tail, widgets, speedTest: rate, collected: all && all.done, system: sys, places, usb, modem: Object.assign({}, lookNet(), { log: netLog.map((e) => new Date(e.at).toISOString() + ' ' + e.s) }), icons: iconsFound + ' of ' + ICONS.length, fps: fps(), input: events.map((e) => e.s),
             };
         }
         function save() {
@@ -400,9 +401,13 @@ mgu.run({
             if (rate) out.push('Speed: ' + rate.js + ' JS, ' + rate.wasm + ' wasm');
             if (cat) out.push('', 'Interfaces: ' + Object.keys(cat.data).length + ' from ' + cat.from);
             if (net) { out.push('', '4G stick: ' + net.verdict); net.steps.forEach((x) => out.push('- ' + x.q + ': ' + x.a)); }
+            if (tail) out.push('Tailscale proxy: ' + tail.verdict);
             places.forEach((p) => out.push(p.name + ': ' + p.state)); (usb || []).forEach((u) => out.push('USB ' + u.name + ' ' + u.id + ', ' + u.kind + ', ' + u.open));
             return out.join('\n');
         }
+
+        /* ---------- the maker's own car sends what Save report writes ---------- */
+        const share = SHARE.create(ctx.reports, (what) => ({ title: 'Car Lab ' + ctx.spec.version + ': ' + what, summary: summary().replace(VIN, '(VIN)'), report: JSON.parse(JSON.stringify(report()).replace(VIN, '(VIN)')) }), say);
 
         /* ---------- drawing: look.js has the style, each page here says what is in it ---------- */
         const { TEXT, DIM, HEAD, LINE, FIELD, OFF, WARN, CRIT } = LOOK;
@@ -432,9 +437,9 @@ mgu.run({
                 { key: 'Guided test', label: 'Guided test', about: !standing() ? 'Only while the car stands still' : guided.length ? guided.length + ' of ' + STEPS.length + ' steps done' : 'Do one thing at a time, see what moves', more: true, off: busy || !standing(), run: () => { noisy = {}; guided = []; ui8.reset(); startStep(0); } },
                 { key: 'wheel', label: 'Wheel and pedals', about: 'Could they steer a game while parked', more: true, off: busy, run: into('wheel') },
                 { key: 'rec', label: 'Record signals', about: rec ? 'Recording, ' + ago(Date.now() - rec.at) + ', ' + rec.n + ' changes' : lastRec ? lastRec.changes + ' changes in ' + ago(lastRec.seconds * 1000) : 'Records a drive, up to an hour', box: true, on: !!rec, run: toggleRec },
-                saveRow(),
+                saveRow(), share.row(),
                 { key: 'qr', label: 'Show report as a code', about: 'Read it with your phone', more: true, run: () => { codes = { list: plainPages(summary(), 'large', 'Car Lab ' + ctx.spec.version), i: 0, done: {} }; ui8.reset(); } },
-            ]);
+            ].filter(Boolean));
         }
         /** the report's text as codes for a phone: whole screen pixels (half a unit) per square, so a reader sees no seams */
         function drawCodes() {
@@ -447,7 +452,7 @@ mgu.run({
             ui8.list([{ key: 'qr-next', label: 'Next code', about: c.i + 1 < c.list.length ? 'Scan each one in turn' : 'This is the last one', off: c.i + 1 >= c.list.length, run: turn(1) }, { key: 'qr-prev', label: 'Previous code', about: 'Go back one', off: !c.i, run: turn(-1) }]);
         }
         function drawGuide() {
-            const g = guide, left = Math.max(0, Math.ceil((g.till - Date.now()) / 1000)), l = g.running ? movedList(g) : g.result, stop = () => { guide = null; ui8.reset(); save(); };
+            const g = guide, left = Math.max(0, Math.ceil((g.till - Date.now()) / 1000)), l = g.running ? movedList(g) : g.result, stop = () => { guide = null; ui8.reset(); save(); if (guided.length) share.send('Guided test'); };
             const go = (i) => () => { ui8.reset(); startStep(i); };
             ui8.title('Step ' + (g.step + 1) + ' of ' + STEPS.length, g.running ? left + ' s left' : l.length ? l.length + (l.length === 1 ? ' signal moved' : ' signals moved') : 'No signal moved', g.running ? left * 1000 / STEP_MS : 0);
             ui8.fit(STEPS[g.step], ui8.mx + 30, 80, 22, TEXT, ui8.cw - 60);
@@ -467,7 +472,7 @@ mgu.run({
             if (wheel.run && wheel.run.phase === 'ask') ui8.full = false;      // the answers are in the panel
             const r = wheel.run, home = () => { wheel.stop(); sub = ''; ui8.reset(); };
             if (r) {
-                const st = r.steps[r.i], l = wheel.left(), d = wheel.degrees(), stop = () => { wheel.stop(); ui8.reset(); save(); };
+                const st = r.steps[r.i], l = wheel.left(), d = wheel.degrees(), stop = () => { wheel.stop(); ui8.reset(); save(); share.send('Wheel and pedals'); };
                 ui8.title('Step ' + (r.i + 1) + ' of ' + r.steps.length, r.phase === 'ready' ? 'Get ready, ' + l.s : r.phase === 'go' ? l.s + ' s left' : '', r.phase === 'go' ? 1 - l.f : 0);
                 ui8.wrap(r.phase === 'ask' ? st.ask : st.t, ui8.mx + 30, 96, 26, r.phase === 'ready' ? DIM : TEXT, ui8.cw - 60, 34, 2);
                 if (r.phase !== 'ask') ui8.fit(r.phase === 'ready' ? 'Wait' : 'Now', ui8.mx + 30, 186, 22, r.phase === 'ready' ? DIM : GO, 300);
@@ -582,9 +587,9 @@ mgu.run({
             events.slice(0, 8).forEach((e, i) => { ui8.fit(e.s, ui8.px + 30, 66 + i * 40, 16, i ? DIM : TEXT, 400); cv.fillRect(ui8.px + 15, 79 + i * 40, 430, 1, LINE); });
         }
         function drawHead() {
-            const l = places.map((p) => [p.name, p.state]).concat(usb === null ? [['USB', 'This app may not look']] : usb.length ? usb.map((u) => ['USB: ' + u.name, u.kind.replace('Xbox-type controller', 'Xbox pad') + ', ' + u.open]) : [['USB', 'Nothing plugged in']]);
-            ui8.title('What apps may reach', l.filter((x) => /^read|, read/.test(x[1])).length + ' of ' + l.length);
-            ui8.table(l, (x) => { const ok = /^read|, read/.test(x[1]); ui8.dot(ok ? GO : OFF); ui8.cell(x[0], 56, 420, TEXT); ui8.cell(cap(x[1]), 430, 808, ok ? TEXT : DIM); });
+            const l = places.map((p) => [p.name, p.state]).concat([['Tailscale proxy', tail ? tail.verdict : 'Run Collect everything first']], usb === null ? [['USB', 'This app may not look']] : usb.length ? usb.map((u) => ['USB: ' + u.name, u.kind.replace('Xbox-type controller', 'Xbox pad') + ', ' + u.open]) : [['USB', 'Nothing plugged in']]);
+            ui8.title('What apps may reach', l.filter((x) => /^read|, read|^SOCKS5/.test(x[1])).length + ' of ' + l.length);
+            ui8.table(l, (x) => { const ok = /^read|, read|^SOCKS5/.test(x[1]); ui8.dot(ok ? GO : OFF); ui8.cell(x[0], 56, 420, TEXT); ui8.cell(cap(x[1]), 430, 808, ok ? TEXT : DIM); });
             ui8.head(['Car', 'Access'], up);
             ui8.list([saveRow()]);
         }
@@ -610,13 +615,15 @@ mgu.run({
             ui8.list([go('units', 'Control units', units ? units.length + ' answered' : 'Which ones answer'), go('ifaces', 'Interfaces', 'What the car offers to apps'), go('head', 'Access', 'What apps may reach, and USB'), go('modem', '4G stick', net ? net.good + ' of 4 checks' : 'Would one give this car internet'), go('input', 'Input', 'Test the touchscreen and controller')]);
         }
         function drawOptions() {
-            const rp = ctx.reports && ctx.reports.url ? ctx.reports : null, a = rows.filter((r) => r.at).length;
+            const rp = ctx.reports && ctx.reports.url ? ctx.reports : null; if (rp && sub === 'pair') { share.draw(ui8, () => { share.clear(); up(); }); return; }
+            const a = rows.filter((r) => r.at).length;
             ui8.title('What the report holds', saved());
             ui8.table([['Signals', a + ' of ' + rows.length + ' answer'], ['Guided test', guided.length ? guided.length + ' of ' + STEPS.length + ' steps' : 'Not done yet'], ['Wheel and pedals', wheel.done('off') + wheel.done('on') ? wheel.done('off') + wheel.done('on') + ' of ' + (WT.SETS.off.length + WT.SETS.on.length) + ' steps' : 'Not done yet'], ['Recording', lastRec ? lastRec.changes + ' changes' : rec ? 'Recording now' : 'None yet'], ['Lights', mods ? mods.length + ' found, ' + Object.keys(seen).length + ' looked for' : 'Not read yet'], ['Control units', units ? units.length + ' answered' : 'Not asked yet'],
                 ['Interfaces', cat ? Object.keys(cat.data).length + ' found' : 'Not read yet'], ['Left out', 'VIN, position, calls, accounts and what plays']], (x) => { ui8.cell(x[0], 30, 200, DIM); ui8.cell(x[1], 210, 808, TEXT); });
             ui8.head(['Options']);
-            ui8.list([saveRow(), rp && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rp.on, run: () => rp.set(!rp.on) },
-                { key: 'side', label: 'Configuration', about: ui8.lhd ? 'Left-hand drive' : 'Right-hand drive', note: 'Change', run: () => { ui8.lhd = !ui8.lhd; try { fs.writeFileSync(OPTS, JSON.stringify({ lhd: ui8.lhd })); } catch (e) { say('Not saved: ' + (e.code || e.message)); } } }].filter(Boolean));
+            ui8.list([saveRow(), rp && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rp.on, run: () => rp.set(!rp.on) }, share.row(),
+                { key: 'side', label: 'Configuration', about: ui8.lhd ? 'Left-hand drive' : 'Right-hand drive', note: 'Change', run: () => { ui8.lhd = !ui8.lhd; try { fs.writeFileSync(OPTS, JSON.stringify({ lhd: ui8.lhd })); } catch (e) { say('Not saved: ' + (e.code || e.message)); } } },
+                rp && { key: 'pair-page', label: 'Pair this car', about: rp.paired ? 'Paired, it can send its report' : 'Only for the maker\'s own car', more: true, run: into('pair') }].filter(Boolean));
         }
         const DRAW = { collect: drawCollect, signals: drawSignals, lights: drawLights, car: drawCar, options: drawOptions };
 
@@ -632,8 +639,8 @@ mgu.run({
         if (ctx.onScroll) ctx.onScroll((dy) => ui8.scroll(dy));
         ui.onVisible((name, v) => { if (name === 'MAIN') { visible = v; if (v) startSignals(); } });
         try { const f = hmiicons.font(ICONS); iconsFound = f ? Object.keys(f.at).length : 0; log.info('icons from the car: ' + iconsFound + ' of ' + ICONS.length); } catch (e) { log.warn('icons: ' + e); }
-        ctx.loop('MAIN', 5, render);
-        startSignals();
+        // a widget on the home screen starts the app in the background: nothing asks the car anything before the app is open
+        ctx.loop('MAIN', 5, () => { visible = true; startSignals(); return render(); });
         render().then(() => log.info('first frame done')).catch((e) => log.warn('first render: ' + (e && e.stack || e)));
     },
 });

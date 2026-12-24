@@ -66,8 +66,10 @@ A test app for people who write apps for the car.
 - **Wheel and pedals:** tests, while parked, whether the steering wheel, pedals, paddles and wheel buttons could control a game.
 - **Signals:** shows 248 car signals live, and which of them your car answers.
 - **Lights:** lists the interior lights and can light one at a time, so you can see where it is.
-- **Car:** shows the head unit's state, the control units that answer, what apps can reach, a check for USB 4G sticks, and a touchscreen and controller test.
+- **Car:** shows the head unit's state, the control units that answer, what apps can reach (including a Tailscale proxy, if you run one), a check for USB 4G sticks, and a touchscreen and controller test.
 - **Show report as a code:** lets you read the report with your phone.
+- **Home screen widget:** a test widget called Carlab test. A tap on it opens the app.
+- **Share reports:** on from the start. It sends the app's own errors and anonymous usage numbers to the maker, see [Privacy](#privacy). You can turn it off under **Options**. **Pair this car** is only for the maker's own car.
 - **Full screen:** tap the red arrow beside the open page to hide it. The menu buttons stay, and the main view uses the space. Tap a menu button or an empty part of the screen, or push the controller toward the menu, to bring the page back.
 
 ![Live signals, with the page hidden](screenshots/car-lab-signals.webp)
@@ -75,6 +77,7 @@ A test app for people who write apps for the car.
 ![The list of interior lights](screenshots/car-lab-lights.webp)
 
 **Good to know**
+- The widget has not been tried in a car yet, so it may not show up in the home screen's list. While it is on the home screen, the app stays running in the background, but it reads no car signals except the iDrive controller until you open it.
 - It only reads, apart from the light tests. Those work only while the car stands still, and each light goes back to normal by itself.
 - The light and control unit checks need IterioDev Comfort.
 
@@ -208,7 +211,7 @@ No commercial games are included. Only use games you have the right to use.
 
 This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-**The versions here now send nothing.** From the next version of each app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
+**Car Lab 0.16.0 and later sends reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
 
 ### What an app will send
 
@@ -228,6 +231,8 @@ These are errors in the app, not your car's fault codes. A report does not inclu
 - Faults and the daily totals are also kept in a private list on GitHub that only the maker, and the tools the maker uses to fix the apps, can read. They are not sold or used for adverts.
 - GitHub counts how often each app is downloaded, and those counts are used too.
 
+**Car Lab only:** a car that has been paired with a code only the maker has also sends Car Lab's whole report, after its tests or when you press **Send report**. This is for the maker's own car. A car that is not paired cannot send it.
+
 Because nothing in a report says which car it came from, a single report cannot be found or deleted afterwards. For questions, open an [issue](../../issues). Issues are public, so leave out anything private.
 
 ### What stays on the head unit
@@ -242,8 +247,8 @@ Because nothing in a report says which car it came from, a single report cannot 
 | Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, and the iDrive controller | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
-- **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software and the USB devices plugged in. It leaves the car only if you copy it or scan its code, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. In the versions here now, the code that could send this list is switched off.
+- **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Car Lab 0.16.0 sends this list as described above. In the other versions here now, the code that could send it is switched off.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If this changes, this section will say so first.
