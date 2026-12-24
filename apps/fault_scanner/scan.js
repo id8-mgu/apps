@@ -6,6 +6,8 @@
  *   - only answers to this app's own requests count (diag.js sees every app's).
  * Reading works at any time, also while driving. Codes are cleared for one control unit at a time, standing, with the engine off and the ignition on.
  * Requests that can leave here: 19 02 (codes), 19 03 and 19 04 (what was kept with a code), 14 FF FF FF (clear).
+ * The app's log lines can be part of a report, so no code and no kept value is ever logged: the link does not log its
+ * requests (19 04 names a code) or the frames it cannot read (any app's).
  */
 const { Diag, parseDtcReply, NRC } = require('./kit/diag');
 const MASK = 0x0C;                      // pending and confirmed
@@ -13,13 +15,16 @@ const MASK = 0x0C;                      // pending and confirmed
 const bytes = (code) => [0, 2, 4].map((i) => parseInt(code.substr(i, 2), 16));
 const why = (u) => (u[2] === 0x22 ? 'The unit refused. Turn the engine off and the ignition on' : 'The unit refused: ' + (NRC[u[2]] || 'code ' + u[2].toString(16)));
 
+/** the link's log, without what a control unit said */
+const plain = (log) => ({ info: (m) => log.info(m), debug() {}, error: (m) => log.error(m), warn: (m) => log.warn(/^short TASU frame/.test(m) ? 'short TASU frame' : m) });
+
 class Scanner {
     /** o: { signals, log, car: { speed, rpm, state } (each undefined until the car has said it), Diag (tests) } */
     constructor(o) { this.o = o; this.link = null; this.busy = false; }
 
     async open() {
-        if (!this.link) this.link = new (this.o.Diag || Diag)(this.o.signals, this.o.log).init();
-        const d = await this.link;
+        if (!this.link) this.link = new (this.o.Diag || Diag)(this.o.signals, plain(this.o.log)).init();
+        const d = await this.link; d.quiet = true;
         if (d.error) { this.link = null; throw new Error('No diagnostic link. Try again in a minute'); }
         return d;
     }

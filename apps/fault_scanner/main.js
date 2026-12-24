@@ -42,8 +42,9 @@ mgu.run({
     async start(ctx) {
         const { ui, log, signals } = ctx, look = new LOOK.Look(MENU, (p) => open(p)), car = {};
         useCarFont(log);
+        const rp = ctx.reports && ctx.reports.url ? ctx.reports : null;       // the kit's reports.js: errors and usage. No fault code or kept value may be logged (scan.js)
         const file = (n) => path.join(ctx.dataDir, n);
-        const load = (n) => { try { return JSON.parse(fs.readFileSync(file(n), 'utf8')) || null; } catch (e) { if (e.code !== 'ENOENT') log.warn(n + ': ' + e.message); return null; } };
+        const load = (n) => { try { return JSON.parse(fs.readFileSync(file(n), 'utf8')) || null; } catch (e) { if (e.code !== 'ENOENT') log.warn(n + ': ' + (e.code || 'not readable, starting without it')); return null; } };
         const store = (n, v) => { try { fs.writeFileSync(file(n + '.new'), JSON.stringify(v)); fs.renameSync(file(n + '.new'), file(n)); } catch (e) { log.warn(n + ': ' + e.message); } };
         const opts = Object.assign({ lhd: false, scanOpen: false }, load('options.json'));
         look.lhd = opts.lhd;
@@ -69,7 +70,7 @@ mgu.run({
             scanner.scan((a, n) => { seen = n; }).then((units) => {
                 if (!units.length) { msg = 'No control unit answered. Turn the ignition on'; return; }
                 scan = { at: Date.now(), units }; store('scan.json', scan);
-                log.info('scan: ' + units.length + ' units, ' + all().length + ' codes');
+                log.info('scan: ' + units.length + ' units answered');
             }).catch(failed).then(() => { work = null; });
         }
         function doClear(u) {
@@ -170,7 +171,9 @@ mgu.run({
             if (page === 'config') { look.head(['Options', 'Configuration'], back('options')); look.list([{ key: 'side', label: 'Driver side', note: opts.lhd ? 'Left' : 'Right', more: true, run: back('side') }]); return; }
             if (page === 'side') { look.head(['Configuration', 'Driver side'], back('config')); look.list([[false, 'Right', 'Menu on the right, for right-hand drive'], [true, 'Left', 'Menu on the left, for left-hand drive']].map((o) => ({ key: 'side' + o[1], label: o[1], about: o[2], box: true, on: opts.lhd === o[0], run: setOpt('lhd', o[0]) }))); return; }
             look.head(['Options']);
-            look.list([{ key: 'scanOpen', label: 'Scan when opened', about: 'Reads all units when you open the app', box: true, on: opts.scanOpen, run: setOpt('scanOpen', !opts.scanOpen) }, { key: 'config', label: 'Configuration', about: 'Driver side', more: true, run: back('config') }]);
+            look.list([{ key: 'scanOpen', label: 'Scan when opened', about: 'Reads all units when you open the app', box: true, on: opts.scanOpen, run: setOpt('scanOpen', !opts.scanOpen) },
+                rp && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rp.on, run: () => rp.set(!rp.on) },
+                { key: 'config', label: 'Configuration', about: 'Driver side', more: true, run: back('config') }].filter(Boolean));
         }
         const TOPS = { config: 'options', side: 'options' };
         function draw(cv) {

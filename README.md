@@ -92,13 +92,14 @@ A test app for people who write apps for the car.
 - **Service:** the service items, with how much is left and when each is due.
 - **Full screen:** the red arrow hides the menu page. Tap a menu item to bring it back.
 - **Options:** scan when the app opens (off from the start), and left-hand or right-hand drive.
+- **Share reports:** on from the start, under Options. It sends the app's own errors and anonymous usage numbers to the maker, never your fault codes or the values kept with them, see [Privacy](#privacy). You can turn it off there.
 
 ![One fault code](screenshots/fault-scanner-detail.webp)
 
 ![Service items](screenshots/fault-scanner-service.webp)
 
 **Good to know**
-- This is the first version. It has been tested on a computer with made-up values, not in a car yet.
+- It has been tested on a computer with made-up values, not in a car yet.
 - **Do the first scan while parked.** The app opens its own diagnostic connection, also when IterioDev Comfort is running. Comfort's notes mention one head unit that restarted with a second connection open. If yours restarts, stop using the app.
 - Clearing works only while the car stands still, with the engine off and the ignition on. Some control units, such as the engine and the brakes, may refuse. A code comes back if the fault is still there.
 - Only a few codes have a description so far. The others show the code and its control unit, so you can look them up.
@@ -212,14 +213,14 @@ No commercial games are included. Only use games you have the right to use.
 
 This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
+**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
 
 ### What an app will send
 
 - **Once a day:** the app's name and version, iDrive 7 or 8, whether the app was opened, and whether this is its first report ever and its first this month.
 - **When something in the app fails:** the error text, how often it happened, and up to 15 lines of the app's own log from just before it. The app takes out anything shaped like a VIN, a network address or an exact position first, and the service does it again.
 
-These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or where you are. An error text or log line can hold a value the app was working with at that moment, such as a temperature.
+These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or where you are. An error text or log line can hold a value the app was working with at that moment, such as a temperature. Fault Scanner does not log fault codes or the values kept with them.
 
 **Why:** to see how many cars use each app and which versions, and to find and fix faults.
 
@@ -249,7 +250,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If this changes, this section will say so first.
