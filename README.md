@@ -6,6 +6,7 @@ Free apps for BMW M cars with an iDrive 8 head unit that has the [MGU Store](htt
 |---|---|---|
 | <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin lighting](#cabin-lighting) | Gives each cabin light its own colour, apart from the roof |
 | <img src="icons/car_lab.png" width="56" alt=""> | [Car Lab](#car-lab) | Shows what the car's software can tell an app |
+| <img src="icons/fault_scanner.png" width="56" alt=""> | [Fault Scanner](#fault-scanner) | Reads the fault codes of every control unit, and shows messages and service dates |
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while you are parked |
 | <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while you are parked |
 
@@ -74,6 +75,30 @@ A test app for people who write apps for the car.
 - It only reads, apart from the light tests. Those work only while the car stands still, and each light goes back to normal by itself.
 - The light and control unit checks need IterioDev Comfort.
 
+## Fault Scanner
+
+![Fault codes found by a scan](screenshots/fault-scanner-codes.webp)
+
+- **Faults:** scans every control unit that answers and lists its fault codes, with the ones that are active now in yellow. It works parked and while driving.
+- **Each code** has its own page: what it means, what to do, its state, and the values the unit kept with it.
+- **Clear:** clears one control unit at a time, after a question, and reads it again to show what came back.
+- **Check Control:** the messages the instrument cluster is showing.
+- **Service:** the service items, with how much is left and when each is due.
+- **Full screen:** the red arrow hides the menu page. Tap a menu item to bring it back.
+- **Options:** scan when the app opens (off from the start), and left-hand or right-hand drive.
+
+![One fault code](screenshots/fault-scanner-detail.webp)
+
+![Service items](screenshots/fault-scanner-service.webp)
+
+**Good to know**
+- This is the first version. It has been tested on a computer with made-up values, not in a car yet.
+- **Do the first scan while parked.** The app opens its own diagnostic connection, also when IterioDev Comfort is running. Comfort's notes mention one head unit that restarted with a second connection open. If yours restarts, stop using the app.
+- Clearing works only while the car stands still, with the engine off and the ignition on. Some control units, such as the engine and the brakes, may refuse. A code comes back if the fault is still there.
+- Only a few codes have a description so far. The others show the code and its control unit, so you can look them up.
+- The kept values are shown as the control unit sends them, not yet as a mileage or a speed.
+- It does not replace a workshop. If a warning light is on, have the car checked.
+
 ## GBA
 
 ![The built-in Snake game, with the touch buttons on the driver's side](screenshots/gba-play.webp)
@@ -134,10 +159,11 @@ What each app uses stays on the head unit:
 | Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating | Your colours, looks and options |
 | Car Lab | The signals, lights and control units it lists | A report, and a recording if you start one |
 | Seats | Speed, and the seats' positions from Comfort | Which side the driver sits on. Comfort keeps the seat positions |
+| Fault Scanner | Fault codes, Check Control messages, service items, and speed, revs and ignition before it clears codes | The last scan and your options |
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software and the USB devices plugged in. It leaves the car only if you copy it or scan its code, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab and Seats keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner and Seats keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If an app ever starts sending anything, this section will say so first.

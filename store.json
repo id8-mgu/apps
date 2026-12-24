@@ -10,6 +10,11 @@
       "description": "Live signals, lights and checks, with a report",
       "icon": "car_lab.png"
     },
+    "fault_scanner": {
+      "title": "Fault Scanner",
+      "description": "Fault codes of every control unit, Check Control messages and service dates",
+      "icon": "fault_scanner.png"
+    },
     "gba": {
       "title": "GBA",
       "description": "Game Boy Advance emulator for when you are parked. A small game is built in; add your own.",

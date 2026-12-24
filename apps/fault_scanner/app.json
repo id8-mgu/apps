@@ -1,0 +1,23 @@
+{
+ "id": "fault_scanner",
+ "title": "Fault Scanner",
+ "description": "Fault codes of every control unit, Check Control messages and service dates",
+ "version": "0.1.0",
+ "vendor": "custom",
+ "loggingId": "OFSC",
+ "iconGlyph": "engine",
+ "mguHmi": ["ID8"],
+ "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
+ "screens": [{ "name": "MAIN", "kind": "canvas", "title": "Fault Scanner", "pageW": 1440 }],
+ "signals": {
+  "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+   "_instances": "SystemFunctionsInternalTasuInst1",
+   "_methods": ["sendTasuRequest"],
+   "_broadcasts": ["sendTasuResponse"]
+  },
+  "de.bmw.infotainment.KombiInterface_2": { "ccList": "rs", "newCCMessage": "rs", "cbsDataServiceList": "rs" },
+  "de.bmw.infotainment.vehicle.Vehicle2": { "_optional": "standing still, before codes are cleared", "statusCarSpeed2": "rs" },
+  "de.bmw.infotainment.vehicle.CDS": { "_optional": "engine off, before codes are cleared", "statusEngineSpeed2": "rs" },
+  "de.bmw.infrastructure.VehicleCondition": { "_optional": "ignition on, before codes are cleared; nothing is sent once the car is left", "VehicleCondition": "s", "vehicleConditionNoCrc": "s" }
+ }
+}
