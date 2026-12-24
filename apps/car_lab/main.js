@@ -311,10 +311,15 @@ mgu.run({
         }
 
         /* ---------- input ---------- */
-        const PAD = { x: 30, y: 54, w: 778, h: 314 };
+        const PAD = { x: 30, y: 54, h: 314, get w() { return ui8.cw - 60; } };
         let finger = null, trail = [], events = [];
         const event = (s) => { events.unshift({ s, at: Date.now() }); events = events.slice(0, 9); };
-        ctx.signals.watch('de.bmw.infotainment.controlelements.FrontCCU', '1', { statusRotaryEncoderState: (v) => event('Controller  ' + line(v)) }, log);
+        ctx.signals.watch('de.bmw.infotainment.controlelements.FrontCCU', '1', { statusRotaryEncoderState: (v) => {
+            event('Controller  ' + line(v));
+            const d = parts(v).frontRotaryEncoderDeflection;
+            if ((ui8.lhd ? /^(WEST|1[01]$)/ : /^(OST|[45]$)/).test(d)) ui8.untuck();
+        } }, log);
+        if (ctx.onTap) ctx.onTap((x) => { if (ui8.inMain(x)) ui8.untuck(); });
         if (ctx.onTouch) ctx.onTouch((ph, x, y) => {
             const px = x - ui8.mx;
             if (ph === 1) ui8.down(x);
@@ -434,7 +439,7 @@ mgu.run({
         /** the report's text as codes for a phone: whole screen pixels (half a unit) per square, so a reader sees no seams */
         function drawCodes() {
             const c = codes, q = c.done[c.i] || (c.done[c.i] = qr.encode(c.list[c.i], { version: SIZES.large.version, ecl: 'L' })), n = q.size + 8, k = Math.floor(652 / n) / 2, side = n * k;
-            const x0 = ui8.mx + Math.round((LOOK.CW - side) / 2), y0 = 40 + Math.round((LOOK.H - 40 - side) / 2), cv = ui8.cv, turn = (d) => () => { c.i += d; };
+            const x0 = ui8.mx + Math.round((ui8.cw - side) / 2), y0 = 40 + Math.round((LOOK.H - 40 - side) / 2), cv = ui8.cv, turn = (d) => () => { c.i += d; };
             ui8.title('Code ' + (c.i + 1) + ' of ' + c.list.length, 'Point your phone camera at it');
             cv.fillRect(x0, y0, side, side, '#ffffff');
             for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size;) { if (!q.get(x, y)) { x++; continue; } let e = x; while (e < q.size && q.get(e, y)) e++; cv.fillRect(x0 + (x + 4) * k, y0 + (y + 4) * k, (e - x) * k, k, '#000000'); x = e; }
@@ -445,8 +450,8 @@ mgu.run({
             const g = guide, left = Math.max(0, Math.ceil((g.till - Date.now()) / 1000)), l = g.running ? movedList(g) : g.result, stop = () => { guide = null; ui8.reset(); save(); };
             const go = (i) => () => { ui8.reset(); startStep(i); };
             ui8.title('Step ' + (g.step + 1) + ' of ' + STEPS.length, g.running ? left + ' s left' : l.length ? l.length + (l.length === 1 ? ' signal moved' : ' signals moved') : 'No signal moved', g.running ? left * 1000 / STEP_MS : 0);
-            ui8.fit(STEPS[g.step], ui8.mx + 30, 80, 22, TEXT, 778);
-            ui8.cv.fillRect(ui8.mx + 15, 103, 808, 1, LINE);
+            ui8.fit(STEPS[g.step], ui8.mx + 30, 80, 22, TEXT, ui8.cw - 60);
+            ui8.cv.fillRect(ui8.mx + 15, 103, ui8.cw - 30, 1, LINE);
             ui8.table(l, (c) => { ui8.cell(short(c.r.i) + '.' + c.r.f, 30, 400, TEXT); ui8.cell(said(c), 410, 808, DIM); }, { from: 104 });
             ui8.head(['Collect', 'Guided test'], stop);
             ui8.list(g.running ? [{ key: 'Done', label: 'Done', about: 'I have done it', run: endStep }, { key: 'Skip', label: 'Skip', about: 'Go to the next step', run: go(g.step + 1) }, { key: 'Stop', label: 'Stop', about: 'Ends the test and saves the report', run: stop }]
@@ -454,16 +459,17 @@ mgu.run({
         }
         /** the wheel's angle as a bar from the middle; 90 degrees to each side, or 10 with the engine off */
         function drawAngle(y, wide) {
-            const d = wheel.degrees(), x = ui8.mx + 30, w = 778, mid = x + w / 2, f = d ? Math.max(-1, Math.min(1, -d.deg / wide)) : 0, cv = ui8.cv;
+            const d = wheel.degrees(), x = ui8.mx + 30, w = ui8.cw - 60, mid = x + w / 2, f = d ? Math.max(-1, Math.min(1, -d.deg / wide)) : 0, cv = ui8.cv;
             cv.fillRect(x, y, w, 8, LINE); if (d) cv.fillRect(f < 0 ? mid + f * w / 2 : mid, y, Math.abs(f) * w / 2, 8, HEAD);
             cv.fillRect(mid - 0.5, y - 6, 1, 20, DIM); if (d) cv.fillRect(mid + f * w / 2 - 2, y - 8, 4, 24, TEXT);
         }
         function drawWheel() {
+            if (wheel.run && wheel.run.phase === 'ask') ui8.full = false;      // the answers are in the panel
             const r = wheel.run, home = () => { wheel.stop(); sub = ''; ui8.reset(); };
             if (r) {
                 const st = r.steps[r.i], l = wheel.left(), d = wheel.degrees(), stop = () => { wheel.stop(); ui8.reset(); save(); };
                 ui8.title('Step ' + (r.i + 1) + ' of ' + r.steps.length, r.phase === 'ready' ? 'Get ready, ' + l.s : r.phase === 'go' ? l.s + ' s left' : '', r.phase === 'go' ? 1 - l.f : 0);
-                ui8.wrap(r.phase === 'ask' ? st.ask : st.t, ui8.mx + 30, 96, 26, r.phase === 'ready' ? DIM : TEXT, 778, 34, 2);
+                ui8.wrap(r.phase === 'ask' ? st.ask : st.t, ui8.mx + 30, 96, 26, r.phase === 'ready' ? DIM : TEXT, ui8.cw - 60, 34, 2);
                 if (r.phase !== 'ask') ui8.fit(r.phase === 'ready' ? 'Wait' : 'Now', ui8.mx + 30, 186, 22, r.phase === 'ready' ? DIM : GO, 300);
                 ui8.t(d ? d.deg.toFixed(1) + '°' : 'No steering angle yet', ui8.mx + 30, 280, 22, d ? TEXT : DIM);
                 drawAngle(306, r.set === 'off' ? 10 : 90);
@@ -493,7 +499,7 @@ mgu.run({
                 ui8.dot(TINT[st] || OFF); ui8.cell(r.f, 56, 370, TEXT);
                 ui8.cell(r.at ? r.text : cap(st), 380, 730, r.at && now - r.at < 600 ? HEAD : r.at ? TEXT : DIM);
                 if (r.at) ui8.cell(ago(now - r.at), 736, 808, DIM, true);
-            }, { lit: (r) => r === picked, tap: (r) => ({ key: 'sig-' + r.i + '.' + r.f, run: () => { picked = r; } }) });
+            }, { lit: (r) => r === picked, tap: (r) => ({ key: 'sig-' + r.i + '.' + r.f, run: () => { picked = r; ui8.full = false; } }) });
             if (picked) {
                 const r = picked;
                 ui8.head(['Signals', r.f], () => { picked = null; });
@@ -571,6 +577,7 @@ mgu.run({
             if (finger) { cv.fillRect(x, finger[1], PAD.w, 1, '#ffffff50'); cv.fillRect(finger[0], PAD.y, 1, PAD.h, '#ffffff50'); cv.circle(finger[0], finger[1], 11, TEXT); }
             cv.noclip();
             ui8.head(['Car', 'Input'], up);
+            if (ui8.full) return;
             if (!events.length) ui8.wrap('Drag in the box, then turn, press and tilt the controller. What arrives is listed here.', ui8.px + 30, 68, 17, TEXT, 400, 24);
             events.slice(0, 8).forEach((e, i) => { ui8.fit(e.s, ui8.px + 30, 66 + i * 40, 16, i ? DIM : TEXT, 400); cv.fillRect(ui8.px + 15, 79 + i * 40, 430, 1, LINE); });
         }
@@ -585,7 +592,7 @@ mgu.run({
             const c = net || lookNet(), y = LOOK.TOP + 4 * LOOK.ROW;
             ui8.title(c.good + ' of 4 checks', '', c.good / 4);
             ui8.table(c.steps, (s) => { ui8.dot(s.ok === true ? GO : s.ok === false ? CRIT : OFF); ui8.cell(s.q, 56, 340, TEXT); ui8.cell(s.a, 350, 808, s.ok ? TEXT : DIM); }, { still: true });
-            ui8.t('What changed', ui8.mx + 30, y + 29, 18, HEAD); ui8.cv.fillRect(ui8.mx + 15, y + 41, 808, 1, LOOK.HLINE);
+            ui8.t('What changed', ui8.mx + 30, y + 29, 18, HEAD); ui8.cv.fillRect(ui8.mx + 15, y + 41, ui8.cw - 30, 1, LOOK.HLINE);
             ui8.table(netLog.slice().reverse(), (e, i) => { ui8.cell(ago(Date.now() - e.at), 30, 120, DIM); ui8.cell(e.s, 130, 808, i ? DIM : TEXT); }, { from: y + 42 });
             ui8.head(['Car', '4G stick'], up);
             ui8.list([saveRow()], '', ui8.info('Result', c.verdict, 40, 5));

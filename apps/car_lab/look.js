@@ -3,7 +3,7 @@
  * look.js - the one style of all our apps (/design/app-design-guide.md), 1440 x 382: a main view, a 460 wide panel of
  * rows beside it, and the menu at the driver's edge. Pages say what is in them; everything about how it looks is here.
  */
-const PW = 460, MW = 142, CW = 838, H = 382, W = CW + PW + MW, ROW = 40, TOP = 40;
+const PW = 460, MW = 142, CW = 838, H = 382, W = CW + PW + MW, ROW = 40, TOP = 40, EDGE = 44;      // EDGE: the strip beside the panel with the arrow that hides it
 const TEXT = '#ffffff', DIM = '#a9c4d6', HEAD = '#22a2f2', LINE = '#2b516f', HLINE = '#156cb8', FIELD = '#011e2e', RED = '#e2200f', OFF = '#718899', GO = '#00dd00', WARN = '#ffd200', CRIT = '#ff0000';
 const hex2 = (v) => ('0' + Math.round(v).toString(16)).slice(-2);
 const part = (f, a, b) => '#' + [1, 3, 5].map((i) => { const x = parseInt(a.substr(i, 2), 16); return hex2(x + (parseInt(b.substr(i, 2), 16) - x) * f); }).join('');
@@ -21,23 +21,35 @@ const ICON = {
 
 class Look {
     /** menu: [[key, name]], open(key) */
-    constructor(menu, open) { this.menu = menu; this.openPage = open; this.lhd = false; this.reset(); }
+    constructor(menu, open) { this.menu = menu; this.openPage = open; this.lhd = false; this.full = false; this.cw = CW; this.reset(); }
     reset() { this.main = { y: 0, max: 0 }; this.side = { y: 0, max: 0 }; }
     begin(cv, page) {
         const l = this.lhd;
-        this.cv = cv; this.mx = l ? MW + PW : 0; this.px = l ? MW : CW; this.main.max = this.side.max = 0;
+        this.cv = cv; this.cw = this.full ? CW + PW : CW - EDGE; this.mx = l ? W - this.cw : 0; this.px = l ? MW : CW; this.main.max = this.side.max = 0;
         const x = this.px, dark = [[0, '#060c13'], [0.45, '#091018'], [1, '#060b12']];
         cv.gradientRect(0, 0, W, H, dark);
-        cv.gradientRect(x, 0, PW, H, [[0, '#062c43'], [0.38, '#06283e'], [0.78, '#052033'], [1, '#041b2c']]);
-        cv.quad([[x, 0], [x + 231, 0], [x + 10.4, H], [x, H]], '#02111d8c');
+        if (!this.full) cv.gradientRect(x, 0, PW, H, [[0, '#062c43'], [0.38, '#06283e'], [0.78, '#052033'], [1, '#041b2c']]);
+        if (!this.full) cv.quad([[x, 0], [x + 231, 0], [x + 10.4, H], [x, H]], '#02111d8c');
         const mx = l ? 0 : CW + PW, h = H / this.menu.length;
         this.menu.forEach((m, i) => {
             const c = page === m[0] ? HEAD : TEXT, y = i * h;
             ICON[m[0]].forEach((p) => cv.polyline(p.map((q) => [mx + MW / 2 - 14 + q[0], y + 11 + q[1]]), 1.8, c));
             this.t(m[1], mx + MW / 2, y + 59, 16, c, { align: 'center' });
-            this.tap(mx, y, MW, h, 'menu-' + m[0], () => this.openPage(m[0]));
+            this.tap(mx, y, MW, h, 'menu-' + m[0], () => { if (c !== HEAD) { this.full = false; this.openPage(m[0]); } else this.tuck(); });
         });
     }
+    /** the panel away, or back: the menu stays, and the main view has its space (the open menu item does it too) */
+    tuck() { this.full = !this.full; this.main.y = 0; }
+    /** BMW's thin red arrow beside the open panel, pointing at it: hides it, and is gone with it */
+    hideArrow() {
+        if (this.full) return;
+        const x = this.lhd ? MW + PW : CW - EDGE, m = x + EDGE / 2, d = this.lhd ? -1 : 1;
+        this.cv.polyline([[m - 4 * d, H / 2 - 9], [m + 4 * d, H / 2], [m - 4 * d, H / 2 + 9]], 2.6, RED);
+        this.tap(x, TOP, EDGE, H - TOP, 'tuck', () => this.tuck());
+    }
+    /** a tap on the empty main view, or the controller pushed towards the menu: the panel comes back */
+    untuck() { if (this.full) this.tuck(); }
+    inMain(x) { return x >= this.mx && x < this.mx + this.cw; }
     /** after the page: which list the scroll bar of the controller belongs to */
     end() { const s = this.main.max ? this.main : this.side; if (s.max) this.cv.scroll = { y: TOP, bar: s.bar }; }
     tap(x, y, w, h, key, run) { this.cv.target(x, y, w, h, run, key, 2); }
@@ -68,6 +80,7 @@ class Look {
     /* ---------- the panel ---------- */
     /** parts: the menu's name, then the pages below it; back: the red arrow */
     head(parts, back) {
+        this.hideArrow(); if (this.full) return;
         const x = this.px; let tx = x + 30;
         this.cv.fillRect(x + 15, 39, PW - 30, 1, HLINE);
         if (back) { this.chev(x + 37, 20, 2, RED, 2.6, -1); tx = x + 59; this.tap(x + 15, 0, 60, 39, 'back', back); }
@@ -75,6 +88,7 @@ class Look {
     }
     /** rows: { key, label, about, note, more, box, on, lit, off, run }; hint: a sentence under them */
     list(rows, hint, from) {
+        if (this.full) return 0;
         const cv = this.cv, x = this.px, s = this.side, top = from || TOP, vis = H - 4 - top - (hint ? 62 : 0), all = rows.length * 60;
         s.max = Math.max(0, all - vis); s.y = Math.max(0, Math.min(s.max, s.y));
         cv.clip(x, top, PW, vis);
@@ -104,6 +118,7 @@ class Look {
     }
     /** a name and its text under each other, down the panel from y; the next y */
     info(label, text, y, max) {
+        if (this.full) return y;
         const x = this.px + 30;
         this.t(label, x, y + 21, 16, DIM);
         const end = this.wrap(text, x, y + 44, 17, TEXT, PW - 60, 22, max) - 12;
@@ -114,7 +129,7 @@ class Look {
     /* ---------- the main view ---------- */
     /** what it shows: big, then note at the right; f: 0..1 done, drawn on the line under it */
     title(big, note, f, c) {
-        const x = this.mx + 30, w = CW - 60, bw = this.fit(big, x, 26.5, 18, TEXT, w * 0.7);
+        const x = this.mx + 30, w = this.cw - 60, bw = this.fit(big, x, 26.5, 18, TEXT, w * 0.7);
         if (note) this.fit(note, x + w, 26.5, 16, c || DIM, w - bw - 24, { align: 'right' });
         this.cv.fillRect(x - 15, 39, w + 30, 1, HLINE);
         if (f > 0) this.cv.fillRect(x - 15, 38, (w + 30) * Math.min(1, f), 3, TEXT);
@@ -124,28 +139,30 @@ class Look {
         o = o || {};
         const cv = this.cv, x = this.mx, s = o.still ? { y: 0, max: 0 } : this.main, top = o.from || TOP, vis = (o.to || H - 4) - top, all = items.length * ROW;
         s.max = o.still ? 0 : Math.max(0, all - vis); s.y = Math.max(0, Math.min(s.max, s.y));
-        cv.clip(x, top, CW, vis);
+        cv.clip(x, top, this.cw, vis);
         items.forEach((it, i) => {
             const y = top + i * ROW - s.y;
             if (y + ROW <= top || y >= top + vis) return;
-            if (o.lit && o.lit(it)) this.lit(x + 15, y, CW - 30, ROW, 20); else cv.fillRect(x + 15, y + ROW - 1, CW - 30, 1, LINE);
+            if (o.lit && o.lit(it)) this.lit(x + 15, y, this.cw - 30, ROW, 20); else cv.fillRect(x + 15, y + ROW - 1, this.cw - 30, 1, LINE);
             this.ry = y; draw(it, i);
             const t = o.tap && o.tap(it), a = Math.max(top, y), b = Math.min(top + vis, y + ROW);
-            if (t && b - a > 12) this.tap(x + 15, a, CW - 30, b - a, t.key, t.run);
+            if (t && b - a > 12) this.tap(x + 15, a, this.cw - 30, b - a, t.key, t.run);
         });
         cv.noclip();
-        if (s.max) this.bar(s, x + CW - 9, top, vis, all);
+        if (s.max) this.bar(s, x + this.cw - 9, top, vis, all);
     }
     /** text in the row being drawn, from a to at most b (counted from the main view's left edge) */
-    cell(s, a, b, c, right) { const y = this.ry + 26; if (right) this.fit(s, this.mx + b, y, 16, c || DIM, b - a, { align: 'right' }); else this.fit(s, this.mx + a, y, c && c !== DIM ? 17 : 16, c || DIM, b - a); }
+    cell(s, a, b, c, right) { const y = this.ry + 26; a = this.at(a); b = this.at(b); if (right) this.fit(s, this.mx + b, y, 16, c || DIM, b - a, { align: 'right' }); else this.fit(s, this.mx + a, y, c && c !== DIM ? 17 : 16, c || DIM, b - a); }
+    /** columns are given for the narrow view (30 to 808) and fitted to the width there is */
+    at(v) { return v <= 60 ? v : 60 + (v - 60) * (this.cw - 90) / (CW - 90); }
     dot(c) { this.cv.fillRect(this.mx + 30, this.ry + 15, 10, 10, c); }
     /** a few sentences where a table would be */
-    say(lines) { let y = 76; lines.forEach((s, i) => { y = this.wrap(s, this.mx + 30, y, 18, i ? DIM : TEXT, CW - 60, 25) + 9; }); }
+    say(lines) { let y = 76; lines.forEach((s, i) => { y = this.wrap(s, this.mx + 30, y, 18, i ? DIM : TEXT, this.cw - 60, 25) + 9; }); }
     /** a short message over the foot of the main view */
-    toast(s) { const y = H - 50, x = this.mx + 15; this.cv.fillRect(x, y, CW - 30, 42, FIELD); this.cv.strokeRoundRect(x + 0.5, y + 0.5, CW - 31, 41, 0, 1, HLINE); this.fit(s, x + 15, y + 27, 18, TEXT, CW - 60); }
+    toast(s) { const y = H - 50, x = this.mx + 15; this.cv.fillRect(x, y, this.cw - 30, 42, FIELD); this.cv.strokeRoundRect(x + 0.5, y + 0.5, this.cw - 31, 41, 0, 1, HLINE); this.fit(s, x + 15, y + 27, 18, TEXT, this.cw - 60); }
 
     /** a finger scrolls the list under it; the controller the panel's first, then the main view's */
-    down(x) { this.fingerAt = Date.now(); this.finger = x >= this.px && x < this.px + PW ? this.side : this.main; }
+    down(x) { this.fingerAt = Date.now(); this.finger = !this.full && x >= this.px && x < this.px + PW ? this.side : this.main; }
     scroll(dy) {
         const by = (s) => { const y = Math.max(0, Math.min(s.max, s.y + dy)), moved = y !== s.y; s.y = y; return moved; };
         if (this.finger && Date.now() - this.fingerAt < 1200) { this.fingerAt = Date.now(); return by(this.finger); }      // (the controller has no finger down before it)

@@ -66,8 +66,9 @@ A test app for people who write apps for the car.
 - **Lights:** lists the interior lights and can light one at a time, so you can see where it is.
 - **Car:** shows the head unit's state, the control units that answer, what apps can reach, a check for USB 4G sticks, and a touchscreen and controller test.
 - **Show report as a code:** lets you read the report with your phone.
+- **Full screen:** tap the red arrow beside the open page to hide it. The menu buttons stay, and the main view uses the space. Tap a menu button or an empty part of the screen, or push the controller toward the menu, to bring the page back.
 
-![Live signals](screenshots/car-lab-signals.webp)
+![Live signals, with the page hidden](screenshots/car-lab-signals.webp)
 
 ![The list of interior lights](screenshots/car-lab-lights.webp)
 
