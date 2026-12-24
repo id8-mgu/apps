@@ -14,6 +14,11 @@
       "title": "GBA",
       "description": "Game Boy Advance emulator for when you are parked. A small game is built in; add your own.",
       "icon": "gba.png"
+    },
+    "seats": {
+      "title": "Seats",
+      "description": "Move the front seats from the screen while parked. Needs IterioDev Comfort.",
+      "icon": "seats.png"
     }
   }
 }

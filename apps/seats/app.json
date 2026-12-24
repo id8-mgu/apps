@@ -1,0 +1,30 @@
+{
+ "id": "seats",
+ "title": "Seats",
+ "description": "Move the front seats from the screen while parked, with memories, easy exit and more room",
+ "version": "0.1.0",
+ "vendor": "custom",
+ "loggingId": "OSEA",
+ "iconGlyph": "seat",
+ "mguHmi": [
+  "ID8"
+ ],
+ "requires": {
+  "idrive7-renderd": "2.1.18",
+  "mgu-inputgate": "1.1.0"
+ },
+ "screens": [
+  {
+   "name": "MAIN",
+   "kind": "canvas",
+   "title": "Seats",
+   "pageW": 1440
+  }
+ ],
+ "signals": {
+  "de.bmw.infotainment.vehicle.Vehicle2": {
+   "_optional": "the speed: seats move only while the car stands",
+   "statusCarSpeed2": "rs"
+  }
+ }
+}

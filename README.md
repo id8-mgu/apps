@@ -7,6 +7,7 @@ Free apps for BMW M cars with an iDrive 8 head unit that has the [MGU Store](htt
 | <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin lighting](#cabin-lighting) | Gives each cabin light its own colour, apart from the roof |
 | <img src="icons/car_lab.png" width="56" alt=""> | [Car Lab](#car-lab) | Shows what the car's software can tell an app |
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while you are parked |
+| <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while you are parked |
 
 This is a hobby project, not made or approved by BMW. The apps are made for a BMW M2 (G87) with iDrive 8 and have not been tried in other cars. Use them at your own risk.
 
@@ -18,7 +19,7 @@ You need:
 - a BMW with iDrive 8. iDrive 7 and iDrive 8.5 are not supported
 - the [MGU Store](https://github.com/robertnisipeanu/mgu-store#install) on the head unit, which needs root access
 - internet in the car
-- for Cabin lighting and for Car Lab's light and control unit checks: IterioDev Comfort, from [IterioDev/car-apps](https://github.com/IterioDev/car-apps)
+- for Cabin lighting, Seats and Car Lab's light and control unit checks: IterioDev Comfort, from [IterioDev/car-apps](https://github.com/IterioDev/car-apps)
 
 Then, with the car parked:
 1. Open the Store and go to **Sources**, then **Add source**.
@@ -100,6 +101,28 @@ No commercial games are included. Only use games you have the right to use.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.
 
+## Seats
+
+![The driver seat moving forward while its arrow is held](screenshots/seats-moving.webp)
+
+- **Hold to move:** hold an arrow to move the backrest, height, front of the seat, or the whole seat. It stops when you let go.
+- **Memories:** M1 to M3 for each seat. Press **Save**, then the place to save to.
+- **Easy exit:** a position for getting out. The seat goes there when its door opens, and comes back afterwards.
+- **Make room:** moves the passenger seat out of the way, and back again.
+- **Options:** easy exit on or off, and left-hand or right-hand drive.
+
+![The Seats page](screenshots/seats-page.webp)
+
+**Good to know**
+- **This app moves motors, and it has not been tried in a car yet.** Try it parked, with nobody and nothing behind or in front of the seat, and keep a hand near the seat's own switches.
+- The arrows, memories, **Easy exit** and **Make room** work only while the car stands still. If the speed is not known, they stay off.
+- A held arrow stops within about a second if the app closes or loses contact with Comfort, and after 10 seconds in any case.
+- Going to a saved position stops when you press any arrow, the car moves, or you leave the app. If the app itself crashes at that moment, Comfort finishes the move.
+- With the iDrive controller, each press moves the seat one short step.
+- It needs IterioDev Comfort, which drives the motors. Memories and easy exit are kept there, so its own Seats app shows the same ones.
+- Easy exit is Comfort's own feature. It keeps working when this app is closed, until you turn it off under **Options**.
+- Only seats that answer can be moved. A seat without position sensors moves, but has no memories, easy exit or **Make room**.
+
 ## Privacy
 
 There is no separate privacy policy, because these apps do not collect anything about you. They have no accounts, adverts or tracking, and they send nothing over the internet.
@@ -110,10 +133,11 @@ What each app uses stays on the head unit:
 |---|---|---|
 | Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating | Your colours, looks and options |
 | Car Lab | The signals, lights and control units it lists | A report, and a recording if you start one |
+| Seats | Speed, and the seats' positions from Comfort | Which side the driver sits on. Comfort keeps the seat positions |
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software and the USB devices plugged in. It leaves the car only if you copy it or scan its code, so look through it before you share it.
-- **Errors:** Cabin lighting and Car Lab keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
+- **Errors:** Cabin lighting, Car Lab and Seats keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If an app ever starts sending anything, this section will say so first.
@@ -128,11 +152,12 @@ These parts belong to others and keep their own terms:
 
 | Part | Used in | Terms |
 |---|---|---|
-| [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All three apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
+| [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
 | [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
 | Hind | Text | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
 | Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
 | Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. No licence here covers it |
+| Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. No licence here covers it |
 
 BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. This project is not connected to either company.
 
