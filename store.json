@@ -29,6 +29,11 @@
       "title": "Seats",
       "description": "Move the front seats from the screen while parked. Needs IterioDev Comfort.",
       "icon": "seats.png"
+    },
+    "vitals": {
+      "title": "Vitals",
+      "description": "Engine temperatures, boost, warm-up, tyres and trips, with a full screen view",
+      "icon": "vitals.png"
     }
   }
 }

@@ -1,0 +1,24 @@
+{
+ "id": "vitals",
+ "title": "Vitals",
+ "description": "Engine, warm-up, tyres and trips",
+ "version": "0.1.0",
+ "vendor": "custom",
+ "loggingId": "OVTL",
+ "iconGlyph": "engine",
+ "mguHmi": ["ID8"],
+ "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
+ "autostart": true,
+ "screens": [{ "name": "MAIN", "kind": "canvas", "title": "Vitals", "pageW": 1440 }],
+ "signals": {
+  "de.bmw.infotainment.vehicle.CDS": { "_optional": "oil, coolant, revs and battery", "statusEngineTemperature": "rs", "statusEngineSpeed2": "rs", "statusBattery2": "rs" },
+  "de.bmw.infotainment.vehicle.CDS2": { "_optional": "fuel used", "statusInjectionVolume": "rs" },
+  "de.bmw.infotainment.vehicle.Vehicle2": { "_optional": "speed, for the trips", "statusCarSpeed2": "rs" },
+  "de.bmw.infotainment.vehicle.Vehicle": { "_optional": "the pressure unit the car uses", "statusNewCurrentUnitsStatusExt": "rs" },
+  "de.bmw.infotainment.drivingexcitement.FES": { "_optional": "boost", "statusSwitchDriveDynamicSport2": "rs" },
+  "de.bmw.infotainment.vehicle.TPMS": { "_optional": "tyre pressures and temperatures", "statusTyrePressure": "rs", "statusTargetTyrePressure": "rs", "statusTyreTemperature": "rs" },
+  "de.bmw.infotainment.KombiIF": { "_optional": "fuel in the tank and range", "statusRangeTankStatus": "rs" },
+  "de.bmw.infrastructure.EnvironmentalInformation": { "_optional": "outside temperature", "ExteriorTemperature": "s" },
+  "de.bmw.infotainment.controlelements.FrontCCU": { "_optional": "pushing the controller sideways brings the menu page back", "statusRotaryEncoderState": "rs" }
+ }
+}

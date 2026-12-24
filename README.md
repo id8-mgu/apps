@@ -10,6 +10,7 @@ Free apps for BMW M cars with an iDrive 8 head unit that has the [MGU Store](htt
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while you are parked |
 | <img src="icons/performance.png" width="56" alt=""> | [Performance](#performance) | Times acceleration and braking, shows g-forces, and estimates power |
 | <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while you are parked |
+| <img src="icons/vitals.png" width="56" alt=""> | [Vitals](#vitals) | Engine temperatures, boost, warm-up, tyres and trips |
 
 This is a hobby project, not made or approved by BMW. The apps are made for a BMW M2 (G87) with iDrive 8 and have not been tried in other cars. Use them at your own risk.
 
@@ -177,6 +178,32 @@ No commercial games are included. Only use games you have the right to use.
 - Easy exit is Comfort's own feature. It keeps working when this app is closed, until you turn it off under **Options**.
 - Only seats that answer can be moved. A seat without position sensors moves, but has no memories, easy exit or **Make room**.
 
+## Vitals
+
+![The Engine page](screenshots/vitals-engine.webp)
+
+- **Engine:** oil and coolant temperature, boost, revs, the charge of the 12 V battery and the temperature outside. Tap one to see it large, with its last minute.
+- **Warm-up:** how far the oil and coolant have to go, and the rev limit you want to keep to until then.
+- **Tyres:** pressure, target and temperature of each tyre, and a warning when one is well under its target.
+- **Trips:** distance, time, average speed, fuel used, consumption and cost, for the last trip, today, 7 days and 30 days. Also the fuel in the tank and the range.
+- **Full screen:** the red arrow hides the menu page. Tap a menu item to bring it back.
+- **Options:** messages when the engine is warm or too hot, miles or kilometres, psi or bar, the fuel price, and left-hand or right-hand drive.
+
+![The Trips page](screenshots/vitals-trips.webp)
+
+![The Tyres page, with one low tyre](screenshots/vitals-tyres.webp)
+
+![The Warm-up page](screenshots/vitals-warm-up.webp)
+
+**Good to know**
+- This is the first version. It has been tested on a computer with made-up values, not in a car yet.
+- It only reads. A value the car does not send shows as `--`.
+- **Fuel used, consumption and cost** stay empty at first. The car counts the injected fuel without saying how much one count is, so the app compares the count with the tank until two comparisons agree, which takes about 12 litres. If the car does not send the count, only trips that use 8 litres or more get a figure, taken from the tank.
+- Boost has not been compared with another gauge yet.
+- Trips are counted from the time the app is installed, also while it is closed. A stop of up to ten minutes is part of the same trip.
+- The rev limit is a reminder on the screen. It does not hold the engine back.
+- The messages show only while Vitals is on the screen.
+
 ## Privacy
 
 There is no separate privacy policy, because these apps do not collect anything about you. They have no accounts, adverts or tracking, and they send nothing over the internet.
@@ -190,10 +217,11 @@ What each app uses stays on the head unit:
 | Performance | Speed, acceleration, revs, gear, outside temperature and the iDrive controller | Your results with their date and time, the last two dyno runs, and your options |
 | Seats | Speed, and the seats' positions from Comfort | Which side the driver sits on. Comfort keeps the seat positions |
 | Fault Scanner | Fault codes, Check Control messages, service items, and speed, revs and ignition before it clears codes | The last scan and your options |
+| Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, and the iDrive controller | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software and the USB devices plugged in. It leaves the car only if you copy it or scan its code, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance and Seats keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If an app ever starts sending anything, this section will say so first.
@@ -211,7 +239,7 @@ These parts belong to others and keep their own terms:
 | [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
 | [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
 | Hind | Text | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
-| Sarpanch | The large digits in Performance | SIL Open Font License, [licence](apps/performance/NOTICE) |
+| Sarpanch | The large digits in Performance and Vitals | SIL Open Font License, [licence](apps/performance/NOTICE) |
 | Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
 | Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. No licence here covers it |
 | Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. No licence here covers it |
