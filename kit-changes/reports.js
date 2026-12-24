@@ -1,23 +1,33 @@
 'use strict';
 /**
  * reports.js - sends what errors.js kept, and one "this car used the app today" a day, to the maker's own service.
- * Only while the Store's internet is on for this app, and only while the owner leaves it on. Nothing in it names the
- * car, the owner or a place. If it does not get through it waits for the next time and never disturbs the app.
+ * Only while the Store's internet is on for this app, and only while the owner leaves it on (it is on from the start, and
+ * every app shows the switch). Nothing in it names the car, the owner or a place. If it does not get through it waits for
+ * the next time and never disturbs the app.
+ *
+ * The maker's own car can also send whole reports, once it has been paired with a code that only the maker knows:
+ *   rp.pair('code').then(...);  rp.paired;  rp.send('Title', 'a few lines', object).then((issue) => ...);
  *
  *   const rp = new Reports({ url, dir, app, version, hmi, faults, log }); rp.start(); rp.opened(); rp.on = false;
  */
-const fs = require('fs'), path = require('path'), https = require('https'), http = require('http'), dns = require('dns');
+const fs = require('fs'), path = require('path'), https = require('https'), http = require('http'), dns = require('dns'), zlib = require('zlib');
 const EVERY = 10 * 60e3, WAIT = 60 * 60e3;
+const VIN = /\b(?=[A-HJ-NPR-Z0-9]*\d)(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{17}\b/g;
 
 class Reports {
     constructor(o) {
         Object.assign(this, { on: true, now: Date.now, first: +process.env.MGU_REPORTS_FIRST || 90e3 }, o);
         this.file = path.join(o.dir, 'reports.json'); this.busy = false; this.not = 0;
         try { this.st = JSON.parse(fs.readFileSync(this.file, 'utf8')) || {}; } catch (e) { this.st = {}; }
-        if (this.st.off) this.on = false;
+        this.on = this.st.share !== false && !this.st.off;
+        // faults from before the app could send anything stay in the car
+        if (!this.st.since) { this.st.since = this.day(); this.forget(); this.save(); }
     }
-    /** the owner's switch, kept; off also forgets what was waiting to be sent */
-    set(on) { this.on = !!on; this.st.off = !on; if (!on) { this.faults.list.forEach((e) => { e.sent = e.count; }); this.faults.write(); } this.save(); }
+    /** what is waiting is not sent */
+    forget() { this.faults.list.forEach((e) => { e.sent = e.count; }); this.faults.write(); }
+    /** the owner's switch, kept. What happened while it was off is never sent */
+    set(on) { const was = this.on; this.on = !!on; this.st.share = this.on; delete this.st.off; if (!was || !on) this.forget(); this.save(); }
+    get paired() { return !!this.st.token; }
     save() { try { fs.writeFileSync(this.file + '.tmp', JSON.stringify(this.st)); fs.renameSync(this.file + '.tmp', this.file); } catch (e) { /* data folder not writable */ } }
     opened() { const d = this.day(); if (this.st.opened !== d) { this.st.opened = d; this.save(); } }
     day() { return new Date(this.now()).toISOString().slice(0, 10); }
@@ -49,6 +59,24 @@ class Reports {
         return jobs.reduce((p, j) => p.then(j), Promise.resolve()).then(() => { this.busy = false; return true; },
             (e) => { this.busy = false; this.not = this.now() + WAIT; if (this.log) this.log.info('reports: not sent (' + (e && e.message || e) + '), trying again in an hour'); return false; });
     }
+    /** the maker's own car: the code for a token, kept in the app's data folder */
+    pair(code) {
+        const net = this.lease();
+        if (!this.url || !net) return Promise.reject(new Error('no internet'));
+        return this.post('/v1/pair', { v: 1, app: this.app, version: this.version, code: String(code) }, net).then((a) => {
+            const t = JSON.parse(a).token; if (!/^[0-9a-f]{48}$/.test(t)) throw new Error('no token'); this.st.token = t; this.save();
+        });
+    }
+    unpair() { delete this.st.token; this.save(); }
+    /** a whole report from a paired car, packed. The caller takes private values out first; a VIN is taken out here as well */
+    send(title, summary, report) {
+        const net = this.lease();
+        if (!this.url || !this.st.token) return Promise.reject(new Error('not paired'));
+        if (!net) return Promise.reject(new Error('no internet'));
+        const vin = (s) => s.replace(VIN, '(VIN)');
+        return new Promise((ok, no) => zlib.gzip(vin(JSON.stringify(report)), { level: 9 }, (e, z) => (e ? no(e) : ok(z.toString('base64')))))
+            .then((data) => this.post('/v1/car', { v: 1, app: this.app, version: this.version, title: vin(String(title)), summary: vin(String(summary)), data }, net, this.st.token)).then((a) => JSON.parse(a).issue);
+    }
     /** the car's own resolver does not reach the internet: names go to the servers that came with the connection */
     find(host, net) {
         if (/^[\d.]+$/.test(host)) return Promise.resolve(host);
@@ -58,12 +86,13 @@ class Reports {
             r.resolve4(host, (e, a) => { clearTimeout(t); if (e) no(e); else ok(a[0]); });
         });
     }
-    post(to, body, net) {
+    post(to, body, net, token) {
         const m = /^(https?):\/\/([^/:]+)(?::(\d+))?$/.exec(this.url), data = Buffer.from(JSON.stringify(body));
         return this.find(m[2], net).then((ip) => new Promise((ok, no) => {
             const q = (m[1] === 'https' ? https : http).request({ host: ip, port: m[3] || (m[1] === 'https' ? 443 : 80), servername: m[2], path: to, method: 'POST', ca: ROOTS, agent: false,
-                headers: { host: m[2], 'content-type': 'application/json', 'content-length': data.length } }, (r) => { r.resume(); r.on('end', () => (r.statusCode === 204 ? ok() : no(new Error('answer ' + r.statusCode)))); });
-            q.setTimeout(10000, () => q.abort());
+                headers: Object.assign({ host: m[2], 'content-type': 'application/json', 'content-length': data.length }, token && { authorization: 'Bearer ' + token }) },
+            (r) => { let a = ''; r.setEncoding('utf8'); r.on('data', (c) => { a += c; }); r.on('end', () => (r.statusCode === 204 || r.statusCode === 200 ? ok(a) : no(new Error('answer ' + r.statusCode + (r.statusCode === 502 ? ': ' + a.slice(0, 200) : ''))))); });
+            q.setTimeout(token ? 60000 : 10000, () => q.abort());
             q.on('error', no); q.end(data);
         }));
     }

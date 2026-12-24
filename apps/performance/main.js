@@ -2,6 +2,7 @@
 /**
  * Performance - acceleration times, g-forces, braking distance and an estimated power curve, from signals the car sends anyway.
  * It only reads: nothing is asked of a control unit and nothing in the car is changed.
+ * The log can be sent with an error (Options, Share reports), so no line holds a speed, a result or when it was driven.
  *   model.js  what is measured (brakes.js, physics.js, kit/run_timer.js)      view.js  the screen
  */
 const fs = require('fs'), path = require('path');
@@ -33,10 +34,10 @@ mgu.run({
     async start(ctx) {
         const { ui, log } = ctx, file = path.join(ctx.dataDir, 'state.json');
         let saved = null;
-        try { saved = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') log.warn('state.json: ' + e.message); }
-        const save = (o) => { try { fs.writeFileSync(file + '.new', JSON.stringify(o)); fs.renameSync(file + '.new', file); } catch (e) { log.warn('state.json: ' + e.message); } };
+        try { saved = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') log.warn('state.json: ' + (e.code || 'damaged, not used')); }
+        const save = (o) => { try { fs.writeFileSync(file + '.new', JSON.stringify(o)); fs.renameSync(file + '.new', file); } catch (e) { log.warn('state.json not saved: ' + (e.code || e.name)); } };
         useCarFont(log);
-        const model = new Model({ saved, save, log, now }), view = new View(model);
+        const model = new Model({ saved, save, log, now }), view = new View(model, ctx.reports);
         const render = () => { const cv = ctx.canvas(1440, 382).clear('#000000'); view.draw(cv); return ui.image('MAIN_GFX', cv); };
         ctx.onTap((x) => view.tapMain(x));
         ctx.onScroll((dy) => view.scroll(dy));

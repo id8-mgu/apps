@@ -4,6 +4,7 @@
  *   car.js     the car's signals as plain values      trips.js   the trip computer
  *   view.js    the pages                              look.js    the style and the screen's parts
  * The trips are counted from when the head unit starts, also while the app is closed.
+ * Log lines and error texts can be sent (Options, Share reports), so none may hold a trip's time, distance or fuel.
  */
 const fs = require('fs'), path = require('path');
 const mgu = require('./kit/mgu');
@@ -34,7 +35,7 @@ const TICK = 500, POINTS = 120;
 function background(bg) {
     const { log, signals } = bg, file = path.join(bg.dataDir, 'state.json');
     let saved = null;
-    try { saved = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') log.warn('state.json: ' + e.message); }
+    try { saved = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') log.warn('state.json not read: ' + (e.code || e.name)); }
     saved = saved && typeof saved === 'object' ? saved : {};
     const opts = Object.assign({}, OPTS), old = saved.opts || {};
     Object.keys(OPTS).forEach((k) => { if (typeof old[k] === typeof OPTS[k]) opts[k] = old[k]; });
@@ -46,7 +47,7 @@ function background(bg) {
     let timer = null, savedVer = m.trips.ver, wroteAt = Date.now();
     const write = () => {
         clearTimeout(timer); timer = null; savedVer = m.trips.ver; wroteAt = Date.now();
-        try { fs.writeFileSync(file + '.new', JSON.stringify({ opts, trips: m.trips, peaks: m.peaks })); fs.renameSync(file + '.new', file); } catch (e) { log.warn('state.json: ' + e.message); }
+        try { fs.writeFileSync(file + '.new', JSON.stringify({ opts, trips: m.trips, peaks: m.peaks })); fs.renameSync(file + '.new', file); } catch (e) { log.warn('state.json not saved: ' + (e.code || e.name)); }
     };
     const soon = () => { if (!timer) timer = setTimeout(write, 1000); };
     m.set = (k, v) => { opts[k] = v; soon(); };
@@ -87,7 +88,7 @@ function background(bg) {
 mgu.run({
     background,
     async start(ctx) {
-        const { ui, log, signals } = ctx, m = ctx.background || background(ctx), view = new View(m), look = view.look;
+        const { ui, log, signals } = ctx, m = ctx.background || background(ctx), view = new View(m, ctx.reports), look = view.look;
         useCarFont(log);
         let visible = false;
         m.say = (s) => { if (visible) view.say(s); };

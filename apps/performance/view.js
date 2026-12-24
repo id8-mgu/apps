@@ -31,7 +31,8 @@ function when(at) {
 }
 
 class View {
-    constructor(model) { this.m = model; this.full = false; this.page = 'timer'; this.y = 0; this.max = 0; this.pop = null; }
+    /** reports: the kit's switch for sending errors and usage */
+    constructor(model, reports) { this.m = model; this.rp = reports && reports.url ? reports : null; this.full = false; this.page = 'timer'; this.y = 0; this.max = 0; this.pop = null; }
     open(page) { this.page = page; this.full = false; this.y = 0; }
     get top() { return PARENT[this.page] || this.page; }
 
@@ -203,8 +204,8 @@ class View {
             show: () => [pick('wheels', true, 'At the wheels', 'Estimated from acceleration and car weight'), pick('wheels', false, 'At the engine', 'Adds ' + Math.round(LOSS * 100) + '% for gearbox and drive losses')],
             corr: () => [pick('corr', 'din', CORR.din, 'Corrected to 20 °C and 1,013 hPa'), pick('corr', 'sae', CORR.sae, 'Corrected to 25 °C and 990 hPa'), pick('corr', 'none', CORR.none, 'As measured'), { label: 'Only the temperature is measured', about: 'Air pressure is taken as 1,013 hPa' }],
             gear: () => [2, 3, 4].map((g) => pick('gear', g, GEAR[g], g === 3 ? 'Most even result' : '')),
-            options: () => [{ label: 'Keep results', about: 'Saves every run in Results', box: true, on: s.keep, run: flip('keep') }, { label: 'Units', note: s.miles ? 'Miles' : 'Kilometres', more: true, run: go('units') },
-                { label: 'Car weight', about: 'With driver and fuel, for the dyno', note: whole(s.weight) + ' kg', more: true, run: go('weight') }, { label: 'Driver side', note: s.lhd ? 'Left' : 'Right', more: true, run: go('side') }],
+            options: () => [{ label: 'Keep results', about: 'Saves every run in Results', box: true, on: s.keep, run: flip('keep') }].concat(this.rp ? [{ label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: this.rp.on, run: () => this.rp.set(!this.rp.on) }] : [], [{ label: 'Units', note: s.miles ? 'Miles' : 'Kilometres', more: true, run: go('units') },
+                { label: 'Car weight', about: 'With driver and fuel, for the dyno', note: whole(s.weight) + ' kg', more: true, run: go('weight') }, { label: 'Driver side', note: s.lhd ? 'Left' : 'Right', more: true, run: go('side') }]),
             units: () => [pick('miles', true, 'Miles', 'Speed in mph'), pick('miles', false, 'Kilometres', 'Speed in km/h')],
             weight: () => SET.weight.slice().sort((a, b) => a - b).map((w) => pick('weight', w, whole(w) + ' kg', w === 1800 ? 'M2 automatic with driver and fuel' : '')),
             side: () => [pick('lhd', false, 'Right', 'Menu on the right, for right-hand drive'), pick('lhd', true, 'Left', 'Menu on the left, for left-hand drive')],

@@ -27,7 +27,8 @@ const known = (x) => x !== null && x !== undefined;
 
 class View {
     /** m: { car, opts, trips, peaks, hist, minutes(), set(key, value), resetTrips() } */
-    constructor(m) {
+    constructor(m, reports) {
+        this.reports = reports && reports.url ? reports : null;      // (the kit's switch for error and usage reports)
         this.m = m; this.page = 'engine'; this.sel = 'oil'; this.ask = null; this.msg = null;
         this.look = new LOOK.Look(MENU, (p) => this.open(p));
         this.look.lhd = m.opts.lhd;
@@ -172,9 +173,10 @@ class View {
                 l.head(['Options']);
                 const box = (k, label, about) => ({ key: k, label, about, box: true, on: o[k], run: () => m.set(k, !o[k]) });
                 l.list([box('msgWarm', 'Warm-up message', 'In this app, when oil and coolant are warm'), box('msgHot', 'Too hot message', 'In this app, when oil or coolant runs hot'),
+                    this.reports && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: this.reports.on, run: () => this.reports.set(!this.reports.on) },
                     { key: 'units', label: 'Units', note: (o.miles ? 'Miles, ' : 'Kilometres, ') + this.pUnit, more: true, run: this.go('units') },
                     { key: 'price', label: 'Fuel price', about: 'Used for the cost of each trip', note: pence(o.price), more: true, run: this.go('price') },
-                    { key: 'side', label: 'Driver side', note: o.lhd ? 'Left' : 'Right', more: true, run: this.go('side') }]);
+                    { key: 'side', label: 'Driver side', note: o.lhd ? 'Left' : 'Right', more: true, run: this.go('side') }].filter(Boolean));
             },
             units: () => { l.head(['Options', 'Units'], this.go('options')); l.list([this.pick('miles', true, 'Miles', 'mph and mpg'), this.pick('miles', false, 'Kilometres', 'km/h and l/100 km'), this.pick('psi', true, 'psi', 'Boost and tyre pressure'), this.pick('psi', false, 'bar', 'Boost and tyre pressure')]); },
             price: () => {

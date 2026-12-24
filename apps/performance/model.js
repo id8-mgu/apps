@@ -100,7 +100,7 @@ class Model {
         const run = { at: Date.now(), gear: good.q.gear || this.set.gear, air: this.air, weight: this.set.weight, curve: r.curve.map((c) => [c.rpm, Math.round(c.t * 10) / 10]) };
         if (!this.set.keep) run.temp = true;
         this.dyno = [run].concat(this.dyno).slice(0, 2); this.pull = { state: 'off' }; this.write();
-        this.log.info('dyno run: ' + r.curve.length + ' points, slope ' + (r.slopeKnown ? 'known' : 'not known') + ', ' + r.accel);
+        this.log.info('dyno run measured');
     }
     /** a run as it is to be shown: { pts: [[rpm, hp, Nm]], hp, hpAt, nm, nmFrom, nmTo, cf } */
     curve(run) {

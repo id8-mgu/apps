@@ -140,7 +140,7 @@ No commercial games are included. Only use games you have the right to use.
 - **G-Force:** a live plot with a trail, and the highest left, right, braking and accelerating values.
 - **Braking:** the distance and time from 60 mph and from 100 km/h to a stop. It starts by itself when you brake hard.
 - **Dyno:** a power and torque curve from one full-throttle pull in 2nd, 3rd or 4th gear, at the wheels or at the engine, with DIN or SAE correction and the last run as a dashed line.
-- **Options:** keep results or not, mph or km/h, car weight, and left-hand or right-hand drive.
+- **Options:** keep results or not, mph or km/h, car weight, left-hand or right-hand drive, and a switch for sharing reports.
 - **Full screen:** the red arrow hides the menu page. Tap a menu item or the main view to bring it back.
 
 ![G-forces](screenshots/performance-g-force.webp)
@@ -150,13 +150,14 @@ No commercial games are included. Only use games you have the right to use.
 ![The dyno, compared with the last run](screenshots/performance-dyno.webp)
 
 **Good to know**
-- This is the first version. It has been tested on a computer with a pretend car, not on a drive yet. How exact the times and distances are depends on how often the car sends its speed.
+- It has been tested on a computer with a pretend car, not on a drive yet. How exact the times and distances are depends on how often the car sends its speed.
 - **Use it only where it is legal and safe,** such as a closed track, and never watch the screen while driving.
 - **Power and torque are estimates** from the acceleration, the revs and the car weight you choose. Air drag and tyre losses are assumed values. "At the engine" also adds an assumed 15% for the gearbox and drive.
 - A slope or wind changes the results. For the dyno, drive at a steady speed for a few seconds before the pull, so the app can allow for the slope.
 - The correction uses the outside temperature from the car. The app does not read the air pressure, so it takes 1,013 hPa.
 - Whether left and right are the correct way round has not been checked in a car.
 - Braking distances are always in metres.
+- From 0.2.0 it sends its own errors and anonymous usage numbers, unless you turn that off. Your times, distances, speeds and dyno runs are never sent. See [Privacy](#privacy).
 - It only reads signals the car sends anyway, and does not need IterioDev Comfort.
 
 ## Seats
@@ -190,7 +191,7 @@ No commercial games are included. Only use games you have the right to use.
 - **Tyres:** pressure, target and temperature of each tyre, and a warning when one is well under its target.
 - **Trips:** distance, time, average speed, fuel used, consumption and cost, for the last trip, today, 7 days and 30 days. Also the fuel in the tank and the range.
 - **Full screen:** the red arrow hides the menu page. Tap a menu item to bring it back.
-- **Options:** messages when the engine is warm or too hot, miles or kilometres, psi or bar, the fuel price, and left-hand or right-hand drive.
+- **Options:** messages when the engine is warm or too hot, miles or kilometres, psi or bar, share reports (see [Privacy](#privacy)), the fuel price, and left-hand or right-hand drive.
 
 ![The Trips page](screenshots/vitals-trips.webp)
 
@@ -199,7 +200,7 @@ No commercial games are included. Only use games you have the right to use.
 ![The Warm-up page](screenshots/vitals-warm-up.webp)
 
 **Good to know**
-- This is the first version. It has been tested on a computer with made-up values, not in a car yet.
+- This is an early version. It has been tested on a computer with made-up values, not in a car yet.
 - It only reads. A value the car does not send shows as `--`.
 - **Fuel used, consumption and cost** stay empty at first. The car counts the injected fuel without saying how much one count is, so the app compares the count with the tank until two comparisons agree, which takes about 12 litres. If the car does not send the count, only trips that use 8 litres or more get a figure, taken from the tank.
 - Boost has not been compared with another gauge yet.
@@ -211,7 +212,7 @@ No commercial games are included. Only use games you have the right to use.
 
 This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-**Cabin lighting from 0.1.8, Car Lab from 0.16.0 and Seats from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
+**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
 
 ### What an app will send
 
@@ -248,7 +249,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0 and Seats from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If this changes, this section will say so first.
