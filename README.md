@@ -4,7 +4,7 @@ Free apps for BMW M cars with an iDrive 8 head unit that has the [MGU Store](htt
 
 | | App | What it does |
 |---|---|---|
-| <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin lighting](#cabin-lighting) | Sets every cabin light to its own colour |
+| <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin lighting](#cabin-lighting) | Gives each cabin light its own colour, apart from the roof |
 | <img src="icons/car_lab.png" width="56" alt=""> | [Car Lab](#car-lab) | Shows what the car's software can tell an app |
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while you are parked |
 
@@ -34,7 +34,7 @@ Then, with the car parked:
 
 ![The His & Hers look, with pink on the passenger side and blue on the driver side](screenshots/cabin-lighting-looks.webp)
 
-- **Colour:** tap a light in the picture, or pick an area: dash, tray, doors, feet or roof. Set its colour, strength and brightness.
+- **Colour:** tap a light in the picture, or pick an area: dash, tray, doors, feet or door panels. Set its colour, strength and brightness.
 - **Effects:** steady, breathing, rainbow, fade and wave.
 - **Looks:** M colours, Stealth, Midnight and His & Hers. You can save your own.
 - **Drive modes:** a different look for M1, M2, the M modes and the engine settings.
@@ -48,8 +48,8 @@ Then, with the car parked:
 **Good to know**
 - It needs IterioDev Comfort, with Comfort's own light colours turned off. Otherwise the two apps change the same lights.
 - If the app stops, the car's own lighting comes back within about a minute.
-- The roof light may not respond yet. **Options**, **Find the roof light** looks for it.
-- The M panels in the doors have fixed colours and are left alone.
+- The roof lights cannot be set by the app. They stay as the car sets them.
+- The M panels in the doors keep BMW's own colours until you pick one under **Panels**. Looks, effects and Reactive do not change them.
 
 ## Car Lab
 

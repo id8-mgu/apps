@@ -7,7 +7,9 @@
 const zlib = require('zlib');
 const { setImage } = require('./kit/record');
 // left, top, width, height in the cabin picture (838 x 382, right-hand drive)
-const GLOW = { pDash: [68, 86, 292, 108], dDash: [625, 101, 154, 108], pFoot: [143, 191, 207, 124], dFoot: [474, 204, 271, 128], pHandle: [0, 118, 87, 74], dHandle: [758, 132, 80, 80], tray: [354, 203, 115, 47] };
+const GLOW = { pDash: [68, 86, 292, 108], dDash: [625, 101, 154, 108], pFoot: [143, 191, 207, 124], dFoot: [474, 204, 271, 128], pHandle: [0, 118, 87, 74], dHandle: [758, 132, 80, 80], tray: [354, 203, 115, 47], pPanel: [0, 170, 30, 55], dPanel: [808, 190, 30, 55] };
+// the door panels are lit blue in the picture itself: these go dark first when they have another colour
+const COVER = ['pPanel', 'dPanel'], DARK = 740;
 const W = 838, H = 382, CABIN = 700, FIRST = 710;
 let data = null, side = null;
 const raw = {};
@@ -35,6 +37,12 @@ function load(lhd) {
             for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) o[(y * p.w + x) * 4 + k] = p.a[y * p.w + (lhd ? p.w - 1 - x : x)];
             setImage(FIRST + g * 3 + k, p.w, p.h, o);
         }
+        const n = COVER.indexOf(name);
+        if (n >= 0) {
+            const o = new Uint8Array(p.w * p.h * 4);
+            for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const v = p.a[y * p.w + (lhd ? p.w - 1 - x : x)]; o[(y * p.w + x) * 4 + 3] = Math.min(255, v * 4); }
+            setImage(DARK + n, p.w, p.h, o);
+        }
     });
 }
 function cabin(cv, x) { cv.picture(CABIN, x, 0, W / 2, H, 0); cv.picture(CABIN + 1, x + W / 2, 0, W / 2, H, 0); }
@@ -46,4 +54,5 @@ function glow(cv, x, name, c) {
     for (let k = 0; k < 3; k++) if (c[k] > 0.004) cv.alpha(Math.min(1, c[k])).picture(FIRST + i * 3 + k, gx, g[1], g[2], g[3], 0);
     cv.alpha(1);
 }
-module.exports = { load, cabin, glow, GLOW, W, H };
+function cover(cv, x, name) { const g = GLOW[name]; cv.picture(DARK + COVER.indexOf(name), x + (side ? W - g[0] - g[2] : g[0]), g[1], g[2], g[3], 0); }
+module.exports = { load, cabin, glow, cover, GLOW, W, H };

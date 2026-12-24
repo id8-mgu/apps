@@ -65,14 +65,14 @@ mgu.run({
         useCarFont(log);
         const view = new View({
             model, changed: b.changed, writeMs: () => driver.writeMs, status: () => driver.why,
-            driver, comfortOn: () => others.comfort, comfortOff: () => b.link.ambientOff(),
+            comfortOn: () => others.comfort, comfortOff: () => b.link.ambientOff(),
             conflict: () => (others.comfort ? 'IterioDev Comfort' : driver.overridden ? 'Another app, most likely Ambient Config,' : null),
             recheck: () => { others.check(); return others.comfort ? Promise.resolve(true) : driver.recheck(); },
         });
         const render = () => { const cv = ctx.canvas(1440, 382).clear('#000000'); view.draw(cv); return ui.image('MAIN_GFX', cv); };
         ctx.onTouch((p, x, y) => view.touch(p, x, y));
         ctx.onScroll((dy) => view.scroll(dy));
-        ui.onVisible((name, v) => { if (name === 'MAIN') { driver.watching = v; if (!v) { model.preview = ''; view.pickFor = ''; view.drop = false; view.leaveRoof(); } } });
+        ui.onVisible((name, v) => { if (name === 'MAIN') { driver.watching = v; if (!v) { model.preview = ''; view.pickFor = ''; view.drop = false; } } });
         driver.watching = ui.isVisible ? !!ui.isVisible('MAIN') : false;
         ctx.loop('MAIN', 15, render);
         Promise.resolve(render()).then(() => log.info('first frame done')).catch((e) => log.warn('first render: ' + (e && e.stack || e)));

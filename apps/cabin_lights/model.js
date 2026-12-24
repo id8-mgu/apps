@@ -4,9 +4,8 @@
  * revs, doors ...) and the options. Pure: a state, a car, a clock in; a colour per light out. No I/O.
  * A colour is [hue 0-359, strength 0-100, brightness 0-100]; brightness is the lamp's own, sent apart from the colour.
  */
-// locs: the light modules (lin.js) behind each one. The roof's is a guess (0x15) that did nothing on
-// the car (2026-12-22): Options, Find the roof light looks for the real one (state roofAt). The door M
-// panels (0x51 0x52 0x55 0x56) have fixed colours: never written.
+// locs: the light modules (lin.js) behind each one. The dash centre module (0x15) has no lamp to see, and the roof lights
+// follow no module and no whole circuit, so neither is here.
 const L = [
     { id: 'pHandle', g: 'doors', side: 'P', x: 0, name: 'Passenger door handle', loc: 0x0e, at: 1.1 },
     { id: 'pFoot', g: 'feet', side: 'P', x: 0, name: 'Passenger footwell', loc: 0x03, at: 1.6 },
@@ -15,9 +14,13 @@ const L = [
     { id: 'dDash', g: 'dash', side: 'D', x: 2, name: 'Dash line, driver', loc: 0x13, at: 0.6 },
     { id: 'dFoot', g: 'feet', side: 'D', x: 2, name: 'Driver footwell', loc: 0x01, at: 1.6 },
     { id: 'dHandle', g: 'doors', side: 'D', x: 2, name: 'Driver door handle', loc: 0x07, at: 1.1 },
-    { id: 'roof', g: 'roof', side: 'C', x: 1, name: 'Roof', loc: 0x15, at: 0 },
 ];
-const NAT = { dash: 96, feet: 96, doors: 48, centre: 19, roof: 50 };      // the brightness the car itself uses
+// the M panels in the doors, two modules each: BMW's own colours unless the owner picks one. Not part of looks or effects
+const PANELS = [
+    { id: 'pPanel', g: 'panel', side: 'P', x: 0, name: 'Passenger door panel', locs: [0x55, 0x56], at: 0 },
+    { id: 'dPanel', g: 'panel', side: 'D', x: 2, name: 'Driver door panel', locs: [0x51, 0x52], at: 0 },
+];
+const NAT = { dash: 96, feet: 96, doors: 48, centre: 19, panel: 96 };      // the brightness the car itself uses
 const BLUE = [196, 94, 100], RED = [255, 16, 8], AMBER = [255, 120, 0], COOL = [0, 70, 255], WHITE = [255, 246, 232];
 const rgb = (h, s, v) => { s /= 100; v /= 100; const f = (n) => { const k = (n + h / 60) % 6; return 255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))); }; return [f(5), f(3), f(1)]; };
 const of = (c) => rgb(c[0], c[1], c[2]);
@@ -44,7 +47,7 @@ const FX = { solid: ['Steady', 'The lights stay on your colour.'], breathing: ['
 // what is kept on the car (state.json)
 const fresh = () => ({ z: wearing(() => BLUE), look: '', anim: 'solid', speed: 50, to: VIOLET, byMode: false, modeLook: Object.assign({}, DEFLOOK),
     live: { warm: false, rev: false, boost: false, redline: false, sport: false, seats: false }, al: { turn: false, door: false, hazard: false, welcome: false, night: false, dayoff: false },
-    v: 2, roofAt: null, white: false, off: false, startWith: '', lhd: false, mine: [], count: 0 });
+    v: 2, panel: { P: null, D: null }, white: false, off: false, startWith: '', lhd: false, mine: [], count: 0 });
 
 const isC = (c) => Array.isArray(c) && c.length === 3 && c.every((v) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 360);
 const isZ = (z) => !!z && typeof z === 'object' && L.every((l) => isC(z[l.id]));
@@ -55,7 +58,7 @@ function restore(o) {
     if (isZ(o.z)) s.z = every((l) => o.z[l.id].slice());
     // before 0.1.6 (no v) most of these were on without being chosen: they start again from off, once
     if (o.v !== 2) o = Object.assign({}, o, { white: false, live: null, al: null });
-    if (Array.isArray(o.roofAt) && (o.roofAt[0] === 0 || o.roofAt[0] === 1) && o.roofAt[1] >= 1 && o.roofAt[1] <= 26) s.roofAt = [o.roofAt[0], o.roofAt[1] | 0];
+    ['P', 'D'].forEach((k) => { if (o.panel && isC(o.panel[k])) s.panel[k] = o.panel[k].slice(); });
     ['byMode', 'white', 'off', 'lhd'].forEach((k) => { if (typeof o[k] === 'boolean') s[k] = o[k]; });
     ['live', 'al'].forEach((k) => Object.keys(s[k]).forEach((q) => { if (o[k] && typeof o[k][q] === 'boolean') s[k][q] = o[k][q]; }));
     const move = (a, b) => { if (FX[a.anim]) b.anim = a.anim; if (a.speed >= 0 && a.speed <= 100) b.speed = a.speed; if (isC(a.to)) b.to = a.to.slice(); return b; };
@@ -134,7 +137,12 @@ class Model {
      * hw: for the car's own lights (the picture sweeps smoothly; the car's lights just come on one by one: null = not yet).
      */
     target(l, now, writeMs, hw) {
-        const s = this.s, k = this.car, w = this.wear(), z = w.z[l.id], p = this.phase * 2 * Math.PI;
+        const s = this.s, k = this.car;
+        if (l.g === 'panel') {          // null: BMW's own colours
+            const c = s.off ? null : s.panel[l.side];
+            return !c ? null : s.al.dayoff && k.night === false ? [0, 0, 0] : of(c).map((v) => v * (s.al.night && k.night === true ? 0.4 : 1));
+        }
+        const w = this.wear(), z = w.z[l.id], p = this.phase * 2 * Math.PI;
         if (s.off) return of([BLUE[0], BLUE[1], NAT[l.g]]);
         let c = of(z);
         if (w.anim === 'breathing') c = c.map((v) => v * (0.55 + 0.45 * Math.cos(p)));
@@ -165,4 +173,4 @@ class Model {
     /** an alert on this light: written before the others */
     urgent(l) { const k = this.car; return (l.g === 'doors' && (!!k.ind || k.haz || k.dDoor || k.pDoor)) || (l.g === 'dash' && this.s.live.redline && k.rpm >= 7000); }
 }
-module.exports = { L, NAT, BLUE, RED, AMBER, LOOKS, MODES, DEFLOOK, FX, Model, fresh, restore, rgb, of, mix, cl };
+module.exports = { L, PANELS, NAT, BLUE, RED, AMBER, LOOKS, MODES, DEFLOOK, FX, Model, fresh, restore, rgb, of, mix, cl };

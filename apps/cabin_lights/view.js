@@ -4,14 +4,14 @@
  * the menu at the driver's edge. Draws the model, changes it on a touch or the controller, and calls changed().
  */
 const pics = require('./pics');
-const { L, NAT, BLUE, LOOKS, MODES, DEFLOOK, FX, rgb } = require('./model');
+const { L, PANELS, NAT, BLUE, LOOKS, MODES, DEFLOOK, FX, rgb } = require('./model');
 const PW = 460, MW = 142, CW = pics.W, H = pics.H;
-const HIT = { pHandle: [0, 112, 98, 84], pFoot: [180, 215, 152, 95], pDash: [112, 112, 205, 44], tray: [352, 200, 118, 50], dDash: [690, 112, 60, 44], dFoot: [500, 225, 160, 90], dHandle: [742, 126, 96, 86] };
-const ROOF = [[6, 6, 118, 44, 'Roof, front'], [714, 6, 118, 44, 'Roof, rear']];
-const EYE = { doors: 0.4, centre: 0.25, roof: 0.4 };       // how the picture shows a lamp's level
+const HIT = { pHandle: [0, 112, 98, 60], pPanel: [0, 172, 70, 52], pFoot: [180, 215, 152, 95], pDash: [112, 112, 205, 44], tray: [352, 200, 118, 50], dDash: [690, 112, 60, 44], dFoot: [500, 225, 160, 90], dHandle: [742, 126, 96, 64], dPanel: [768, 190, 70, 54] };
+const ALL = L.concat(PANELS), OWN = [210, 8, NAT.panel];    // OWN: where a panel's sliders start from BMW's own colours
+const EYE = { doors: 0.4, centre: 0.25, panel: 0.4 };       // how the picture shows a lamp's level
 const TEXT = '#ffffff', DIM = '#a9c4d6', HEAD = '#22a2f2', LINE = '#2b516f', HLINE = '#156cb8', FIELD = '#011e2e', KEY = '#0a2f49', RED = '#e2200f';
 const SW = [['Your blue', BLUE], ['Deep blue', [225, 100, 100]], ['Violet', [268, 90, 100]], ['Pink', [325, 90, 100]], ['Red', [0, 100, 100]], ['Orange', [24, 100, 100]], ['Green', [130, 95, 90]], ['White', [210, 8, 100]]];
-const AREAS = [['all', 'All'], ['dash', 'Dash'], ['centre', 'Tray'], ['doors', 'Doors'], ['feet', 'Feet'], ['roof', 'Roof']];
+const AREAS = [['all', 'All'], ['dash', 'Dash'], ['centre', 'Tray'], ['doors', 'Doors'], ['feet', 'Feet'], ['panel', 'Panels']];
 const LIVE = { warm: ['Warm-up', 'Lights are red until the oil is warm'], rev: ['Rev glow', 'Lights turn red as the revs climb'], redline: ['Redline glow', 'Lights flash red at the redline'],
     boost: ['Boost glow', 'Lights get brighter as boost builds'], sport: ['Sport pulse', 'Lights flash red when you switch to Sport'], turn: ['Indicators', 'Glows amber when indicators are on'],
     hazard: ['Hazard lights', 'Lights turn red when hazards are on'], door: ['Open door', 'Light turns red when door is open'], seats: ['Heated seats', 'Red when heating comes on, blue for cooling'] };
@@ -46,22 +46,24 @@ class View {
         this.open('colour');
     }
     open(page) {
-        this.leaveRoof();
         this.page = page; this.fx = this.naming = this.resetting = this.startPick = this.drop = false; this.name = ''; this.y = 0; this.max = 0; this.drag = null;
         this.m.preview = ''; this.pickFor = '';
     }
     changed() { this.o.changed(); }
-    picked() { const s = this.sel; return L.filter((l) => s === 'all' || l.g === s || l.id === s); }
-    ref() { const p = this.picked(); return this.m.s.z[(p.find((l) => l.g === 'dash') || p[0]).id]; }
+    picked() { const s = this.sel; return s === 'all' ? L : ALL.filter((l) => l.g === s || l.id === s); }
+    /** the owner's colour of a light; null: a door panel in BMW's own */
+    get(l) { const s = this.m.s; return l.g === 'panel' ? s.panel[l.side] : s.z[l.id]; }
+    put(l, c) { const s = this.m.s; if (l.g === 'panel') s.panel[l.side] = c; else s.z[l.id] = c; }
+    ref() { const p = this.picked(); return this.get(p.find((l) => l.g === 'dash') || p[0]) || OWN; }
     /** i: 0 colour, 1 strength, 2 brightness; -1: v is a [colour, strength] */
     paint(i, v) {
-        const s = this.m.s;
-        this.picked().forEach((l) => { const c = s.z[l.id].slice(); if (i >= 0) c[i] = v; else { c[0] = v[0]; c[1] = v[1]; if (!c[2]) c[2] = NAT[l.g]; } s.z[l.id] = c; });
-        Object.assign(s, { look: '', off: false, byMode: false });
+        const s = this.m.s, p = this.picked();
+        p.forEach((l) => { const c = (this.get(l) || OWN).slice(); if (i >= 0) c[i] = v; else { c[0] = v[0]; c[1] = v[1]; if (!c[2]) c[2] = NAT[l.g]; } this.put(l, c); });
+        Object.assign(s, p[0].g === 'panel' ? { off: false } : { look: '', off: false, byMode: false });
         this.changed();
     }
     tapLight(id) {
-        if (this.drop && this.page === 'colour') { this.paint(-1, this.m.s.z[id]); this.drop = false; return; }
+        if (this.drop && this.page === 'colour') { const c = this.get(ALL.find((l) => l.id === id)); if (c) { this.paint(-1, c); this.drop = false; } return; }
         const same = this.page === 'colour' && this.sel === id;
         this.open('colour'); this.sel = same ? 'all' : id;
     }
@@ -101,13 +103,10 @@ class View {
             this.cur[l.id] = a.map((v, i) => (Math.abs(b[i] - v) < 1 ? b[i] : v + (b[i] - v) * 0.3));
             pics.glow(cv, x0, l.id, this.shown(l));
         });
-        const roof = L.find((l) => l.g === 'roof'), rc = this.shown(roof), rm = Math.max(rc[0], rc[1], rc[2]);
-        const dot = rm ? css(rc.map((v) => v / rm * 255)) + hex2(rm * 255) : '#00000000', soft = rm ? css(rc.map((v) => v / rm * 255)) + hex2(rm * 60) : '#00000000';
-        ROOF.forEach((r) => {
-            const x = x0 + r[0];
-            cv.fillRect(x, r[1], r[2], r[3], '#04060ab0'); cv.strokeRoundRect(x, r[1], r[2], r[3], 0, 1, '#55758c');
-            cv.circle(x + 18, r[1] + 22, 11, soft); cv.circle(x + 18, r[1] + 22, 8.5, soft); cv.circle(x + 18, r[1] + 22, 6, dot);
-            this.t(r[4], x + 34, r[1] + 27.5, 16, TEXT);
+        PANELS.forEach((l) => {
+            const b = this.m.target(l, now, ms, false), a = b && (this.cur[l.id] || b);
+            this.cur[l.id] = b && a.map((v, i) => (Math.abs(b[i] - v) < 1 ? b[i] : v + (b[i] - v) * 0.3));
+            if (b) { pics.cover(cv, x0, l.id); pics.glow(cv, x0, l.id, this.shown(l)); }
         });
         const name = this.o.conflict(), why = this.o.status(), mid = x0 + CW / 2;
         if (!name) this.popState = '';
@@ -118,11 +117,9 @@ class View {
         const ring = (b) => cv.strokeRoundRect(b[0] + 1, b[1] + 1, b[2] - 2, b[3] - 2, 0, 2, '#ffffffb0');
         if (this.page === 'colour' && !pop) {
             if (HIT[this.sel]) { const h = HIT[this.sel]; ring([mir(h), h[1], h[2], h[3]]); }
-            if (this.sel === roof.id) ROOF.forEach((r) => ring([x0 + r[0], r[1], r[2], r[3]]));
         }
         if (pop) { this.drawPop(x0, name); return; }
-        L.forEach((l) => { const h = HIT[l.id]; if (h) this.tap(mir(h), h[1], h[2], h[3], 'light-' + l.id, () => this.tapLight(l.id)); });
-        ROOF.forEach((r, i) => this.tap(x0 + r[0], r[1], r[2], r[3], 'roof' + i, () => this.tapLight(roof.id)));
+        ALL.forEach((l) => { const h = HIT[l.id]; if (h) this.tap(mir(h), h[1], h[2], h[3], 'light-' + l.id, () => this.tapLight(l.id)); });
     }
     drawPop(x0, name) {
         const cv = this.cv, x = x0 + 129, y = 82, w = 580, h = 178, busy = this.popState === 'busy';
@@ -159,7 +156,7 @@ class View {
         parts.forEach((p, i) => { if (i) { this.chev(tx + 13, 20.5, 0.85, HEAD, 1.5); tx += 26; } tx += this.fit(p, tx, 26.5, 18, HEAD, x + PW - 20 - tx); });
     }
     back() {
-        if (this.naming) { this.naming = false; this.name = ''; } else if (this.fx) this.fx = false; else if (this.pickFor) { this.pickFor = this.m.preview = ''; } else { this.resetting = this.startPick = false; this.leaveRoof(); }
+        if (this.naming) { this.naming = false; this.name = ''; } else if (this.fx) this.fx = false; else if (this.pickFor) { this.pickFor = this.m.preview = ''; } else { this.resetting = this.startPick = false; }
         this.y = 0;
     }
     tabs(list, y) {
@@ -194,8 +191,17 @@ class View {
         if (note) this.t(note, x + PW - 54, y + 29, 16, DIM, { align: 'right' });
         if (run) this.tap(x + 15, y + 1, PW - 30, 45, key, run);
     }
+    /** one row as list() draws them, at y */
+    row(y, r) {
+        const cv = this.cv, x = this.px, tx = x + 30, by = y + 21;
+        cv.fillRect(x + 15, y, PW - 30, 1, LINE); cv.fillRect(x + 15, y + 59, PW - 30, 1, LINE);
+        cv.strokeRoundRect(tx + 2, by + 2, 16, 16, 0, 2, '#00000080'); cv.strokeRoundRect(tx + 1, by + 1, 16, 16, 0, 2, '#d5dee5');
+        if (r.on) cv.polyline([[tx + 3.5, by + 6.5], [tx + 8, by + 11], [tx + 18.5, by - 1.5]], 2.6, '#ffffff');
+        this.t(r.label, tx + 32, y + 26.5, 19, TEXT); this.t(r.about, tx + 32, y + 47, 16, DIM);
+        this.tap(x, y, PW - 10, 60, 'row-' + r.key, r.run);
+    }
     drawColour() {
-        const s = this.m.s, cv = this.cv, x = this.px, one = L.find((l) => l.id === this.sel), p = this.picked(), r = this.ref(), same = (i) => p.every((l) => s.z[l.id][i] === r[i]);
+        const s = this.m.s, cv = this.cv, x = this.px, one = ALL.find((l) => l.id === this.sel), p = this.picked(), r = this.ref(), panel = p[0].g === 'panel', same = (i) => p.every((l) => (this.get(l) || [])[i] === r[i]);
         this.head(['Colour', one ? one.name : AREAS.find((a) => a[0] === this.sel)[1]]);
         this.tabs(AREAS.map((a) => ({ key: a[0], label: a[1], on: this.sel === a[0], run: () => { this.sel = a[0]; } })), 40);
         const gap = 6, w = (PW - 40 - 8 * gap) / 9, y = 95;
@@ -211,7 +217,12 @@ class View {
         this.tap(dx, y, w, 44, 'dropper', () => { this.drop = !this.drop; });
         this.slider({ key: 'hue', label: 'Colour', y: 143, v: r[0], max: 359, stops: HUES, step: 15, set: (v) => this.paint(0, v) });
         this.slider({ key: 'sat', label: 'Strength', y: 187, v: r[1], max: 100, stops: ['#ffffff', css(rgb(r[0], 100, 100))], step: 10, set: (v) => this.paint(1, v) });
-        this.slider({ key: 'bri', label: 'Brightness', y: 231, v: r[2], max: 100, note: same(2) ? r[2] + '%' : 'Mixed', step: 10, set: (v) => this.paint(2, v) });
+        this.slider({ key: 'bri', label: 'Brightness', y: 231, v: r[2], max: 100, note: panel && p.every((l) => !this.get(l)) ? 'BMW' : same(2) ? r[2] + '%' : 'Mixed', step: 10, set: (v) => this.paint(2, v) });
+        if (panel) {
+            const bmw = p.every((l) => !this.get(l));
+            this.row(280, { key: 'panelown', label: "BMW's own colours", about: 'Panels keep the M colours', box: true, on: bmw, run: () => { p.forEach((l) => this.put(l, bmw ? OWN.slice() : null)); this.drop = false; this.changed(); } });
+            return;
+        }
         const own = s.mine.find((m) => m.id === s.look);
         this.action(280, 'Effect', FX[s.anim][0], 'effect', () => { this.fx = true; this.drop = false; }, true);
         if (own) this.action(327, 'Saved as ' + own.label, '', 'saved'); else this.action(327, 'Save as a look', '', 'save', () => { this.naming = true; this.drop = false; this.name = ''; }, true);
@@ -319,23 +330,7 @@ class View {
         this.head(['Reactive']);
         this.list(Object.keys(LIVE).map((k) => { const o = k in s.live ? s.live : s.al; return { key: k, label: LIVE[k][0], about: LIVE[k][1], box: true, on: o[k], lit: this.lastLive === k, run: () => { o[k] = !o[k]; this.lastLive = k; this.changed(); } }; }));
     }
-    leaveRoof() { if (this.roofPage) { this.roofPage = false; this.o.driver.roofStop(); } }
-    drawRoof() {
-        const d = this.o.driver, t = d.test && !d.test.stop ? d.test : null, go = (label, about) => ({ key: 'roofgo', label, about, run: () => { d.roofStart(); } });
-        this.head(['Options', 'Find the roof light'], true);
-        if (!t) { this.list([go('Start', 'Takes a minute or two')], 'Do this parked, in the dark. Some lights turn green, and you say if the roof is one of them.'); return; }
-        if (t.stage === 'busy') { this.list([{ key: 'roofwait', label: 'Changing the lights', about: 'Wait a moment' }], 'Look up at the roof, front and back.'); return; }
-        if (t.stage === 'ask') {
-            this.list([{ key: 'roofyes', label: 'Yes', about: 'The roof is green', run: () => d.roofAnswer(true) }, { key: 'roofno', label: 'No', about: 'The roof is not green', run: () => d.roofAnswer(false) }],
-                'Question ' + t.n + '. Is the roof green, front or back? Other lights may be green too.');
-            return;
-        }
-        const R = { found: ['Roof light found', 'Roof now changes with your colours'], together: ['Roof light not separate', 'It only changes with all the lights together'],
-            none: ['Roof light not found', 'This app cannot reach it'], error: ['Not finished', 'The lights did not answer'] }[t.result];
-        this.list([{ key: 'roofdone', label: R[0], about: R[1] }, go('Try again', 'Starts from the first question')]);
-    }
     drawOptions() {
-        if (this.roofPage) { this.drawRoof(); return; }
         const m = this.m, s = m.s, run = (k, fn) => () => { this.lastOpt = k; fn(); this.changed(); };
         if (this.startPick) {
             this.head(['Options', 'Start with'], true);
@@ -348,7 +343,6 @@ class View {
         this.list([{ key: 'off', label: 'Cabin lighting', about: s.off ? "BMW's own lighting is on" : 'This app sets your lights', note: s.off ? 'Off' : 'On', box: true, on: !s.off, run: run('off', () => { s.off = !s.off; }) },
             al('welcome'), { key: 'white', label: 'White footwells', about: 'Footwells turn white when door is open', box: true, on: s.white, run: run('white', () => { s.white = !s.white; }) }, al('night'), al('dayoff'),
             { key: 'start', label: 'Start with', about: (m.find(s.startWith) || { label: 'Last used' }).label, more: true, run: run('start', () => { this.startPick = true; this.y = 0; }) },
-            { key: 'roof', label: 'Find the roof light', about: s.roofAt ? 'Found' : 'Not found yet', more: true, run: run('roof', () => { this.roofPage = true; this.y = 0; }) },
             { key: 'side', label: 'Configuration', about: s.lhd ? 'Left-hand drive' : 'Right-hand drive', note: 'Change', run: run('side', () => { s.lhd = !s.lhd; }) }].map((r) => Object.assign(r, { lit: this.lastOpt === r.key })));
     }
     draw(cv) {
