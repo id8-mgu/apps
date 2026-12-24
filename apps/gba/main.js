@@ -137,10 +137,23 @@ mgu.run({
 
         /* ---------- controls ---------- */
         const ctl = new Controls(game, { log, knob: () => settings.get('knob') });
-        let ccuT = 0;
-        if (ctx.controller && ctx.controller.onInput) ctx.controller.onInput((v) => { ccuT = Date.now(); ctl.raw(v); });
+        let ccuT = 0, lastDefl = 0;
+        // Deflection names -> codes we care about for the menu (east is right, west is left); numbers pass through.
+        const DEFLN = { OST_KURZ_GEDRUECKT: 4, OST_LANG_GEDRUECKT: 5, WEST_KURZ_GEDRUECKT: 10, WEST_LANG_GEDRUECKT: 11 };
+        const isTilt = (d) => d === 4 || d === 5 || d === 10 || d === 11;
+        // Every controller event: feed the game, and (only on a fresh push, while the menu is up) let a push toward the
+        // game resume play. Edge-detected so holding the stick doesn't repeat.
+        function ccuIn(v) {
+            ctl.raw(v);
+            if (!v) return;
+            const raw = v.frontRotaryEncoderDeflection;
+            const defl = typeof raw === 'number' ? raw : (DEFLN[raw] != null ? DEFLN[raw] : 0);
+            if (isTilt(defl) && !isTilt(lastDefl) && view.menuTiltResume(defl)) sync();
+            lastDefl = defl;
+        }
+        if (ctx.controller && ctx.controller.onInput) ctx.controller.onInput((v) => { ccuT = Date.now(); ccuIn(v); });
         ctx.signals.watch('de.bmw.infotainment.controlelements.FrontCCU', '1', {
-            statusRotaryEncoderState: (v) => { if (Date.now() - ccuT > 1000) ctl.raw(v); },
+            statusRotaryEncoderState: (v) => { if (Date.now() - ccuT > 1000) ccuIn(v); },
             statusPushButtonsState: () => {},
         }, log).then((s) => log.info('controller ' + (s.error ? 'error: ' + s.error : 'subscribed')));
         try { gamepad.start({ dataDir: ctx.dataDir, log, onKey: (bit, down) => ctl.onGamepadKey(bit, down) }); }

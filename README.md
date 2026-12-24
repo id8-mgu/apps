@@ -79,10 +79,10 @@ A test app for people who write apps for the car.
 
 - **Full screen:** the game fills the main view, with touch buttons on the driver's side.
 - **Games:** a small Snake game is built in. You can add your own.
-- **Controls:** touch buttons, or the iDrive controller if you turn it on. While a game is full screen the app holds the controller, so the knob and presses go to the game.
+- **Controls:** touch buttons, or the iDrive controller if you turn it on. While a game is full screen the app holds the controller, so the knob and presses go to the game. On the menu, push the controller toward the game picture to go straight back to it.
 - **Save state:** keeps your place in a game, and loads it again later.
 - **Parked only:** pauses the game when the car moves. It is on from the start, so please leave it on.
-- **Options:** picture size, frame skip (Auto by default), a speed display, and left-hand or right-hand drive.
+- **Options:** picture size, frame skip (Auto by default), a speed display, and which side of the screen the gamepad sits on.
 
 ![The Controls page](screenshots/gba-controls.webp)
 

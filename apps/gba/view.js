@@ -36,7 +36,7 @@ const MENU = [['Play', 'play'], ['Games', 'games'], ['Controls', 'controls'], ['
 
 const FRAMESKIP = [['auto', 'Auto (recommended)'], ['0', 'None (full speed only)'], ['1', 'Skip 1'], ['2', 'Skip 2'], ['3', 'Skip 3']];
 const SCALES = [['fit', 'Fit height (pixel-sharp)'], ['fill', 'Stretch to full width'], ['int', 'Integer only (crisp, smaller)']];
-const SIDES = [['right', 'Right-hand drive'], ['left', 'Left-hand drive']];
+const SIDES = [['right', 'Right side'], ['left', 'Left side']];
 const KNOBMAP = [['Tip up, down, left, right', 'D-pad'], ['Press the knob in', 'A'], ['BACK', 'B'], ['MENU', 'Start'], ['OPTION', 'Select']];
 
 class View {
@@ -51,6 +51,18 @@ class View {
     /** true while the game should run full screen */
     fullscreen() { return this.page === 'Play' && !!this.o.current() && !this.paused && !this.o.driving(); }
     goShell() { this.paused = true; this.page = 'Play'; this.crumb = null; }
+    /**
+     * The controller was pushed toward the game while the menu is up: go back to the game. The game sits on the side
+     * away from the panel, so "toward the game" is left when the gamepad is on the right, and right when it is on the
+     * left. defl is the raw FrontCCU deflection code (west 10/11, east 4/5). Returns true if it resumed.
+     */
+    menuTiltResume(defl) {
+        if (this.fullscreen() || !this.o.current() || this.o.driving()) return false;
+        const towardGame = this.lhd() ? (defl === 4 || defl === 5) : (defl === 10 || defl === 11);
+        if (!towardGame) return false;
+        this.paused = false; this.page = 'Play'; this.crumb = null;
+        return true;
+    }
 
     /* ---------- small drawing helpers (as the lighting app) ---------- */
     t(s, x, y, size, c, o) { return this.cv.text(s, x, y, size, c, Object.assign({ literal: true }, o)); }
@@ -186,7 +198,7 @@ class View {
         const o = this.o;
         if (this.crumb === 'Frame skip') return this.choice('Frame skip', FRAMESKIP, 'frameskip');
         if (this.crumb === 'Picture size') return this.choice('Picture size', SCALES, 'scale');
-        if (this.crumb === 'Driver\'s side') return this.choice('Driver\'s side', SIDES, 'side');
+        if (this.crumb === 'Gamepad side') return this.choice('Gamepad side', SIDES, 'side');
         this.head(['Options']);
         const parked = o.get('parkedOnly') !== false, showFps = o.get('showFps') !== false;
         this.list([
@@ -194,7 +206,7 @@ class View {
             { key: 'showfps', label: 'Show frame rate', about: 'A small fps number while you play', box: true, on: showFps, note: showFps ? 'On' : 'Off', run: () => o.set('showFps', !showFps) },
             { key: 'frameskip', label: 'Frame skip', about: this.labelOf(FRAMESKIP, o.get('frameskip')), more: true, run: () => { this.crumb = 'Frame skip'; this.y = 0; } },
             { key: 'scale', label: 'Picture size', about: this.labelOf(SCALES, o.get('scale')), more: true, run: () => { this.crumb = 'Picture size'; this.y = 0; } },
-            { key: 'side', label: 'Driver\'s side', about: this.labelOf(SIDES, this.side()), more: true, run: () => { this.crumb = 'Driver\'s side'; this.y = 0; } },
+            { key: 'side', label: 'Gamepad side', about: this.labelOf(SIDES, this.side()) + ' of the screen', more: true, run: () => { this.crumb = 'Gamepad side'; this.y = 0; } },
         ]);
     }
     choice(title, list, key) {
