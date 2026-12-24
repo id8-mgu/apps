@@ -515,15 +515,15 @@ mgu.run({
                 ui8.title('Sound ' + (r.i + 1) + ' of ' + n, r.phase === 'listen' ? 'Listen' : r.phase === 'ask' ? '' : 'Getting ready');
                 ui8.wrap(r.phase === 'ask' ? 'Did you hear it?' : SOUND.TRIES[r.i].name, ui8.mx + 30, 96, 26, r.phase === 'play' ? DIM : TEXT, ui8.cw - 60, 34, 2);
                 ui8.head(['Collect', 'Sound test'], stop);
-                ui8.list((r.phase === 'ask' ? [{ key: 'Yes', label: 'Yes', about: 'Ends the test and saves the report', run: () => sound.answer(true) }, { key: 'No', label: 'No', about: r.i + 1 < n ? 'Tries another way' : 'Ends the test and saves the report', run: () => sound.answer(false) }, { key: 'Again', label: 'Play it again', about: 'The same sound once more', run: sound.again }] : [])
+                ui8.list((r.phase === 'ask' ? [{ key: 'Yes', label: 'Yes', about: r.i + 1 < n ? 'Goes to the next sound' : 'Ends the test and saves the report', run: () => sound.answer(true) }, { key: 'No', label: 'No', about: r.i + 1 < n ? 'Goes to the next sound' : 'Ends the test and saves the report', run: () => sound.answer(false) }, { key: 'Again', label: 'Play it again', about: 'The same sound once more', run: sound.again }] : [])
                     .concat({ key: 'Stop', label: 'Stop', about: 'Ends the test and saves the report', run: stop }));
                 return;
             }
             ui8.title(l.length ? 'Results' : 'Not done yet', '');
             if (l.length) ui8.table(l, (q) => { ui8.dot(q.heard ? GO : CRIT); ui8.cell(q.name, 56, 330, TEXT); ui8.cell(q.verdict, 340, 808, DIM); });
-            else ui8.say(['Plays a short, quiet beep and asks if you heard it.', 'If not, it tries two other ways. The last one takes the place of your music for a moment.', 'The microphone is not used.']);
+            else ui8.say(['Plays a short, quiet beep and asks if you heard it.', 'There are two sounds. The first takes the place of your music for a moment, the second plays over it.', 'The microphone is not used.']);
             ui8.head(['Collect', 'Sound test'], () => { sub = ''; ui8.reset(); });
-            ui8.list([{ key: 'play', label: 'Play the beep', about: why || (l.length ? 'Starts again from the first sound' : 'Up to three sounds, under a minute'), off: !!why, run: () => { ui8.reset(); sound.start(); } }, saveRow()], 'Keep the car in Park, with the volume where you normally have it.');
+            ui8.list([{ key: 'play', label: 'Play the beep', about: why || (l.length ? 'Starts again from the first sound' : 'Two sounds, under a minute'), off: !!why, run: () => { ui8.reset(); sound.start(); } }, saveRow()], 'Keep the car in Park, with the volume where you normally have it.');
         }
         const TINT = { answers: GO, silent: WARN, error: CRIT }, cap = (s) => s[0].toUpperCase() + s.slice(1);
         function drawSignals() {
