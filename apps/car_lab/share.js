@@ -7,7 +7,10 @@ const { TEXT, DIM, LINE, HLINE, FIELD, OFF } = require('./look');
 const SETS = { abc: ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'], ABC: ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], '#+=': ['1234567890', '-_.,:;!?@#', '$%&*+=/()', "'\"<>[]{}~"] };
 const NEXT = { abc: 'ABC', ABC: '#+=', '#+=': 'abc' }, LEAST = 8, MOST = 64;
 /** why it did not work, for the screen */
-const why = (e) => { const m = String(e && e.message || e); return /no internet/.test(m) ? 'Turn on internet for this app in the Store' : /answer 403/.test(m) ? 'Wrong code' : /answer 429/.test(m) ? 'Too many tries, try again tomorrow' : /answer 401/.test(m) ? 'This car has to be paired again' : /answer \d+/.test(m) ? 'The service said no (' + /answer \d+/.exec(m)[0].slice(7) + ')' : 'No connection to the service'; };
+const why = (e) => { const m = String(e && e.message || e); return /no internet/.test(m) ? 'No internet. Allow it for Car Lab in the MGU Store' : /answer 403/.test(m) ? 'Wrong code' : /answer 429/.test(m) ? 'Too many tries, try again tomorrow' : /answer 401/.test(m) ? 'This car has to be paired again' : /answer \d+/.test(m) ? 'The service said no (' + /answer \d+/.exec(m)[0].slice(7) + ')' : 'No connection to the service'; };
+
+/** what happens to a report that waits */
+const waits = (e) => (/answer 401/.test(e.message) ? 'Not sent. This car has to be paired again' : /no internet/.test(e.message) ? 'Report kept, goes when there is internet' : 'Report kept, it tries again by itself');
 
 /** rp: the kit's Reports; make(): { title, summary, report }; say(text): a short message on the screen */
 function create(rp, make, say) {
@@ -16,7 +19,7 @@ function create(rp, make, say) {
     async function send(what) {
         if (!ready() || !rp.on || sending) return false;
         sending = true;
-        try { const m = make(what), n = await rp.send(m.title, m.summary, m.report); last = 'Sent, number ' + n; say('Report sent'); return true; } catch (e) { last = 'Not sent. ' + why(e); say(last); return false; } finally { sending = false; }
+        try { const m = make(what), n = await rp.send(m.title, m.summary, m.report); last = 'Sent, number ' + n; say('Report sent'); return true; } catch (e) { last = e.kept ? '' : 'Not sent. ' + why(e); say(e.kept ? waits(e) : last); return false; } finally { sending = false; }
     }
     async function pair() {
         if (busy || code.length < LEAST) return;
@@ -27,13 +30,13 @@ function create(rp, make, say) {
     return {
         send, ready,
         /** the row that sends, only on a paired car */
-        row: () => ready() && { key: 'send', label: 'Send report', about: sending ? 'Sending' : !rp.on ? 'Turn on Share reports first' : last || 'Sends the whole report to the maker', off: sending || !rp.on, run: () => send('Sent by hand') },
+        row: () => ready() && { key: 'send', label: 'Send report', about: sending ? 'Sending' : !rp.on ? 'Turn on Share reports first' : rp.waiting ? (rp.waiting === 1 ? '1 report waits' : rp.waiting + ' reports wait') + ' for internet' : last || 'Sends the whole report to the maker', off: sending || !rp.on, run: () => send('Sent by hand') },
         clear() { code = ''; told = ''; set = 'abc'; },
         /** the page: the keys in the main view, the actions in the panel */
         draw(ui, back) {
             const cv = ui.cv, x = ui.mx + 30, w = ui.cw - 60, kw = w / 10, kh = 58, top = 114;
             if (rp.paired) {
-                ui.title('This car is paired'); ui.say(['This car sends its whole report after Collect everything, the guided test and the wheel test.', 'It leaves out the VIN, position, calls, accounts and what plays. With Share reports off, nothing is sent.']);
+                ui.title('This car is paired'); ui.say(['This car sends its whole report after Collect everything, the guided test and the wheel test.', 'It leaves out the VIN, position, calls, accounts and what plays. With Share reports off, nothing is sent.', 'Without internet, the newest five reports wait here and go at the next connection. Unpairing, or turning Share reports off, deletes them.']);
                 ui.head(['Options', 'Pair this car'], back);
                 ui.list([{ key: 'unpair', label: 'Unpair', about: 'This car can no longer send its report', run: () => { rp.unpair(); last = ''; say('This car is not paired any more'); } }]);
                 return;

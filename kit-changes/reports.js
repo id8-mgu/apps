@@ -1,17 +1,20 @@
 'use strict';
 /**
- * reports.js - sends what errors.js kept, and one "this car used the app today" a day, to the maker's own service.
+ * reports.js - sends what errors.js kept, and one "this car used the app" for each day of use, to the maker's own service.
  * Only while the Store's internet is on for this app, and only while the owner leaves it on (it is on from the start, and
- * every app shows the switch). Nothing in it names the car, the owner or a place. If it does not get through it waits for
- * the next time and never disturbs the app.
+ * every app shows the switch). Nothing in it names the car, the owner or a place. Without internet it all waits in the
+ * app's data folder and goes at the next connection. It never disturbs the app.
  *
  * The maker's own car can also send whole reports, once it has been paired with a code that only the maker knows:
  *   rp.pair('code').then(...);  rp.paired;  rp.send('Title', 'a few lines', object).then((issue) => ...);
+ * If a report cannot go now, send fails with e.kept = true: it is kept, and goes by itself later. rp.waiting counts them.
  *
  *   const rp = new Reports({ url, dir, app, version, hmi, faults, log }); rp.start(); rp.opened(); rp.on = false;
  */
 const fs = require('fs'), path = require('path'), https = require('https'), http = require('http'), dns = require('dns'), zlib = require('zlib');
-const EVERY = 10 * 60e3, WAIT = 60 * 60e3;
+// looked at every minute, because a drive can be short; after a failure ten minutes' rest
+const EVERY = 60e3, WAIT = 10 * 60e3, DAYS = 62, KEPT = 5;
+const REFUSED = /^answer (400|413)/;      // the service will never take it
 const VIN = /\b(?=[A-HJ-NPR-Z0-9]*\d)(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{17}\b/g;
 
 class Reports {
@@ -24,12 +27,40 @@ class Reports {
         if (!this.st.since) { this.st.since = this.day(); this.forget(); this.save(); }
     }
     /** what is waiting is not sent, and neither are log lines from until now, also if the same fault comes back */
-    forget() { this.faults.list.forEach((e) => { e.sent = e.count; e.stale = true; }); this.faults.last.length = 0; this.faults.write(); }
+    forget() {
+        this.faults.list.forEach((e) => { e.sent = e.count; e.stale = true; }); this.faults.last.length = 0; this.faults.write();
+        // (an install that was never counted is counted when it is on again)
+        if ((this.st.days || []).some((q) => q.first_ever)) this.st.last = '';
+        if (this.st.days) this.st.days = [];
+        this.dropKept();
+    }
     /** the owner's switch, kept. What happened while it was off is never sent */
     set(on) { const was = this.on; this.on = !!on; this.st.share = this.on; delete this.st.off; if (!was || !on) this.forget(); this.save(); }
     get paired() { return !!this.st.token; }
     save() { try { fs.writeFileSync(this.file + '.tmp', JSON.stringify(this.st)); fs.renameSync(this.file + '.tmp', this.file); } catch (e) { /* data folder not writable */ } }
-    opened() { const d = this.day(); if (this.st.opened !== d) { this.st.opened = d; this.save(); } }
+    /** today, once: kept until it has been sent */
+    record() {
+        const d = this.day(), st = this.st;
+        // (a clock that is not set yet would count this car on a wrong day)
+        if (!this.url || !this.on || d < '2026-12') return;
+        if (!st.days) { st.days = []; st.last = st.last || st.day || ''; delete st.day; }
+        // the clock was ahead before
+        if (st.last > d) { st.days = st.days.filter((q) => q.d <= d); st.last = st.days.length ? st.days[st.days.length - 1].d : '0000-00-00'; }
+        if (st.last === d) return;
+        st.days.push({ d, used: true, first_ever: !st.last, first_this_month: st.last.slice(0, 7) !== d.slice(0, 7) });
+        st.last = d;
+        if (st.days.length > DAYS) { const old = st.days.shift(); if (old.first_ever) st.days[0].first_ever = true; }
+        this.save();
+    }
+    /** the app was looked at. If today has been sent already, only this follows */
+    opened() {
+        const d = this.day(), st = this.st;
+        if (!this.url || !this.on || st.opened === d || d < '2026-12') return;
+        this.record(); st.opened = d;
+        const q = st.days.find((e) => e.d === d);
+        if (q) q.opened = true; else st.days.push({ d, opened: true });
+        this.save();
+    }
     day() { return new Date(this.now()).toISOString().slice(0, 10); }
     start() {
         if (!this.url) return this;
@@ -39,25 +70,45 @@ class Reports {
     }
     /** the Store's internet, for this app: { dns: [] } or null */
     lease() { try { return JSON.parse(fs.readFileSync(path.join(this.dir, 'uplink.json'), 'utf8')); } catch (e) { return null; } }
-    tick() {
-        const d = this.day(), st = this.st, net = this.lease();
-        // (a clock that is not set yet would count this car on a wrong day)
-        if (!this.on || !this.url || this.busy || !net || this.now() < this.not || d < '2026-12') return Promise.resolve(false);
-        const bad = this.faults.list.filter((e) => e.count > (e.sent || 0)).slice(0, 10), jobs = [], base = { v: 1, app: this.app, version: this.version };
-        if (st.day !== d) {
-            // the day before counts as opened if it was, and today if it is already
-            jobs.push(() => this.post('/v1/day', Object.assign({ hmi: this.hmi, first_ever: !st.day, first_this_month: (st.day || '').slice(0, 7) !== d.slice(0, 7), opened: !!st.opened && st.opened >= (st.day || d) }, base), net)
-                .then(() => { st.day = d; this.save(); }));
-        }
-        if (bad.length) {
-            const n = bad.map((e) => e.count);
-            jobs.push(() => this.post('/v1/errors', Object.assign({ errors: bad.map((e) => ({ level: e.level, crash: !!e.crash, text: e.text, count: e.count - (e.sent || 0), before: e.before })) }, base), net)
-                .then(() => { bad.forEach((e, i) => { e.sent = n[i]; }); this.faults.write(); }));
-        }
-        if (!jobs.length) return Promise.resolve(false);
+    /** all that waits, if there is internet: true if something went */
+    async tick() {
+        if (!this.on || !this.url || this.busy) return false;
+        this.record();
+        const net = this.lease();
+        if (!net) { this.not = 0; return false; }          // (the next connection is tried at once)
+        if (this.now() < this.not || this.day() < '2026-12') return false;
         this.busy = true;
-        return jobs.reduce((p, j) => p.then(j), Promise.resolve()).then(() => { this.busy = false; return true; },
-            (e) => { this.busy = false; this.not = this.now() + WAIT; if (this.log) this.log.info('reports: not sent (' + (e && e.message || e) + '), trying again in an hour'); return false; });
+        try {
+            let any = await this.sendDays(net);
+            for (let i = 0; i < 10 && this.on && await this.sendFaults(net); i++) any = true;
+            for (let i = 0; i < KEPT && this.on && await this.sendKept(net); i++) any = true;
+            this.told = false;
+            return any;
+        } catch (e) {
+            this.not = this.now() + WAIT;
+            if (this.log && !this.told) this.log.info('reports: not sent (' + (e && e.message || e) + '), trying again later');
+            this.told = true;
+            return false;
+        } finally { this.busy = false; }
+    }
+    async sendDays(net) {
+        const st = this.st, go = st.days || [];
+        if (!go.length) return false;
+        st.days = [];
+        try { await this.post('/v1/day', { v: 1, app: this.app, version: this.version, hmi: this.hmi, days: go }, net); } catch (e) {
+            // back in front of what came meanwhile
+            if (this.on) { st.days.forEach((q) => { const o = go.find((g) => g.d === q.d); if (o) Object.assign(o, q); else go.push(q); }); st.days = go; }
+            throw e;
+        }
+        this.save();
+        return true;
+    }
+    async sendFaults(net) {
+        const bad = this.faults.list.filter((e) => e.count > (e.sent || 0)).slice(0, 5), n = bad.map((e) => e.count);
+        if (!bad.length) return false;
+        await this.post('/v1/errors', { v: 1, app: this.app, version: this.version, errors: bad.map((e) => ({ level: e.level, crash: !!e.crash, text: e.text, count: e.count - (e.sent || 0), before: e.before })) }, net);
+        bad.forEach((e, i) => { e.sent = Math.max(e.sent || 0, n[i]); }); this.faults.write();
+        return true;
     }
     /** the maker's own car: the code for a token, kept in the app's data folder */
     pair(code) {
@@ -67,15 +118,40 @@ class Reports {
             const t = JSON.parse(a).token; if (!/^[0-9a-f]{48}$/.test(t)) throw new Error('no token'); this.st.token = t; this.save();
         });
     }
-    unpair() { delete this.st.token; this.save(); }
+    unpair() { delete this.st.token; this.dropKept(); this.save(); }
     /** a whole report from a paired car, packed. The caller takes private values out first; a VIN is taken out here as well */
-    send(title, summary, report) {
-        const net = this.lease();
-        if (!this.url || !this.st.token) return Promise.reject(new Error('not paired'));
-        if (!net) return Promise.reject(new Error('no internet'));
-        const vin = (s) => s.replace(VIN, '(VIN)');
-        return new Promise((ok, no) => zlib.gzip(vin(JSON.stringify(report)), { level: 9 }, (e, z) => (e ? no(e) : ok(z.toString('base64')))))
-            .then((data) => this.post('/v1/car', { v: 1, app: this.app, version: this.version, title: vin(String(title)), summary: vin(String(summary)), data }, net, this.st.token)).then((a) => JSON.parse(a).issue);
+    async send(title, summary, report) {
+        if (!this.url || !this.st.token) throw new Error('not paired');
+        const vin = (s) => s.replace(VIN, '(VIN)'), at = new Date(this.now()).toISOString();
+        const data = await new Promise((ok, no) => zlib.gzip(vin(JSON.stringify(report)), { level: 9 }, (e, z) => (e ? no(e) : ok(z.toString('base64')))));
+        const body = { v: 1, app: this.app, version: this.version, at, title: vin(String(title)), summary: vin(String(summary)), data }, net = this.lease();
+        try {
+            if (!net) throw new Error('no internet');
+            return JSON.parse(await this.post('/v1/car', body, net, this.st.token)).issue;
+        } catch (e) {
+            if (!REFUSED.test(e.message) && this.on && this.st.token && this.keep(body)) { const k = new Error('kept: ' + e.message); k.kept = true; throw k; }
+            throw e;
+        }
+    }
+    /** reports that wait: a file each, the newest few */
+    kept() { try { return fs.readdirSync(this.dir).filter((f) => /^report-kept-\d+\.json$/.test(f)).sort(); } catch (e) { return []; } }
+    get waiting() { if (this.nKept === undefined) this.nKept = this.kept().length; return this.nKept; }
+    drop(f) { try { fs.unlinkSync(path.join(this.dir, f)); } catch (e) { /* gone */ } this.nKept = undefined; }
+    dropKept() { this.kept().forEach((f) => this.drop(f)); }
+    keep(body) {
+        let at = this.now(), f; const have = this.kept();
+        do f = 'report-kept-' + String(at++).padStart(15, '0') + '.json'; while (have.indexOf(f) >= 0);
+        try { fs.writeFileSync(path.join(this.dir, f + '.tmp'), JSON.stringify(body)); fs.renameSync(path.join(this.dir, f + '.tmp'), path.join(this.dir, f)); } catch (e) { return false; }
+        have.concat(f).slice(0, -KEPT).forEach((o) => this.drop(o)); this.nKept = undefined;
+        return true;
+    }
+    async sendKept(net) {
+        const f = this.kept()[0];
+        if (!f || !this.st.token) return false;
+        let body; try { body = JSON.parse(fs.readFileSync(path.join(this.dir, f), 'utf8')); } catch (e) { this.drop(f); return true; }
+        try { await this.post('/v1/car', body, net, this.st.token); } catch (e) { if (!REFUSED.test(e.message)) throw e; }
+        this.drop(f);
+        return true;
     }
     /** the car's own resolver does not reach the internet: names go to the servers that came with the connection */
     find(host, net) {

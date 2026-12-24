@@ -236,7 +236,7 @@ These are errors in the app, not your car's fault codes. A report does not inclu
 - Faults and the daily totals are also kept in a private list on GitHub that only the maker, and the tools the maker uses to fix the apps, can read. They are not sold or used for adverts.
 - GitHub counts how often each app is downloaded, and those counts are used too.
 
-**Car Lab only:** a car that has been paired with a code only the maker has also sends Car Lab's whole report, after its tests or when you press **Send report**. This is for the maker's own car. A car that is not paired cannot send it.
+**Car Lab only:** a car that has been paired with a code only the maker has also sends Car Lab's whole report, after its tests or when you press **Send report**. This is for the maker's own car. A car that is not paired cannot send it. Without internet, up to five whole reports wait on the head unit and go at the next connection. Unpairing, or turning **Share reports** off, deletes them.
 
 Because nothing in a report says which car it came from, a single report cannot be found or deleted afterwards. For questions, open an [issue](../../issues). Issues are public, so leave out anything private.
 
