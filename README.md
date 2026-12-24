@@ -206,9 +206,31 @@ No commercial games are included. Only use games you have the right to use.
 
 ## Privacy
 
-There is no separate privacy policy, because these apps do not collect anything about you. They have no accounts, adverts or tracking, and they send nothing over the internet.
+This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-What each app uses stays on the head unit:
+**The versions here now send nothing.** From the next version of each app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
+
+### What an app will send
+
+- **Once a day:** the app's name and version, iDrive 7 or 8, whether the app was opened, and whether this is its first report ever and its first this month.
+- **When something in the app fails:** the error text, how often it happened, and up to 15 lines of the app's own log from just before it. The app takes out anything shaped like a VIN, a network address or an exact position first, and the service does it again.
+
+These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or where you are. An error text or log line can hold a value the app was working with at that moment, such as a temperature.
+
+**Why:** to see how many cars use each app and which versions, and to find and fix faults.
+
+**When:** only while the Store's internet is on for the app. With **Share reports** off, nothing is sent, and what happened while it was off is not sent later. Faults from before an app could send stay on the head unit.
+
+### What is kept, and where
+
+- The service runs on Cloudflare. It keeps daily and monthly totals, and one entry for each different fault. It does not keep single usage reports.
+- Like any website, it sees your network address when the app connects. It does not store or log the address. It keeps a scrambled form of it for up to two days, only to limit how much one address can send.
+- Faults and the daily totals are also kept in a private list on GitHub that only the maker, and the tools the maker uses to fix the apps, can read. They are not sold or used for adverts.
+- GitHub counts how often each app is downloaded, and those counts are used too.
+
+Because nothing in a report says which car it came from, a single report cannot be found or deleted afterwards. For questions, open an [issue](../../issues). Issues are public, so leave out anything private.
+
+### What stays on the head unit
 
 | App | Reads from the car | Keeps on the head unit |
 |---|---|---|
@@ -221,10 +243,10 @@ What each app uses stays on the head unit:
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software and the USB devices plugged in. It leaves the car only if you copy it or scan its code, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. In the versions here now, the code that could send this list is switched off.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
-If an app ever starts sending anything, this section will say so first.
+If this changes, this section will say so first.
 
 ## Licence
 
