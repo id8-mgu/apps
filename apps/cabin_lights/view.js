@@ -339,11 +339,13 @@ class View {
             return;
         }
         this.head(['Options']);
+        const rp = this.o.reports;
         const al = (k) => ({ key: k, label: OPT[k][0], about: OPT[k][1], box: true, on: s.al[k], run: run(k, () => { s.al[k] = !s.al[k]; if (k === 'welcome' && s.al[k]) m.welcome = Date.now(); }) });
         this.list([{ key: 'off', label: 'Cabin lighting', about: s.off ? "BMW's own lighting is on" : 'This app sets your lights', note: s.off ? 'Off' : 'On', box: true, on: !s.off, run: run('off', () => { s.off = !s.off; }) },
             al('welcome'), { key: 'white', label: 'White footwells', about: 'Footwells turn white when door is open', box: true, on: s.white, run: run('white', () => { s.white = !s.white; }) }, al('night'), al('dayoff'),
             { key: 'start', label: 'Start with', about: (m.find(s.startWith) || { label: 'Last used' }).label, more: true, run: run('start', () => { this.startPick = true; this.y = 0; }) },
-            { key: 'side', label: 'Configuration', about: s.lhd ? 'Left-hand drive' : 'Right-hand drive', note: 'Change', run: run('side', () => { s.lhd = !s.lhd; }) }].map((r) => Object.assign(r, { lit: this.lastOpt === r.key })));
+            rp && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rp.on, run: run('reports', () => { rp.set(!rp.on); }) },
+            { key: 'side', label: 'Configuration', about: s.lhd ? 'Left-hand drive' : 'Right-hand drive', note: 'Change', run: run('side', () => { s.lhd = !s.lhd; }) }].filter(Boolean).map((r) => Object.assign(r, { lit: this.lastOpt === r.key })));
     }
     draw(cv) {
         const s = this.m.s, cx = s.lhd ? MW + PW : 0, x = this.px = s.lhd ? MW : CW;

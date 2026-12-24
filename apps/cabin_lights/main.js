@@ -65,6 +65,7 @@ mgu.run({
         useCarFont(log);
         const view = new View({
             model, changed: b.changed, writeMs: () => driver.writeMs, status: () => driver.why,
+            reports: ctx.reports && ctx.reports.url ? ctx.reports : null,
             comfortOn: () => others.comfort, comfortOff: () => b.link.ambientOff(),
             conflict: () => (others.comfort ? 'IterioDev Comfort' : driver.overridden ? 'Another app, most likely Ambient Config,' : null),
             recheck: () => { others.check(); return others.comfort ? Promise.resolve(true) : driver.recheck(); },
