@@ -31,9 +31,9 @@ const ARROW = { E: [[-4, -9], [4, 0], [-4, 9]], W: [[4, -9], [-4, 0], [4, 9]], N
 const R = 20, REACH = 26, SLIP = 40, TOP = 50, STRIP = 44;        // half a control's place, how near a finger presses it, how far it may slip, the hide arrow's place
 
 class View {
-    /** o: { control, set: { lhd }, changed() } */
+    /** o: { control, set: { lhd }, reports or null, changed() } */
     constructor(o) {
-        this.c = o.control; this.set = o.set; this.changed = o.changed;
+        this.c = o.control; this.set = o.set; this.reports = o.reports; this.changed = o.changed;
         this.full = true; this.page = 'seats'; this.y = 0; this.max = 0; this.saving = ''; this.held = null; this.points = [];
         this.glow = { driver: {}, passenger: {} }; this.from = { driver: null, passenger: null };
     }
@@ -170,10 +170,11 @@ class View {
             this.list([{ key: 'side', label: 'Driver side', note: set.lhd ? 'Left' : 'Right', more: true, run: () => this.open('side') },
                 { key: 'found', label: 'Seats found', about: found.length === 2 ? 'Driver and passenger' : found.length ? 'Only the ' + found[0] + ' seat answered' : 'None yet' }]);
         } else if (this.page === 'options') {
-            const easy = c.easyExit;
+            const easy = c.easyExit, rp = this.reports;
             this.head(['Options']);
             this.list([{ key: 'easy', label: 'Easy exit', about: 'Seat moves back when its door opens', box: true, on: easy, off: !c.seats, run: () => { if (c.seats) c.setEasyExit(!easy); } },
-                { key: 'config', label: 'Configuration', about: 'Driver side', more: true, run: () => this.open('config') }]);
+                rp && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rp.on, run: () => rp.set(!rp.on) },
+                { key: 'config', label: 'Configuration', about: 'Driver side', more: true, run: () => this.open('config') }].filter(Boolean));
         } else {
             this.head(['Seats']);
             this.list([{ key: 'how', label: 'Hold an arrow to move a seat', about: 'The seat stops when you let go' }].concat(['driver', 'passenger'].filter((w) => c.knows(w)).map((w) => ({

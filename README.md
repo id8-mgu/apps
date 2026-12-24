@@ -167,7 +167,7 @@ No commercial games are included. Only use games you have the right to use.
 - **Memories:** M1 to M3 for each seat. Press **Save**, then the place to save to.
 - **Easy exit:** a position for getting out. The seat goes there when its door opens, and comes back afterwards.
 - **Make room:** moves the passenger seat out of the way, and back again.
-- **Options:** easy exit on or off, and left-hand or right-hand drive.
+- **Options:** easy exit on or off, share reports (see [Privacy](#privacy)), and left-hand or right-hand drive.
 
 ![The Seats page](screenshots/seats-page.webp)
 
@@ -211,7 +211,7 @@ No commercial games are included. Only use games you have the right to use.
 
 This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-**Cabin lighting 0.1.8 and later, and Car Lab 0.16.0 and later, send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
+**Cabin lighting from 0.1.8, Car Lab from 0.16.0 and Seats from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
 
 ### What an app will send
 
@@ -248,7 +248,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting 0.1.8 and Car Lab 0.16.0 send this list as described above. In the other versions here now, the code that could send it is switched off.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0 and Seats from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If this changes, this section will say so first.

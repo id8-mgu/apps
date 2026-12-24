@@ -34,7 +34,9 @@ mgu.run({
         try { set.lhd = JSON.parse(fs.readFileSync(file, 'utf8')).lhd === true; } catch (e) { if (e.code !== 'ENOENT') log.warn('state.json: ' + e.message); }
         const write = () => { try { fs.writeFileSync(file + '.new', JSON.stringify(set)); fs.renameSync(file + '.new', file); } catch (e) { log.warn('state.json: ' + e.message); } };
         useCarFont(log);
-        const link = connect(log), control = new Control({ link, log }), view = new View({ control, set, changed: write });
+        const link = connect(log), control = new Control({ link, log }), rp = ctx.reports && ctx.reports.url ? ctx.reports : null, view = new View({ control, set, reports: rp, changed: write });
+        // nothing starts sending while a seat moves: it waits for the next time
+        if (rp) { const tick = rp.tick; rp.tick = () => (control.moving() || control.job ? Promise.resolve(false) : tick.call(rp)); }
         const render = () => { const cv = ctx.canvas(1440, 382).clear('#000000'); view.draw(cv); return ui.image('MAIN_GFX', cv); };
         const show = (on) => { if (!on) view.touch(3, -1, -1); control.show(on); if (on) link.start(); else setTimeout(() => { if (!control.shown) link.stop(); }, 300); };
         ctx.onTouch((p, x, y) => view.touch(p, x, y));
