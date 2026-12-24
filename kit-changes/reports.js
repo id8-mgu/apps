@@ -23,8 +23,8 @@ class Reports {
         // faults from before the app could send anything stay in the car
         if (!this.st.since) { this.st.since = this.day(); this.forget(); this.save(); }
     }
-    /** what is waiting is not sent */
-    forget() { this.faults.list.forEach((e) => { e.sent = e.count; }); this.faults.write(); }
+    /** what is waiting is not sent, and neither are log lines from until now, also if the same fault comes back */
+    forget() { this.faults.list.forEach((e) => { e.sent = e.count; e.stale = true; }); this.faults.last.length = 0; this.faults.write(); }
     /** the owner's switch, kept. What happened while it was off is never sent */
     set(on) { const was = this.on; this.on = !!on; this.st.share = this.on; delete this.st.off; if (!was || !on) this.forget(); this.save(); }
     get paired() { return !!this.st.token; }

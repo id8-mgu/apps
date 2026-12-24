@@ -38,7 +38,11 @@ class Errors {
         if (fatal) this.crashed = true;
         const key = this.version + ' ' + level + ' ' + same(text), at = new Date(this.now()).toISOString();
         let e = this.list.find((q) => q.key === key);
-        if (e) { e.count++; e.last = at; } else {
+        if (e) {
+            e.count++; e.last = at;
+            // (set aside by reports.js: only what goes with this time may be sent)
+            if (e.stale) { e.text = text; e.before = this.last.slice(); delete e.stale; }
+        } else {
             e = { key, version: this.version, level, crash: fatal, text, count: 1, first: at, last: at, before: this.last.slice() };
             this.list.push(e);
             if (this.list.length > KEEP) this.list.shift();

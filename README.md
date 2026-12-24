@@ -214,9 +214,9 @@ No commercial games are included. Only use games you have the right to use.
 
 This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
+**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send anonymous usage numbers and their own errors to the maker, as described here.** This is on from the start, and you can turn it off in each app under **Options**, **Share reports**. Older versions send nothing.
 
-### What an app will send
+### What an app sends
 
 - **Once a day:** the app's name and version, iDrive 7 or 8, whether the app was opened, and whether this is its first report ever and its first this month.
 - **When something in the app fails:** the error text, how often it happened, and up to 15 lines of the app's own log from just before it. The app takes out anything shaped like a VIN, a network address or an exact position first, and the service does it again.
@@ -225,7 +225,7 @@ These are errors in the app, not your car's fault codes. A report does not inclu
 
 **Why:** to see how many cars use each app and which versions, and to find and fix faults.
 
-**When:** only while the Store's internet is on for the app. With **Share reports** off, nothing is sent, and what happened while it was off is not sent later. Faults from before an app could send stay on the head unit.
+**When:** only while the Store's internet is on for the app. With **Share reports** off, nothing is sent, and what happened while it was off is not sent later. There is one gap in the first versions that send reports: if the same error happens again after you turn sharing back on, the log lines from its first time can go with it. The next version of each app closes it. Faults from before an app could send stay on the head unit.
 
 ### What is kept, and where
 
@@ -251,7 +251,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, GBA, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, GBA, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. Older versions do not send it.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If this changes, this section will say so first.
