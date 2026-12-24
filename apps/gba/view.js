@@ -201,13 +201,16 @@ class View {
         if (this.crumb === 'Gamepad side') return this.choice('Gamepad side', SIDES, 'side');
         this.head(['Options']);
         const parked = o.get('parkedOnly') !== false, showFps = o.get('showFps') !== false;
-        this.list([
+        const rp = o.reports ? o.reports() : null;
+        const rows = [
             { key: 'parked', label: 'Parked only', about: 'Pauses the game while you\'re driving', box: true, on: parked, lit: parked, note: parked ? 'On' : 'Off', run: () => o.set('parkedOnly', !parked) },
             { key: 'showfps', label: 'Show frame rate', about: 'A small fps number while you play', box: true, on: showFps, note: showFps ? 'On' : 'Off', run: () => o.set('showFps', !showFps) },
             { key: 'frameskip', label: 'Frame skip', about: this.labelOf(FRAMESKIP, o.get('frameskip')), more: true, run: () => { this.crumb = 'Frame skip'; this.y = 0; } },
             { key: 'scale', label: 'Picture size', about: this.labelOf(SCALES, o.get('scale')), more: true, run: () => { this.crumb = 'Picture size'; this.y = 0; } },
             { key: 'side', label: 'Gamepad side', about: this.labelOf(SIDES, this.side()) + ' of the screen', more: true, run: () => { this.crumb = 'Gamepad side'; this.y = 0; } },
-        ]);
+        ];
+        if (rp) rows.push({ key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rp.on, note: rp.on ? 'On' : 'Off', run: () => rp.set(!rp.on) });
+        this.list(rows);
     }
     choice(title, list, key) {
         const o = this.o, cur = key === 'side' ? this.side() : o.get(key);

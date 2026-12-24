@@ -115,7 +115,7 @@ A test app for people who write apps for the car.
 - **Controls:** touch buttons, or the iDrive controller if you turn it on. While a game is full screen the app holds the controller, so the knob and presses go to the game. On the menu, push the controller toward the game picture to go straight back to it.
 - **Save state:** keeps your place in a game, and loads it again later.
 - **Parked only:** pauses the game when the car moves. It is on from the start, so please leave it on.
-- **Options:** picture size, frame skip (Auto by default), a speed display, and which side of the screen the gamepad sits on.
+- **Options:** picture size, frame skip (Auto by default), a speed display, share reports (see [Privacy](#privacy)), and which side of the screen the gamepad sits on.
 
 ![The Controls page](screenshots/gba-controls.webp)
 
@@ -132,6 +132,7 @@ No commercial games are included. Only use games you have the right to use.
 - There is no sound yet.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.
+- **Share reports:** from 0.2.11, on from the start, under Options. It sends the app's own errors and anonymous usage numbers to the maker, never your games, their names or your save states, see [Privacy](#privacy). You can turn it off there.
 
 ## Performance
 
@@ -213,7 +214,7 @@ No commercial games are included. Only use games you have the right to use.
 
 This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
 
-**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
+**Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send reports. The other versions here now send nothing.** From the next version of each other app, it will send anonymous usage numbers and its own errors to the maker, as described here. This will be on from the start, and you can turn it off in the app under **Options**, **Share reports**.
 
 ### What an app will send
 
@@ -250,7 +251,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software, its open network ports (without your network addresses), which of its app files mention widgets, and the USB devices plugged in. It leaves the car only if you copy it, scan its code or have paired the car, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, GBA, Performance, Seats and Vitals keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. Cabin lighting from 0.1.8, Car Lab from 0.16.0, Fault Scanner from 0.1.1, GBA from 0.2.11, Performance from 0.2.0, Seats from 0.1.1 and Vitals from 0.1.1 send this list as described above. In the other versions here now, the code that could send it is switched off.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If this changes, this section will say so first.

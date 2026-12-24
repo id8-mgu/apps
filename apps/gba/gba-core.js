@@ -243,8 +243,9 @@ class Gba {
         this.u8.set(s, this.x.mgu_argbuf());
         let ok = false;
         this.guard(() => { ok = this.x.mgu_load_rom() === 0; });
-        if (ok) { this.rom = name; this.log.info('gba: loaded ' + name); }
-        else this.log.error('gba: failed to load ' + name);
+        // Never log the game's file name: the log lines and errors can be sent in reports, and a game name is personal.
+        if (ok) { this.rom = name; this.log.info('gba: loaded a game'); }
+        else this.log.error('gba: failed to load a game');
         return ok;
     }
 

@@ -60,7 +60,7 @@ function seedRoms(romDir, log) {
     try { bundled = fs.readdirSync(__dirname).filter((f) => /\.(gba|agb)$/i.test(f)); } catch (e) { return; }
     bundled.forEach((f) => {
         const dst = path.join(romDir, f);
-        if (!fs.existsSync(dst)) { try { fs.writeFileSync(dst, fs.readFileSync(path.join(__dirname, f))); log.info('added built-in game ' + f); } catch (e) { log.warn('seed ' + f + ': ' + e.message); } }
+        if (!fs.existsSync(dst)) { try { fs.writeFileSync(dst, fs.readFileSync(path.join(__dirname, f))); log.info('added a built-in game'); } catch (e) { log.warn('seed a built-in game: ' + e.message); } }
     });
 }
 
@@ -169,6 +169,7 @@ mgu.run({
             fps: () => fps,
             spd: () => spd,
             skip: () => autoSkip,
+            reports: () => (ctx.reports && ctx.reports.url ? ctx.reports : null),
             hasSave: () => game.hasSave(SLOT),
             driving: () => settings.get('parkedOnly') !== false && parked.moving(),
             err: () => (err ? (err.message || String(err)) : null),
