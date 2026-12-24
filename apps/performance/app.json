@@ -1,0 +1,50 @@
+{
+ "id": "performance",
+ "title": "Performance",
+ "description": "Acceleration timer, g-forces, braking distance and an estimated dyno from the car's own signals",
+ "version": "0.1.0",
+ "vendor": "custom",
+ "loggingId": "OPRF",
+ "iconGlyph": "dyno",
+ "mguHmi": [
+  "ID8"
+ ],
+ "requires": {
+  "idrive7-renderd": "2.1.18",
+  "mgu-inputgate": "1.1.0"
+ },
+ "screens": [
+  {
+   "name": "MAIN",
+   "kind": "canvas",
+   "title": "Performance",
+   "pageW": 1440
+  }
+ ],
+ "signals": {
+  "de.bmw.infotainment.vehicle.Vehicle2": {
+   "statusCarSpeed2": "rs"
+  },
+  "de.bmw.infotainment.vehicle.CDS2": {
+   "_optional": "forward and sideways acceleration",
+   "statusLongitudinalAccelerationMassCenter": "rs",
+   "statusLateralAccelerationMassCenter": "rs"
+  },
+  "de.bmw.infotainment.vehicle.CDS": {
+   "_optional": "engine speed, for the dyno",
+   "statusEngineSpeed2": "rs"
+  },
+  "de.bmw.infrastructure.VehicleInformation": {
+   "_optional": "the gear of a dyno run",
+   "DataPowerTrain2": "s"
+  },
+  "de.bmw.infrastructure.EnvironmentalInformation": {
+   "_optional": "outside temperature, for the dyno's correction",
+   "ExteriorTemperature": "s"
+  },
+  "de.bmw.infotainment.controlelements.FrontCCU": {
+   "_optional": "the controller pushed towards the menu brings the page back",
+   "statusRotaryEncoderState": "rs"
+  }
+ }
+}

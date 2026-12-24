@@ -523,7 +523,7 @@ index a7cfb39..18283b7 100644
      if app_id != 'redline':
          # Barlow is only the gear on Redline's HUD layouts: other apps don't carry its atlas
 -        for name in ('gear_barlow.json', 'OFL-Barlow.txt'):
-+        for name in ('gear_barlow.json', 'OFL-Barlow.txt') + (() if app_id in ('car_lab', 'cabin_lights') else ('hind.json', 'hindl.json', 'OFL-Hind.txt')):
++        for name in ('gear_barlow.json', 'OFL-Barlow.txt') + (() if app_id in ('car_lab', 'cabin_lights', 'performance') else ('hind.json', 'hindl.json', 'OFL-Hind.txt')):
              p = os.path.join(src, 'javascript', 'kit', 'fonts', name)
              if os.path.exists(p):
                  os.remove(p)

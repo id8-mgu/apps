@@ -8,6 +8,7 @@ Free apps for BMW M cars with an iDrive 8 head unit that has the [MGU Store](htt
 | <img src="icons/car_lab.png" width="56" alt=""> | [Car Lab](#car-lab) | Shows what the car's software can tell an app |
 | <img src="icons/fault_scanner.png" width="56" alt=""> | [Fault Scanner](#fault-scanner) | Reads the fault codes of every control unit, and shows messages and service dates |
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while you are parked |
+| <img src="icons/performance.png" width="56" alt=""> | [Performance](#performance) | Times acceleration and braking, shows g-forces, and estimates power |
 | <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while you are parked |
 
 This is a hobby project, not made or approved by BMW. The apps are made for a BMW M2 (G87) with iDrive 8 and have not been tried in other cars. Use them at your own risk.
@@ -127,6 +128,33 @@ No commercial games are included. Only use games you have the right to use.
 - Saving inside a game is not kept after you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick, and the one these apps were made for does not.
 
+## Performance
+
+![A finished run, with the page hidden](screenshots/performance-timer.webp)
+
+- **Timer:** 0–60 mph, 0–100 km/h, 0–100 mph and the quarter mile, all from one run. Stop the car, then pull away. The clock starts by itself.
+- **G-Force:** a live plot with a trail, and the highest left, right, braking and accelerating values.
+- **Braking:** the distance and time from 60 mph and from 100 km/h to a stop. It starts by itself when you brake hard.
+- **Dyno:** a power and torque curve from one full-throttle pull in 2nd, 3rd or 4th gear, at the wheels or at the engine, with DIN or SAE correction and the last run as a dashed line.
+- **Options:** keep results or not, mph or km/h, car weight, and left-hand or right-hand drive.
+- **Full screen:** the red arrow hides the menu page. Tap a menu item or the main view to bring it back.
+
+![G-forces](screenshots/performance-g-force.webp)
+
+![A stop from 60 mph](screenshots/performance-braking.webp)
+
+![The dyno, compared with the last run](screenshots/performance-dyno.webp)
+
+**Good to know**
+- This is the first version. It has been tested on a computer with a pretend car, not on a drive yet. How exact the times and distances are depends on how often the car sends its speed.
+- **Use it only where it is legal and safe,** such as a closed track, and never watch the screen while driving.
+- **Power and torque are estimates** from the acceleration, the revs and the car weight you choose. Air drag and tyre losses are assumed values. "At the engine" also adds an assumed 15% for the gearbox and drive.
+- A slope or wind changes the results. For the dyno, drive at a steady speed for a few seconds before the pull, so the app can allow for the slope.
+- The correction uses the outside temperature from the car. The app does not read the air pressure, so it takes 1,013 hPa.
+- Whether left and right are the correct way round has not been checked in a car.
+- Braking distances are always in metres.
+- It only reads signals the car sends anyway, and does not need IterioDev Comfort.
+
 ## Seats
 
 ![The driver seat moving forward while its arrow is held](screenshots/seats-moving.webp)
@@ -159,12 +187,13 @@ What each app uses stays on the head unit:
 |---|---|---|
 | Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating | Your colours, looks and options |
 | Car Lab | The signals, lights and control units it lists | A report, and a recording if you start one |
+| Performance | Speed, acceleration, revs, gear, outside temperature and the iDrive controller | Your results with their date and time, the last two dyno runs, and your options |
 | Seats | Speed, and the seats' positions from Comfort | Which side the driver sits on. Comfort keeps the seat positions |
 | Fault Scanner | Fault codes, Check Control messages, service items, and speed, revs and ignition before it clears codes | The last scan and your options |
 | GBA | Speed, to pause the game while you drive, and the iDrive controller | Your games, save states and options |
 
 - **Car Lab's report** leaves out the VIN, and the values of position, call, account and media signals. It does list the head unit's software and the USB devices plugged in. It leaves the car only if you copy it or scan its code, so look through it before you share it.
-- **Errors:** Cabin lighting, Car Lab, Fault Scanner and Seats keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
+- **Errors:** Cabin lighting, Car Lab, Fault Scanner, Performance and Seats keep a list of their own faults on the head unit, with the VIN, network addresses and positions taken out. The code that could send this list to the maker is switched off, so nothing is sent.
 - **Other software has its own rules.** The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
 If an app ever starts sending anything, this section will say so first.
@@ -182,6 +211,7 @@ These parts belong to others and keep their own terms:
 | [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
 | [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
 | Hind | Text | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
+| Sarpanch | The large digits in Performance | SIL Open Font License, [licence](apps/performance/NOTICE) |
 | Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
 | Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. No licence here covers it |
 | Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. No licence here covers it |
