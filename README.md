@@ -240,6 +240,7 @@ This section is the privacy policy. The apps have no accounts or adverts, and do
 ### What an app sends
 
 - **Once a day:** the app's name and version, iDrive 7 or 8, whether the app was opened, and whether this is its first report ever and its first this month. After days without internet, it can also send the dates the app was used.
+- **A random number, used once:** each day of use and each error can have its own, so that one sent twice, because the connection dropped, is counted once. A number is never used for a second day or error, so it does not link reports or say which car they came from.
 - **When something in the app fails:** the error text, how often it happened, and up to 15 lines of the app's own log from just before it. The app takes out anything shaped like a VIN, a network address or an exact position first, and the service does it again.
 
 These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or where you are. An error text or log line can hold a value the app was working with at that moment, such as a temperature. Fault Scanner does not log fault codes or the values kept with them.
@@ -252,7 +253,7 @@ These are errors in the app, not your car's fault codes. A report does not inclu
 
 ### What is kept, and where
 
-- The service runs on Cloudflare. It keeps daily and monthly totals, and one entry for each different fault. It does not keep single usage reports.
+- The service runs on Cloudflare. It keeps daily and monthly totals, and one entry for each different fault. It does not keep single usage reports. It keeps the random numbers above in a scrambled form for about ten weeks, only to leave out repeats.
 - Like any website, it sees your network address when the app connects. It does not store or log the address. It keeps a scrambled form of it for up to two days, only to limit how much one address can send.
 - Faults and the daily totals are also kept in a private list on GitHub that only the maker, and the tools the maker uses to fix the apps, can read. They are not sold or used for adverts.
 - GitHub counts how often each app is downloaded, and those counts are used too.

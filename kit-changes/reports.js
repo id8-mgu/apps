@@ -11,7 +11,7 @@
  *
  *   const rp = new Reports({ url, dir, app, version, hmi, faults, log }); rp.start(); rp.opened(); rp.on = false;
  */
-const fs = require('fs'), path = require('path'), https = require('https'), http = require('http'), dns = require('dns'), zlib = require('zlib');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), https = require('https'), http = require('http'), dns = require('dns'), zlib = require('zlib');
 // looked at every minute, because a drive can be short; after a failure ten minutes' rest
 const EVERY = 60e3, WAIT = 10 * 60e3, DAYS = 62, KEPT = 5;
 const REFUSED = /^answer (400|413)/;      // the service will never take it
@@ -28,7 +28,7 @@ class Reports {
     }
     /** what is waiting is not sent, and neither are log lines from until now, also if the same fault comes back */
     forget() {
-        this.faults.list.forEach((e) => { e.sent = e.count; e.stale = true; }); this.faults.last.length = 0; this.faults.write();
+        this.faults.list.forEach((e) => { e.sent = e.count; e.stale = true; delete e.once; }); this.faults.last.length = 0; this.faults.write();
         // (an install that was never counted is counted when it is on again)
         if ((this.st.days || []).some((q) => q.first_ever)) this.st.last = '';
         if (this.st.days) this.st.days = [];
@@ -94,7 +94,7 @@ class Reports {
     async sendDays(net) {
         const st = this.st, go = st.days || [];
         if (!go.length) return false;
-        st.days = [];
+        this.number(go); this.save(); st.days = [];
         try { await this.post('/v1/day', { v: 1, app: this.app, version: this.version, hmi: this.hmi, days: go }, net); } catch (e) {
             // back in front of what came meanwhile
             if (this.on) { st.days.forEach((q) => { const o = go.find((g) => g.d === q.d); if (o) Object.assign(o, q); else go.push(q); }); st.days = go; }
@@ -106,10 +106,17 @@ class Reports {
     async sendFaults(net) {
         const bad = this.faults.list.filter((e) => e.count > (e.sent || 0)).slice(0, 5), n = bad.map((e) => e.count);
         if (!bad.length) return false;
-        await this.post('/v1/errors', { v: 1, app: this.app, version: this.version, errors: bad.map((e) => ({ level: e.level, crash: !!e.crash, text: e.text, count: e.count - (e.sent || 0), before: e.before })) }, net);
-        bad.forEach((e, i) => { e.sent = Math.max(e.sent || 0, n[i]); }); this.faults.write();
+        this.number(bad); this.faults.write();
+        await this.post('/v1/errors', { v: 1, app: this.app, version: this.version, errors: bad.map((e) => ({ level: e.level, crash: !!e.crash, text: e.text, count: e.count - (e.sent || 0), before: e.before, once: e.once })) }, net);
+        bad.forEach((e, i) => { e.sent = Math.max(e.sent || 0, n[i]); delete e.once; }); this.faults.write();
         return true;
     }
+    /**
+     * a random number for one day of use, or for one error until it has been sent. It is made just before the first try and used
+     * again only when that same thing has to go again, because the answer got lost: the service then counts it once. It says
+     * nothing about the car, and no two days or errors share one.
+     */
+    number(list) { list.forEach((q) => { if (!q.once) q.once = crypto.randomBytes(12).toString('hex'); }); }
     /** the maker's own car: the code for a token, kept in the app's data folder */
     pair(code) {
         const net = this.lease();
