@@ -334,22 +334,18 @@ It only reads from the car and changes nothing.
 
 ## Privacy
 
-The apps send anonymous usage numbers and their own errors to the maker, to show what people use and what needs fixing. This is on from the start. To stop it, turn off **Share reports** in each app, under **Options** (**Settings** in MTube).
+The apps send anonymous usage numbers and their own errors. They are used to count how the apps are used and to fix what goes wrong. This is on from the start. To stop it, turn off **Share reports** in each app, under **Options** (**Settings** in MTube).
 
 **What is sent**
-- Once a day: the app and its version, whether it was opened, whether this is its first report ever or this month, iDrive 7 or 8, the car's model code (such as G20), and the year and week of the head unit's software.
+- Once a day: the app and its version, whether it was opened, whether this is its first report ever or this month, iDrive 7 or 8, the car's model code (such as G20), the year and week of the head unit's software, and the country of the internet connection.
 - After a day of use: which of the app's own pages were opened, and roughly for how long.
 - When the app fails: the error and the last lines of the app's own log. These can hold a value the app was working with, such as a temperature.
 
-From 1 January 2027, the service also counts the country of the internet connection, as a daily total for each app. It sees your network address, as any website does, but keeps only a scrambled form of it, for at most three days.
-
-**What is not sent:** your name, the VIN, your position, your car's fault codes, your results, your games, or what you watch in MTube. Nothing in a report says which car it came from.
-
-**Where it goes:** to the maker's service on Cloudflare, and a private list on GitHub. Full error texts are deleted after about ten weeks, except each app's latest crash, which stays until a newer one. The totals and a copy of each error with unusual words blanked out have no end date. Nothing is sold or used for adverts.
+**What is not sent:** your name, the VIN, your position, your car's fault codes, your results, your games, or what you watch in MTube. Nothing in a report says which car it came from, and nothing is sold or used for adverts.
 
 MTube also connects to YouTube, SponsorBlock and GitHub, whether **Share reports** is on or off. Phone Mirror's picture goes straight from the phone to the car and is not kept.
 
-[Privacy in detail](PRIVACY.md) covers all of this in full, and lists what each app reads from the car and keeps on the head unit.
+[Privacy in detail](PRIVACY.md) says how long reports are kept, and what each app reads from the car and keeps on the head unit.
 
 ## Licence
 

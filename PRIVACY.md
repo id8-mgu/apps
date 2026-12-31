@@ -2,37 +2,37 @@
 
 The [README](README.md#privacy) has the short version. The apps have no accounts of their own and no adverts, and do not track you.
 
-## What an app sends to the maker
+## What an app sends
 
 UI Elements sends nothing and has no internet. Every other app sends this while the Store's internet is on for it, unless **Share reports** is off:
 
 | When | What |
 |---|---|
-| Once a day | The app and its version, iDrive 7 or 8, the car's model code (such as G20 for a 3 Series), the year and week of the head unit's software (such as 23w07), whether the app was opened, and whether this is its first report ever and its first this month. After days without internet, also the dates the app was used |
+| Once a day | The app and its version, iDrive 7 or 8, the car's model code (such as G20 for a 3 Series), the year and week of the head unit's software (such as 23w07), whether the app was opened, and whether this is its first report ever and its first this month. After days without internet, also the dates the app was used. The country is worked out from the network address when the report arrives |
 | After a day the app was opened | Which of its own pages were opened, such as Options, and the time on the screen as one of five steps, from under 1 minute to over an hour. Never what you typed, chose or played |
 | When something in the app fails | The error text, whether it was a crash, how often it happened, and up to 15 lines of the app's own log from just before it |
 
 Each day of use, its pages and time, and each error has a random number, so that one sent twice is counted once. A number is never used again, so it does not link reports or say which car they came from.
 
-An error can hold a value the app was working with, such as a temperature. The app takes out anything shaped like a VIN, an IPv4 network address or an exact position, and the service does it again.
+An error can hold a value the app was working with, such as a temperature. The app takes out anything shaped like a VIN, an IPv4 network address or an exact position, and it is done again when the report arrives.
 
-Never sent to the maker: your name, the VIN, an id of the car or the head unit, your position, your car's fault codes and the values stored with them, performance results, the names of your games, save states, your YouTube account, what you watch, search for, save or cast in MTube, or the picture, phone names, codes and Bluetooth name in Phone Mirror.
+Never in a report: your name, the VIN, an id of the car or the head unit, your position, your car's fault codes and the values stored with them, performance results, the names of your games, save states, your YouTube account, what you watch, search for, save or cast in MTube, or the picture, phone names, codes and Bluetooth name in Phone Mirror.
 
 What could not be sent waits on the head unit: at most 62 days of use and 40 different errors for each app. With **Share reports** off nothing is sent, and what happened while it was off is not sent later.
 
 An app that is no longer listed in the README keeps working and sends the same reports until you remove it or turn **Share reports** off.
 
-## What the service keeps
+## What is kept
 
-The service runs on Cloudflare.
+Reports go to the developer and are stored with outside providers. They are used to count how the apps are used and to fix errors.
 
-- **Totals:** daily and monthly numbers for each app. Model, software, pages and time are each a separate total, for example "G20: 3". They are never stored with each other or with an error. While only a few cars use an app, a total can describe a single car.
-- **Country:** from 1 January 2027, for every version of the apps. The app does not send it. Cloudflare works it out from the network address, so it is the country of the internet connection. It is kept as a daily total like the others. A region, town or position is never used.
+- **Totals:** daily and monthly numbers for each app. Country, model, software, pages and time are each a separate total, for example "G20: 3". They are never stored with each other or with an error. While only a few cars use an app, a total can describe a single car.
+- **Country:** the country of the internet connection. A region, town or position is never used.
 - **Errors:** one entry for each different fault. The full text is deleted after about ten weeks, except each app's latest crash, which stays until a newer one replaces it.
 - **Random numbers:** in a scrambled form for about ten weeks, only to leave out repeats.
 - **Your network address:** seen when the app connects, as with any website, but not stored or logged. A scrambled form of it is kept for at most three days, only to limit how much one address can send.
 
-Single usage reports are not kept. The errors, with unusual words blanked out, and the daily totals are also kept in a private list on GitHub, with no end date. Only the maker, and the tools the maker uses to fix the apps, can read it. GitHub's download counts are used too. Nothing is sold or used for adverts.
+Single usage reports are not kept. The errors, with unusual words blanked out, and the daily totals are also kept in a private list, with no end date. It is only for the developer and the tools used to fix the apps. Downloads of each app are counted too. Nothing is sold or used for adverts.
 
 Because nothing in a report says which car it came from, a single report cannot be found or deleted afterwards.
 
