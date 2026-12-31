@@ -14,9 +14,12 @@ const path = require('path');
 
 const KEEP = 40, LINES = 15, LONG = 3000;
 
+/** an IPv6 address has a digit in it nearly always; Name::name in the library's texts has none */
+const V6 = /\b(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,6}(?::[0-9a-f]{1,4}){1,6})\b/gi;
 const clean = (s) => String(s)
     .replace(/\b(?=[A-HJ-NPR-Z0-9]*\d)(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{17}\b/g, '(VIN)')
     .replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g, '(address)')
+    .replace(V6, (q) => (/\d/.test(q) ? '(address)' : q)).replace(/\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, '(address)')
     .replace(/-?\b\d{1,3}\.\d{4,}\b/g, '(number)');
 /** the same fault, whatever the numbers in it */
 const same = (s) => s.split('\n')[0].replace(/0x[0-9a-f]+/gi, '#').replace(/\d+/g, '#').slice(0, 200);

@@ -215,7 +215,7 @@ See your iPhone's screen in the car while parked.
 - Hold the phone upright or sideways
 - Connect again without a code
 
-It shows the picture without sound, and hides it while you drive.
+It shows the picture without sound, and hides it while you drive. **Video in motion** under **Options** keeps it on for passengers, until the next start of the car.
 
 <details>
 <summary>More about Phone Mirror</summary>

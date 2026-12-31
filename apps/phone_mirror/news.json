@@ -1,5 +1,12 @@
 [
  {
+  "version": "0.4.0",
+  "notes": [
+   "Video in motion, under Options, keeps the picture on while the car moves",
+   "It is for a passenger only, and turns off at every start of the car"
+  ]
+ },
+ {
   "version": "0.3.0",
   "notes": [
    "First public version: your iPhone's picture while parked, without sound"

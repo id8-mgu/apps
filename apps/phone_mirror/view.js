@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** view.js - the pages and the main view. The menu itself is the one all our apps share (kit/menu.js). */
 const { Menu, C, H } = require('./kit/menu');
+const MOTION = 'Keeps the picture on while the car moves. For tracks and private land, and for your passenger only. It turns off when the car next starts.';
 const VID = 1, SIZES = [['fit', 'Whole screen'], ['zoom', 'Zoom'], ['fill', 'Fill']];
 const line = (...p) => p, box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
 const ITEMS = [
@@ -34,13 +35,18 @@ class View {
             { key: 'stop', label: 'Stop mirroring', off: !mirror.on, run: () => mirror.stop() },
         ], main: (m) => this.main(m) };
     }
+    motion() {
+        const { mirror } = this.o; if (mirror.motion) { mirror.setMotion(false); return; }
+        this.menu.ask({ title: 'Turn on Video in motion?', text: MOTION, yes: 'Turn on', run: () => { if (!mirror.setMotion(true)) this.menu.say('Park to turn on Video in motion'); } });
+    }
     phones() {
         const { mirror } = this.o, list = mirror.st.phones;
         return { rows: list.length ? [{ head: 'Can connect without a code' }].concat(list.map((p) => { const n = plain(p.name); return { key: p.id, label: n, about: mirror.on && mirror.st.phone === p.name ? 'Connected. Press to remove it.' : 'Press to remove it.', run: () => this.menu.ask({ title: 'Remove ' + n + '?', text: 'It needs a new code to connect again.', yes: 'Remove', run: () => mirror.forget(p.id) }) }; })) : [{ head: 'No phones yet' }] };
     }
     options() {
-        const { opts, set, reports } = this.o;
+        const { mirror, opts, set, reports } = this.o, park = mirror.moving && !mirror.motion;
         return { rows: [
+            { key: 'motion', label: 'Video in motion', value: park ? 'Park to turn on' : '', off: park, toggle: true, on: mirror.motion, about: MOTION, run: () => this.motion() },
             { key: 'leave', label: 'Stop when I leave the app', box: true, on: opts.leave, about: 'It stops a minute after you leave. Off: a connected phone stays connected', run: () => set('leave', !opts.leave) },
             this.menu.sideRow(),
             reports && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: reports.on, run: () => reports.set(!reports.on) },
@@ -64,7 +70,7 @@ class View {
             m.t('You only need it the first time.', m.x0 + 16, 275, 22, C.dim); return null;
         }
         if (st.state === 'on') {
-            if (mirror.moving) return say('Picture hidden while you drive', 'It returns when you park.');
+            if (mirror.blind) return say('Picture hidden while you drive', 'It returns when you park.');
             if (st.error) return say(st.error, 'Stop mirroring on the phone and start it again. Options, Details says more.');
             if (!st.video || !this.shown) return say('Connected', 'Waiting for the picture');
             const p = place(st.video, m.cw, opts.size); m.cv.fillRect(m.mx, 0, m.cw, H, '#000000'); m.cv.clip(m.mx, 0, m.cw, H); m.cv.video(VID, m.mx + p[0], p[1], p[2], p[3], 0); m.cv.noclip(); return null;
