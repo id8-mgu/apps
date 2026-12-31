@@ -1,6 +1,8 @@
 # UI Elements
 
-What it is for is in the [main README](../../README.md#ui-elements). This page is for people who read or change the code, or want to use the copies in their own app.
+iDrive keeps the icons and background of its menus where apps cannot read them. UI Elements copies them, on the head unit itself, to a folder that apps can read. The Store installs it with the apps that use it, and they draw their own icons where a picture is missing.
+
+It has no screen. An earlier version copied everything in one car with iDrive 8, and Vitals showed the icons and background. This version has only been tested on a computer. Other cars and software versions have not been tried.
 
 ## What it does
 At each start of the head unit `copy.js` runs once, as root, and ends:

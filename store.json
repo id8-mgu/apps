@@ -3,17 +3,26 @@
     "cabin_lights": {
       "title": "Cabin Lighting",
       "description": "Colours, looks and lights that react to the car. Needs IterioDev Comfort.",
-      "icon": "cabin_lights.png"
+      "icon": "cabin_lights.png",
+      "requires": {
+        "ui-elements-d": "0.2.0"
+      }
     },
     "fault_scanner": {
       "title": "Fault Scanner",
       "description": "Fault codes of every control unit, Check Control messages and service dates",
-      "icon": "fault_scanner.png"
+      "icon": "fault_scanner.png",
+      "requires": {
+        "ui-elements-d": "0.2.0"
+      }
     },
     "gba": {
       "title": "GBA",
       "description": "Game Boy Advance emulator for when you are parked. A small game is built in; add your own.",
-      "icon": "gba.png"
+      "icon": "gba.png",
+      "requires": {
+        "ui-elements-d": "0.2.0"
+      }
     },
     "mtube": {
       "title": "MTube",
@@ -38,7 +47,10 @@
     "performance": {
       "title": "Performance",
       "description": "Acceleration timer, g-forces, braking distance and an estimated dyno",
-      "icon": "performance.png"
+      "icon": "performance.png",
+      "requires": {
+        "ui-elements-d": "0.2.0"
+      }
     },
     "phone_mirror": {
       "title": "Phone Mirror",
@@ -46,7 +58,8 @@
       "icon": "phone_mirror.png",
       "requires": {
         "mgu-inputgate": "1.1.0",
-        "phone-mirror-d": "0.3.0"
+        "phone-mirror-d": "0.3.0",
+        "ui-elements-d": "0.2.0"
       }
     },
     "phone-mirror-d": {
@@ -61,16 +74,22 @@
     "pong": {
       "title": "Pong",
       "description": "Bat and ball with the iDrive controller while parked, for one or two players",
-      "icon": "pong.png"
+      "icon": "pong.png",
+      "requires": {
+        "ui-elements-d": "0.2.0"
+      }
     },
     "seats": {
       "title": "Seats",
       "description": "Move the front seats from the screen while parked. Needs IterioDev Comfort.",
-      "icon": "seats.png"
+      "icon": "seats.png",
+      "requires": {
+        "ui-elements-d": "0.2.0"
+      }
     },
     "ui-elements-d": {
       "title": "UI Elements",
-      "description": "Optional. Gives these apps' menus iDrive's own icons and background, copied on your own head unit. Runs as root at each start, without internet",
+      "description": "Installs with the apps that use it. Copies iDrive's own icons and menu background on your head unit so that those apps can show them. Runs as root at each start, without internet",
       "icon": "ui-elements-d.png",
       "requires": {
         "mgu-deploy": "0.7.11"
@@ -79,7 +98,10 @@
     "vitals": {
       "title": "Vitals",
       "description": "Engine temperatures, boost, warm-up, tyres and trips, with a full screen view",
-      "icon": "vitals.png"
+      "icon": "vitals.png",
+      "requires": {
+        "ui-elements-d": "0.2.0"
+      }
     }
   }
 }
