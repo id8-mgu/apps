@@ -1,0 +1,39 @@
+{
+  "apps": {
+    "cabin_lights": {
+      "title": "Cabin lighting",
+      "description": "Colours, looks and lights that react to the car. Needs IterioDev Comfort.",
+      "icon": "cabin_lights.png"
+    },
+    "fault_scanner": {
+      "title": "Fault Scanner",
+      "description": "Fault codes of every control unit, Check Control messages and service dates",
+      "icon": "fault_scanner.png"
+    },
+    "gba": {
+      "title": "GBA",
+      "description": "Game Boy Advance emulator for when you are parked. A small game is built in; add your own.",
+      "icon": "gba.png"
+    },
+    "performance": {
+      "title": "Performance",
+      "description": "Acceleration timer, g-forces, braking distance and an estimated dyno",
+      "icon": "performance.png"
+    },
+    "pong": {
+      "title": "Pong",
+      "description": "Bat and ball with the iDrive controller while parked, for one or two players",
+      "icon": "pong.png"
+    },
+    "seats": {
+      "title": "Seats",
+      "description": "Move the front seats from the screen while parked. Needs IterioDev Comfort.",
+      "icon": "seats.png"
+    },
+    "vitals": {
+      "title": "Vitals",
+      "description": "Engine temperatures, boost, warm-up, tyres and trips, with a full screen view",
+      "icon": "vitals.png"
+    }
+  }
+}
