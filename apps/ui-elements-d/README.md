@@ -14,7 +14,7 @@ At each start of the head unit `copy.js` runs once, as root, and ends:
    - `index.json`, written last: `v` (1), `files`, `missing`, and where they were found
 3. Later starts copy only what has changed, and everything again after new car software.
 
-An app should read `index.json` once, never wait for it, and draw its own shapes when a file is missing. [`oemlook.js`](../../kit-changes/oemlook.js) does that.
+An app should read `index.json` once, never wait for it, and draw its own shapes when a file is missing. [`oemlook.js`](../../kit/oemlook.js) does that.
 
 ## Access
 - systemd leaves it one of root's special rights: reading files that are closed to others. One `mkdir` for the folder runs before that with full rights, and the Store runs `copy.js remove` as root when you remove it.

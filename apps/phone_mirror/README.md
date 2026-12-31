@@ -18,7 +18,7 @@ The phone sends its sound with the picture. The receiver drops it, still packed,
 
 ## Build
 1. `bash receiver/build.sh` makes `receiver/build/mirror-rx` in a pinned Ubuntu 18.04. It needs Docker, and fetches UxPlay, libplist and OpenSSL at fixed versions.
-2. `sh build.sh <kit folder> <node 8>` builds the app with the idrive7-apps kit and this repository's `kit-changes/`, and tests it.
+2. `sh build.sh <kit folder> <node 8>` builds the app and tests it. The kit folder is the idrive7-apps kit with the changes from this repository's [`kit/`](../../kit).
 3. Pack `service/` with mgu-store's `deploy/hu artifact`.
 
 ## Tests

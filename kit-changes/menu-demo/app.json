@@ -1,3 +1,0 @@
-{ "id": "menu_demo", "title": "Menu demo", "description": "Every control of the shared menu", "version": "0.0.1", "vendor": "custom", "loggingId": "OMDE", "iconGlyph": "engine", "mguHmi": ["ID8"],
- "screens": [{ "name": "MAIN", "kind": "canvas", "title": "Menu demo", "pageW": 1440 }],
- "signals": { "de.bmw.infotainment.controlelements.FrontCCU": { "_optional": "the controller", "statusRotaryEncoderState": "rs" } } }
