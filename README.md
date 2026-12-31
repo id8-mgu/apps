@@ -295,76 +295,22 @@ It can also show a message when the engine is warm or too hot, but only while Vi
 
 ## Privacy
 
-This section is the privacy policy. The apps have no adverts and do not track you. They have no accounts of their own. In MTube you can sign in to YouTube.
+The apps send anonymous usage numbers and their own errors to the maker, to show what people use and what needs fixing. This is on from the start. To stop it, turn off **Share reports** in each app, under **Options** (**Settings** in MTube).
 
-**The apps send anonymous usage numbers and their own errors to the maker.** UI Elements is the exception: it sends nothing and has no internet. For the others this is on from the start. To turn it off, open **Options** in each app (**Settings** in MTube) and switch off **Share reports**.
+**What is sent**
+- Once a day: the app and its version, whether it was opened, whether this is its first report ever or this month, iDrive 7 or 8, the car's model code (such as G20), and the year and week of the head unit's software.
+- After a day of use: which of the app's own pages were opened, and roughly for how long.
+- When the app fails: the error and the last lines of the app's own log. These can hold a value the app was working with, such as a temperature.
 
-### What an app sends
+From 1 January 2027, the service also counts the country of the internet connection, as a daily total for each app. It sees your network address, as any website does, but keeps only a scrambled form of it, for at most three days.
 
-- **Once a day:** the app's name and version, iDrive 7 or 8, whether the app was opened, and whether this is its first report ever and its first this month. After days without internet, it can also send the dates the app was used.
-- **With that, about the car:** its model code, such as G20 for a 3 Series, and the year and week of the head unit's software, such as 23w07. Nothing else about the car or its equipment.
-- **After a day the app was opened:** which of the app's own pages were opened, such as Options, and how long it was on the screen, as one of five steps from under 1 minute to over an hour. Never what you typed, chose or played.
-- **When something in the app fails:** the error text, whether it was a crash, how often it happened, and up to 15 lines of the app's own log from just before it. The app takes out anything shaped like a VIN, a network address or an exact position first, and the service does it again.
-- **A random number** for each day of use, its pages and time, and each error, so that one sent twice is counted once. It is never used again for anything else, so it does not link reports or say which car they came from.
+**What is not sent:** your name, the VIN, your position, your car's fault codes, your results, your games, or what you watch in MTube. Nothing in a report says which car it came from.
 
-These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or your position. An error text or log line can hold a value the app was working with, such as a temperature. Your fault codes and the values stored with them, your performance results, your games' names and your save states are never sent. Neither is what you watch, search for, save or cast in MTube, or your YouTube account.
+**Where it goes:** to the maker's service on Cloudflare, and a private list on GitHub. Full error texts are deleted after about ten weeks, except each app's latest crash, which stays until a newer one. The totals and a copy of each error with unusual words blanked out have no end date. Nothing is sold or used for adverts.
 
-The model, software, pages and time are new. Each app starts sending them with its next update.
+MTube also connects to YouTube, SponsorBlock and GitHub, whether **Share reports** is on or off. Phone Mirror's picture goes straight from the phone to the car and is not kept.
 
-**Country:** from 1 January 2027 the service also counts which country the daily numbers come from, for every version of the apps. The app does not send it. Cloudflare works it out from the network address, so it is the country of the internet connection. Only the country is used, never a region, a town or a position.
-
-The numbers show how many cars use each app, which versions, cars and countries to support, and which pages are worth improving. The errors are used to find and fix faults.
-
-An app sends only while the Store's internet is on for it. What could not be sent waits on the head unit for the next connection: at most 62 days of use and 40 different errors for each app.
-
-With **Share reports** off, nothing is sent, and what happened while it was off is not sent later.
-
-### What is kept, and where
-
-- The service runs on Cloudflare. It keeps daily and monthly totals, and one entry for each different fault. The full error text is deleted after about ten weeks, except that each app's latest crash stays until a newer one replaces it.
-- Country, model, software, pages and time are each a separate daily total for an app, for example "Germany: 3". They are never stored with each other or with an error. While only a few cars use an app, such a total can describe a single car.
-- It does not keep single usage reports. It keeps the random numbers in a scrambled form for about ten weeks, only to leave out repeats.
-- Like any website, it sees your network address when the app connects. It does not store or log the address. It keeps a scrambled form of it for up to two days, only to limit how much one address can send.
-- Faults and the daily totals are also kept, with no end date, in a private list on GitHub. Unusual words in the faults are blanked out there. Only the maker, and the tools the maker uses to fix the apps, can read it.
-- GitHub counts how often each app is downloaded, and those counts are used too.
-- None of this is sold or used for adverts.
-
-**Phone Mirror:** the phone's picture goes straight from the phone to the head unit over their own Wi-Fi. It is not kept, and it is never sent to anyone. The reports never hold the picture, a phone's name, a code or the car's Bluetooth name. The service listens, and opens the head unit's firewall for the phone, only while the app is open, for up to a minute after, or while a phone you left connected is still mirroring. A new phone needs the code from the car's screen.
-
-An app that is no longer listed here keeps working. It sends the reports described above, and what it has saved stays on the head unit, until you remove it. **Share reports** in its Options or Settings turns the sending off.
-
-Because nothing in a report says which car it came from, a single report cannot be found or deleted afterwards. For questions, open an [issue](../../issues). Issues are public, so leave out anything private.
-
-### What others receive from MTube
-
-UI Elements connects to nothing, and the other apps only to the maker's service. MTube also connects to these, whether **Share reports** is on or off:
-
-- **YouTube and Google** receive what any YouTube app sends them: what you search for and play, your network address and, if you sign in, your account. If you are signed in, MTube also tells YouTube which videos you watch and how far, for your history. With casting on, they also receive what is playing and where it is, so that your phone can show it.
-- **SponsorBlock** (sponsor.ajay.app) is asked for the parts to skip, by a shortened code that many videos share and not by the video itself. It is asked for every video, also with **Skip sponsor parts** off.
-- **GitHub** gives MTube yt-dlp the first time you use it, and is then asked about once a day for a newer one.
-
-Like any website, SponsorBlock and GitHub also see your network address.
-
-### What stays on the head unit
-
-| App | Reads from the car | Keeps on the head unit |
-|---|---|---|
-| Cabin Lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your colours, looks and options |
-| Performance | Speed, acceleration, revs, gear, outside temperature, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your results with their date and time, the last two dyno runs, and your options |
-| Phone Mirror | Speed, the car's own Bluetooth name (which can hold the last digits of the VIN, and which phones on the same Wi-Fi can see while the app is open), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The names and keys of the phones that may connect, the receiver's own key, and your options |
-| Pong | Speed and gear (to know if the car is in Park), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your scores and options |
-| Seats | Speed, the seats' positions from Comfort, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Which sides the driver and the menu are on. Comfort keeps the seat positions |
-| Fault Scanner | Fault codes, the values stored with them, the type of each control unit that has codes, Check Control messages, service items, speed, revs and ignition before it clears codes, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The last scan and your options |
-| Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
-| GBA | Speed, to pause the game while you drive, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your games, save states and options |
-| UI Elements | The pictures of iDrive's menus and the head unit's software version. No car signals | Copies of those pictures, and a list of them with the software version and the iDrive folders it looked in. Removing it deletes both |
-| MTube | Speed, whether the car is started, the battery's charge and the iDrive controller | Your sign-in, saved videos, where each video was left, your last six searches, your options, the link to your phones, and yt-dlp. A video that you do not save is deleted after it has played. **Sign out** deletes the sign-in, and **Turn casting off** unlinks the phones |
-
-The apps, except UI Elements, also keep a list of their own errors on the head unit, with the VIN, network addresses and positions taken out, and the model code and usage numbers that wait to be sent.
-
-Other software has its own rules. The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
-
-If any of this changes, this section will say so first.
+[Privacy in detail](PRIVACY.md) covers all of this in full, and lists what each app reads from the car and keeps on the head unit.
 
 ## Licence
 
