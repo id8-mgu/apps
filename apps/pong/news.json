@@ -1,0 +1,9 @@
+[
+  {
+    "version": "0.1.5",
+    "notes": [
+      "This list of what is new, after each update",
+      "Fixed: pushing the knob left closes Pong only when nothing is further left"
+    ]
+  }
+]
