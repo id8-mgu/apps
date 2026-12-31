@@ -1,0 +1,40 @@
+--- a/menu.js
++++ b/menu.js
+@@ -484,14 +484,16 @@
+ /* ---------- the font: the car's own when this app may read it, else Hind ---------- */
+ const DIRS = ['/var/opt/car-fonts', '/usr/share/didui', '/mnt/dataro/dataro2/hmi/common/font', '/var/opt/cluster-render/fonts', '/usr/share'].map((d) => [d, d === '/usr/share' ? 4 : 2]);
+ const NAMES = ['BMW_TA_LG.otf', 'BMWTALG.ttf', 'BMWTALG.otf', 'BMW_TA_LG.ttf', 'BMW_TA_RG.otf', 'BMWTARG.ttf', 'BMWTNA_LG.otf', 'BMWTNA_RG.otf'];
+-function useFont(log) {
++/** o: { family, chars, sizes }: an app's own font in place of Hind, and what to make from the car's */
++function useFont(log, o) {
++    o = o || {}; const own = o.family || 'hind';
+     themes.theme = () => themes.THEMES.m8;
+-    Object.assign(fonts.alias, { label: 'hind', light: 'hindl', bold: 'hind', num: 'hind' });
++    Object.assign(fonts.alias, { label: own, light: o.family || 'hindl', bold: own, num: own });
+     try {
+         const carfont = require('./carfont'), f = carfont.find(DIRS, NAMES, log);
+         if (!f) { log.info("the car's font was not found: the app's own is used"); return; }
+-        fonts.add('car', carfont.bake(carfont.parse(fs.readFileSync(f)), [36, 48, 144]));
++        fonts.add('car', carfont.bake(carfont.parse(fs.readFileSync(f)), o.sizes || [36, 48, 144], o.chars));
+         Object.assign(fonts.alias, { label: 'car', light: 'car', bold: 'car', num: 'car' });
+     } catch (e) { log.warn("the car's font: " + (e && e.message || e)); }
+ }
+-module.exports = { Menu, Knob, C, W, H, plain };
++module.exports = { Menu, Knob, C, W, H, plain, useFont };
+--- a/record.js
++++ b/record.js
+@@ -233,6 +233,14 @@
+         tr.forEach((t) => t.forEach((p) => { f[i++] = p[0]; f[i++] = p[1]; u[i++] = col; }));
+         this.n = i; return this;
+     }
++    /** A shape already cut into triangles, [x, y, x, y, ...], all wound one way: at x, y, k times its size, as one shape. */
++    shape(tris, x, y, k, c) {
++        const n = tris.length / 6, col = pack(c);
++        this._grow(2 + n * 9); const f = this.f, u = this.u; let i = this.n;
++        u[i++] = OP.TRIS; u[i++] = n;
++        for (let j = 0; j < tris.length; j += 2) { f[i++] = x + tris[j] * k; f[i++] = y + tris[j + 1] * k; u[i++] = col; }
++        this.n = i; return this;
++    }
+     /** A thick path (canvas.js stroke()): its segments as lines here. */
+     stroke(pts, width, c) { return this.polyline(pts, width, c); }
+     /** Area under a trace down to baseY (two triangles per segment). */

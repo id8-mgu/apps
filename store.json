@@ -15,6 +15,26 @@
       "description": "Game Boy Advance emulator for when you are parked. A small game is built in; add your own.",
       "icon": "gba.png"
     },
+    "mtube": {
+      "title": "MTube",
+      "description": "Videos in the car: an unofficial client for YouTube with rows of pictures, search, saved videos, full screen and casting from the YouTube app on a phone. Needs MTube service",
+      "icon": "mtube.png",
+      "requires": {
+        "mgu-inputgate": "1.1.0",
+        "mtube-d": "0.1.1"
+      }
+    },
+    "mtube-d": {
+      "title": "MTube service",
+      "description": "The background part of MTube: finds, fetches and decodes the videos and plays their sound through the car",
+      "icon": "mtube-d.png",
+      "requires": {
+        "mgu-deploy": "0.7.11",
+        "mgu-python": "1.0.2",
+        "mgu-render": "0.6.11",
+        "jap-node22": "22.23.4"
+      }
+    },
     "performance": {
       "title": "Performance",
       "description": "Acceleration timer, g-forces, braking distance and an estimated dyno",

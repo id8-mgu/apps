@@ -1,0 +1,21 @@
+{
+  "id": "mtube",
+  "title": "MTube",
+  "description": "Videos in the car, with an unofficial client for YouTube: your Home and Following pages, search, saved videos and full screen. The picture shows while parked, the sound can carry on while you drive. Needs the MTube service.",
+  "version": "0.2.1",
+  "license": "GPL-3.0-or-later",
+  "vendor": "custom",
+  "loggingId": "OMTB",
+  "reports": "https://id8-apps.pages.dev",
+  "pages": ["home", "subs", "library", "list", "search", "watch", "settings", "details", "cast"],
+  "iconGlyph": "M",
+  "mguHmi": ["ID8"],
+  "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0", "mtube-d": "0.1.1" },
+  "screens": [{ "name": "MAIN", "kind": "canvas", "title": "MTube", "pageW": 1440 }],
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": { "statusCarSpeed2": "rs" },
+    "de.bmw.infrastructure.VehicleCondition": { "_optional": "Video in motion goes off when the car starts", "VehicleCondition": "s", "vehicleConditionNoCrc": "s" },
+    "de.bmw.infotainment.vehicle.CDS": { "_optional": "pauses before the car's battery gets low", "statusBattery2": "rs" },
+    "de.bmw.infotainment.controlelements.FrontCCU": { "_optional": "the controller", "statusRotaryEncoderState": "rs" }
+  }
+}

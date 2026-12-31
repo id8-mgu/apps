@@ -7,12 +7,13 @@ Free apps for BMW M cars with an iDrive 8 head unit and the [MGU Store](https://
 | <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin lighting](#cabin-lighting) | Sets the colour of each cabin light, apart from the roof |
 | <img src="icons/fault_scanner.png" width="56" alt=""> | [Fault Scanner](#fault-scanner) | Reads fault codes, Check Control messages and service dates |
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while parked |
+| <img src="icons/mtube.png" width="56" alt=""> | [MTube](#mtube) | An unofficial client for YouTube, with casting from your phone |
 | <img src="icons/performance.png" width="56" alt=""> | [Performance](#performance) | Times acceleration and braking, shows g-forces and estimates power |
 | <img src="icons/pong.png" width="56" alt=""> | [Pong](#pong) | Bat and ball with the iDrive controller, for one or two players |
 | <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while parked |
 | <img src="icons/vitals.png" width="56" alt=""> | [Vitals](#vitals) | Engine temperatures, boost, warm-up, tyres and trips |
 
-The apps are not made or approved by BMW. They are made for a BMW M2 (G87) and have not been tried in other cars. Use them at your own risk.
+The apps are not made or approved by BMW, and MTube is not made or approved by YouTube or Google. They are made for a BMW M2 (G87) and have not been tried in other cars. Use them at your own risk.
 
 The screenshots were made on a computer, so the values in them are examples.
 
@@ -27,14 +28,14 @@ You need:
 With the car parked:
 1. In the Store, go to **Sources**, then **Add source**.
 2. Type `id8-mgu/apps` and choose **Releases**. No key is needed.
-3. Pick an app and press **Install**.
+3. Pick an app and press **Install**. MTube also needs **MTube service**.
 4. Restart the head unit. New apps appear after a restart.
 
 The Store shows new versions, and you press **Update all** to install them. To remove an app, use the Store's **Installed** page.
 
-All the apps send anonymous usage numbers and their own errors to the maker unless you turn off **Share reports** under **Options**. [Privacy](#privacy) says exactly what is sent.
+All the apps send anonymous usage numbers and their own errors to the maker unless you turn off **Share reports** under **Options** (**Settings** in MTube). [Privacy](#privacy) says exactly what is sent.
 
-All the apps share one menu, which looks and works like iDrive 8's own. It is on the left. Tap the main view to hide the list, and tap again to bring it back. The iDrive controller works too: turn and press to choose, push toward the menu buttons to reach them, and push the other way to hide the list. **Menu side** under **Options** moves the menu to the right.
+All the apps except MTube share one menu, which looks and works like iDrive 8's own. It is on the left. Tap the main view to hide the list, and tap again to bring it back. The iDrive controller works too: turn and press to choose, push toward the menu buttons to reach them, and push the other way to hide the list. **Menu side** under **Options** moves the menu to the right.
 
 ## Cabin lighting
 
@@ -93,6 +94,30 @@ No commercial games are included. Only use games you have the right to use.
 - Saving inside a game is lost when you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick. The one these apps were made for does not.
 - The new menu has only been tested on a computer in this app. If another tool has put readable copies of iDrive's menu icons and background lines in `/var/opt/ui-elements`, GBA shows those instead of its own drawings, as Vitals does. They are not part of the app.
+
+## MTube
+
+![The Home page with rows of videos](screenshots/mtube-home.webp)
+
+An unofficial client for YouTube. It shows your Home page and subscriptions as rows of pictures. You can search, watch in full screen, save videos on the head unit and cast to it from the YouTube app on your phone.
+
+<img src="screenshots/mtube-video.webp" width="49%" alt="A video with its controls and what plays next"> <img src="screenshots/mtube-casting.webp" width="49%" alt="The page that links a phone with a TV code">
+
+Read this first:
+- **YouTube's terms:** MTube fetches videos itself and does not use YouTube's own player, which YouTube's terms do not allow. YouTube could block it or act on an account that signs in. That is your own decision and risk.
+- **Watching while driving:** the picture shows only while the car stands still. **Video in motion** in Settings keeps it on. It is for tracks and private land, and for the passenger only. It is off after every start of the car and can be turned on only while parked. Never use it on a public road.
+- **It downloads another program:** MTube needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) to fetch videos. It is not in the package. MTube downloads the official release from GitHub (about 3 MB) before the first video, and newer ones later. It runs one only if it is signed with yt-dlp's own key.
+
+Using it:
+- **Signing in** is optional. MTube shows a code, and you sign in on your phone, so your password is never typed in the car. For this, MTube uses the sign-in details of YouTube's own TV app, which it reads from YouTube while it runs. Search works without signing in.
+- **Casting:** turn it on in Settings, under **Cast from your phone**, and link your phone once with the TV code. After that, pick MTube from the Cast button in the YouTube app. It does not cast other apps or the phone's screen.
+- **Sound while driving** can be turned off, so that a video pauses when you drive off and carries on when you park.
+- If a video has no sound, press **No sound?** in Settings while it plays.
+- Videos use your data. A lower **Quality** uses less.
+- MTube pauses when the car's battery falls below 65%.
+- Playing videos, signing in and casting have worked in one car with an earlier version. This version, its yt-dlp download, the picture hiding while driving and Video in motion have only been tested on a computer.
+- YouTube changes often, so MTube can stop working until it or yt-dlp is updated.
+- It has its own menu, not the one the other apps share, and its options are under **Settings**.
 
 ## Performance
 
@@ -185,9 +210,9 @@ For people who write apps for iDrive 8. They are in [`kit-changes/`](kit-changes
 
 ## Privacy
 
-This section is the privacy policy. The apps have no accounts or adverts, and do not track you.
+This section is the privacy policy. The apps have no adverts and do not track you. They have no accounts of their own. In MTube you can sign in to YouTube.
 
-**The apps send anonymous usage numbers and their own errors to the maker.** This is on from the start. To turn it off, open **Options** in each app and switch off **Share reports**.
+**The apps send anonymous usage numbers and their own errors to the maker.** This is on from the start. To turn it off, open **Options** in each app (**Settings** in MTube) and switch off **Share reports**.
 
 ### What an app sends
 
@@ -197,7 +222,7 @@ This section is the privacy policy. The apps have no accounts or adverts, and do
 - **When something in the app fails:** the error text, whether it was a crash, how often it happened, and up to 15 lines of the app's own log from just before it. The app takes out anything shaped like a VIN, a network address or an exact position first, and the service does it again.
 - **A random number** for each day of use, its pages and time, and each error, so that one sent twice is counted once. It is never used again for anything else, so it does not link reports or say which car they came from.
 
-These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or your position. An error text or log line can hold a value the app was working with, such as a temperature. Your fault codes and the values stored with them, your performance results, your games' names and your save states are never sent.
+These are errors in the app, not your car's fault codes. A report does not include your name, the VIN, an id of the car or the head unit, or your position. An error text or log line can hold a value the app was working with, such as a temperature. Your fault codes and the values stored with them, your performance results, your games' names and your save states are never sent. Neither is what you watch, search for, save or cast in MTube, or your YouTube account.
 
 The model, software, pages and time are new. Each app starts sending them with its next update.
 
@@ -219,9 +244,19 @@ With **Share reports** off, nothing is sent, and what happened while it was off 
 - GitHub counts how often each app is downloaded, and those counts are used too.
 - None of this is sold or used for adverts.
 
-An app that is no longer listed here keeps working. It sends the reports described above, and what it has saved stays on the head unit, until you remove it. **Share reports** in its Options turns the sending off.
+An app that is no longer listed here keeps working. It sends the reports described above, and what it has saved stays on the head unit, until you remove it. **Share reports** in its Options or Settings turns the sending off.
 
 Because nothing in a report says which car it came from, a single report cannot be found or deleted afterwards. For questions, open an [issue](../../issues). Issues are public, so leave out anything private.
+
+### What others receive from MTube
+
+The other apps connect only to the maker's service. MTube also connects to these, whether **Share reports** is on or off:
+
+- **YouTube and Google** receive what any YouTube app sends them: what you search for and play, your network address and, if you sign in, your account. If you are signed in, MTube also tells YouTube which videos you watch and how far, for your history. With casting on, they also receive what is playing and where it is, so that your phone can show it.
+- **SponsorBlock** (sponsor.ajay.app) is asked for the parts to skip, by a shortened code that many videos share and not by the video itself. It is asked for every video, also with **Skip sponsor parts** off.
+- **GitHub** gives MTube yt-dlp the first time you use it, and is then asked about once a day for a newer one.
+
+Like any website, SponsorBlock and GitHub also see your network address.
 
 ### What stays on the head unit
 
@@ -234,6 +269,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 | Fault Scanner | Fault codes, the values stored with them, the type of each control unit that has codes, Check Control messages, service items, speed, revs and ignition before it clears codes, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The last scan and your options |
 | Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
 | GBA | Speed, to pause the game while you drive, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your games, save states and options |
+| MTube | Speed, whether the car is started, the battery's charge and the iDrive controller | Your sign-in, saved videos, where each video was left, your last six searches, your options, the link to your phones, and yt-dlp. A video that you do not save is deleted after it has played. **Sign out** deletes the sign-in, and **Turn casting off** unlinks the phones |
 
 The apps also keep a list of their own errors on the head unit, with the VIN, network addresses and positions taken out, and the model code and usage numbers that wait to be sent.
 
@@ -243,7 +279,9 @@ If any of this changes, this section will say so first.
 
 ## Licence
 
-This project's own code is under the [MIT licence](LICENSE). You can use, change and share it, as long as you keep the copyright notice.
+This project's own code is under the [MIT licence](LICENSE). You can use, change and share it, as long as you keep the copyright notice. MTube is the exception.
+
+**MTube has a different licence:** everything in [`apps/mtube/`](apps/mtube) and both of its packages are under the [GPL, version 3 or later](apps/mtube/LICENSE). It includes changed code by other authors, who are named in its [NOTICE](apps/mtube/NOTICE). If you share a changed version, you must share its source under the same licence. [BUILD.md](apps/mtube/docs/BUILD.md) says what was changed and how to build it.
 
 The built-in Snake game is free for any use ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
@@ -253,13 +291,16 @@ These parts belong to others and keep their own terms:
 |---|---|---|
 | [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
 | [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
+| Code by others in MTube's service | MTube | GPL and others, [all licences](apps/mtube/THIRD_PARTY_LICENSES) |
+| Material Symbols by Google | The icons in MTube | Apache 2.0, [licence](apps/mtube/NOTICE) |
+| [SponsorBlock](https://sponsor.ajay.app) | The parts of videos that MTube skips | CC BY-NC-SA 4.0 |
 | Hind | Text, and the large digits in Pong | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
 | Sarpanch | The large digits in Performance and Vitals | SIL Open Font License, [licence](apps/performance/NOTICE) |
 | Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
 | Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. |
 | Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. |
 
-BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. Pong is a trademark of Atari. This project is not connected to any of these companies.
+BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. Pong is a trademark of Atari. YouTube is a trademark of Google. This project is not connected to any of these companies.
 
 ## What is in this repository
 
