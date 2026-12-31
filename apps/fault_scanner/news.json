@@ -1,0 +1,8 @@
+[
+ { "version": "0.1.3", "notes": [
+  "About 300 more fault codes explained, such as mirrors, lights, battery and parking sensors",
+  "Codes without a description say what the unit looks after and if the fault is there now",
+  "Kept values: more ways to read them, and a reason when there are none",
+  "Fixed the knob closing the app too early: left now closes it only from the far left"
+ ] }
+]
