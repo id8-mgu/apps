@@ -9,8 +9,8 @@ Two packages: `mtube` (the files in this folder, the app on the screen) and `mtu
 - How the link to a phone works was learned from [yt-cast-receiver](https://github.com/patrickkfkan/yt-cast-receiver) by Patrick Kan (MIT). None of its code is used.
 
 ## Build
-1. The app kit as every app uses it, then `patch -p1 -d kit/runtime < kit-font.patch` (icons as ready shapes, and a font of the app's own).
-2. The app's files (those beside `app.json`) to `apps/mtube/` in the kit, `python3 kit/tools/build.py mtube`, then make a source package of it. Ready-made packages crash on iDrive 8.
+1. The app kit, as in steps 1 and 2 of the [kit](../../../kit), then `patch -p1 -d kit/runtime < kit-font.patch` (icons as ready shapes, and a font of the app's own).
+2. The app's files (those beside `app.json`) to `apps/mtube/` in the kit, `python3 kit/tools/build.py mtube`, then make a source package of it (step 4 there). Ready-made packages crash on iDrive 8.
 3. `bash service/prebuilt.sh` fetches the picture decoder from RideTube's release and checks it, and `sh ytaud/build.sh service/build/ytaud` builds the sound decoder. Then pack `service/` with mgu-store's `deploy/hu artifact`.
 4. `icons.js` is made by `node tools/make-icons.js <rounded/ of @material-symbols/svg-400> <kit/runtime> icons.js`.
 5. `latin.js` is made by `node tools/make-font.js <Hind-Regular.ttf> <kit/runtime> latin.js`.
