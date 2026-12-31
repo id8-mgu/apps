@@ -4,7 +4,7 @@ Free apps for BMW M cars with an iDrive 8 head unit and the [MGU Store](https://
 
 | | App | What it does |
 |---|---|---|
-| <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin lighting](#cabin-lighting) | Sets the colour of each cabin light, apart from the roof |
+| <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin Lighting](#cabin-lighting) | Sets the colour of each cabin light, apart from the roof |
 | <img src="icons/fault_scanner.png" width="56" alt=""> | [Fault Scanner](#fault-scanner) | Reads fault codes, Check Control messages and service dates |
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while parked |
 | <img src="icons/mtube.png" width="56" alt=""> | [MTube](#mtube) | An unofficial client for YouTube, with casting from your phone |
@@ -25,7 +25,7 @@ You need:
 - a BMW with iDrive 8 (not 7 or 8.5)
 - the [MGU Store](https://github.com/robertnisipeanu/mgu-store#install) on the head unit, which needs root access
 - internet in the car
-- IterioDev Comfort, from [IterioDev/car-apps](https://github.com/IterioDev/car-apps), for Cabin lighting and Seats
+- IterioDev Comfort, from [IterioDev/car-apps](https://github.com/IterioDev/car-apps), for Cabin Lighting and Seats
 
 With the car parked:
 1. In the Store, go to **Sources**, then **Add source**.
@@ -39,12 +39,12 @@ All the apps except UI Elements send anonymous usage numbers and their own error
 
 All the apps with a screen, except MTube, share one menu, which looks and works like iDrive 8's own. It is on the left. Tap the main view to hide the list, and tap again to bring it back. The iDrive controller works too: turn and press to choose, push toward the menu buttons to reach them, and push the other way to hide the list. **Menu side** under **Options** moves the menu to the right. In Performance, Pong, Seats and Vitals, closing the app with the controller has only been tested on a computer. The apps draw their own menu icons and background, or show iDrive's own if [UI Elements](#ui-elements) is installed.
 
-## Cabin lighting
+## Cabin Lighting
 
 Needs IterioDev Comfort. Turn off Comfort's own light colours, or the two apps will change the same lights.
 
 <details>
-<summary>What Cabin lighting does, with screenshots</summary>
+<summary>What Cabin Lighting does, with screenshots</summary>
 
 ![The His & Hers look, with pink on the passenger side and blue on the driver side](screenshots/cabin-lighting-looks.webp)
 
@@ -349,7 +349,7 @@ Like any website, SponsorBlock and GitHub also see your network address.
 
 | App | Reads from the car | Keeps on the head unit |
 |---|---|---|
-| Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your colours, looks and options |
+| Cabin Lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your colours, looks and options |
 | Performance | Speed, acceleration, revs, gear, outside temperature, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your results with their date and time, the last two dyno runs, and your options |
 | Phone Mirror | Speed, the car's own Bluetooth name (which can hold the last digits of the VIN, and which phones on the same Wi-Fi can see while the app is open), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The names and keys of the phones that may connect, the receiver's own key, and your options |
 | Pong | Speed and gear (to know if the car is in Park), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your scores and options |
@@ -394,7 +394,7 @@ These parts belong to others and keep their own terms:
 | Hind | Text, and the large digits in Pong | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
 | Sarpanch | The large digits in Performance and Vitals | SIL Open Font License, [licence](apps/performance/NOTICE) |
 | Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
-| Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. |
+| Cabin picture | Cabin Lighting and its screenshots | BMW press photo, © BMW AG. |
 | Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. |
 
 BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. Pong is a trademark of Atari. YouTube is a trademark of Google. iPhone and AirPlay are trademarks of Apple. This project is not connected to any of these companies.
