@@ -1,0 +1,17 @@
+[
+ {
+  "version": "0.3.1",
+  "notes": [
+   "A list of what is new after each update",
+   "Fixed: pushing the controller left closed the app. It now closes only when nothing is further left"
+  ]
+ },
+ {
+  "version": "0.3.0",
+  "notes": [
+   "A new menu that looks and works like iDrive 8's own, on the left",
+   "Menu side in Options moves the menu to the right",
+   "The controller moves through every page"
+  ]
+ }
+]
