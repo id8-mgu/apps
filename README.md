@@ -117,9 +117,9 @@ No commercial games are included. Only use games you have the right to use.
 
 Needs **MTube service** as well.
 
-- **YouTube's terms:** MTube fetches videos itself and does not use YouTube's own player, which YouTube's terms do not allow. YouTube could block it or act on an account that signs in. That is your own decision and risk.
-- **Watching while driving:** the picture shows only while the car stands still. **Video in motion** in Settings keeps it on. It is for tracks and private land, and for the passenger only. It is off after every start of the car and can be turned on only while parked. Never use it on a public road.
-- **It downloads another program:** MTube needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) to fetch videos. It is not in the package. MTube downloads the official release from GitHub (about 3 MB) before the first video, and newer ones later. It runs one only if it is signed with yt-dlp's own key.
+- Signing in is optional. YouTube could stop MTube working or restrict an account used with it, so you use it at your own risk.
+- The picture shows only while the car stands still. **Video in motion** is only for a passenger, on tracks and private land, never on a public road. It turns off at every start of the car.
+- MTube downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) from its official GitHub page before the first video, and newer versions later. It checks the signature each time.
 
 <details>
 <summary>What MTube does, with screenshots</summary>
