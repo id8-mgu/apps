@@ -1,0 +1,17 @@
+[
+  { "version": "0.4.1", "notes": [
+    "Tidied up the code. The app works the same as before"
+  ] },
+  { "version": "0.4.0", "notes": [
+    "Tap the picture to hide the list and see the cabin closer up",
+    "The Light list is shorter: tap a light in the picture to colour only that one",
+    "The colour squares are gone: use the Colour and Strength sliders",
+    "A list of what is new, shown once after an update",
+    "Fixed the app closing when you push the iDrive controller to the left"
+  ] },
+  { "version": "0.3.0", "notes": [
+    "A new menu that looks and works like iDrive 8's own",
+    "The iDrive controller works on every page",
+    "The menu can sit on the left or the right, under Options"
+  ] }
+]
