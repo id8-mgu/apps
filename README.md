@@ -4,25 +4,24 @@ Free apps for BMW M cars with an iDrive 8 head unit and the [MGU Store](https://
 
 | | App | What it does |
 |---|---|---|
-| <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin Lighting](#cabin-lighting) | Sets the colour of each cabin light, apart from the roof |
-| <img src="icons/fault_scanner.png" width="56" alt=""> | [Fault Scanner](#fault-scanner) | Reads fault codes, Check Control messages and service dates |
-| <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while parked |
-| <img src="icons/mtube.png" width="56" alt=""> | [MTube](#mtube) | An unofficial client for YouTube, with casting from your phone |
-| <img src="icons/performance.png" width="56" alt=""> | [Performance](#performance) | Times acceleration and braking, shows g-forces and estimates power |
-| <img src="icons/phone_mirror.png" width="56" alt=""> | [Phone Mirror](#phone-mirror) | Shows your iPhone's screen in the car while parked |
-| <img src="icons/pong.png" width="56" alt=""> | [Pong](#pong) | Bat and ball with the iDrive controller, for one or two players |
-| <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while parked |
-| <img src="icons/ui-elements-d.png" width="56" alt=""> | [UI Elements](#ui-elements) | Optional. Gives these apps' menus iDrive's own icons and background |
-| <img src="icons/vitals.png" width="56" alt=""> | [Vitals](#vitals) | Engine temperatures, boost, warm-up, tyres and trips |
+| <img src="icons/cabin_lights.png" width="56" alt=""> | [Cabin Lighting](#cabin-lighting) | Customise your ambient lighting |
+| <img src="icons/fault_scanner.png" width="56" alt=""> | [Fault Scanner](#fault-scanner) | Read and clear your car's fault codes |
+| <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Play Game Boy Advance games while parked |
+| <img src="icons/mtube.png" width="56" alt=""> | [MTube](#mtube) | Watch YouTube in the car, and cast from your phone |
+| <img src="icons/performance.png" width="56" alt=""> | [Performance](#performance) | Time your car and see its g-forces and power |
+| <img src="icons/phone_mirror.png" width="56" alt=""> | [Phone Mirror](#phone-mirror) | See your iPhone's screen in the car while parked |
+| <img src="icons/pong.png" width="56" alt=""> | [Pong](#pong) | Play Pong with the iDrive controller |
+| <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Move the front seats from the screen |
+| <img src="icons/vitals.png" width="56" alt=""> | [Vitals](#vitals) | Keep an eye on your engine, tyres and trips |
 
 The apps are not made or approved by BMW, MTube is not made or approved by YouTube or Google, and Phone Mirror is not made or approved by Apple. They are made for a BMW M2 (G87) and have not been tried in other cars. Use them at your own risk.
 
-Press the arrow under an app to see what it does. The screenshots were made on a computer, so the values in them are examples.
+The values in the screenshots are examples.
 
 ## Installation
 
 You need:
-- a BMW with iDrive 8 (not 7 or 8.5)
+- a BMW with iDrive 8
 - the [MGU Store](https://github.com/robertnisipeanu/mgu-store#install) on the head unit, which needs root access
 - internet in the car
 - IterioDev Comfort, from [IterioDev/car-apps](https://github.com/IterioDev/car-apps), for Cabin Lighting and Seats
@@ -30,70 +29,98 @@ You need:
 With the car parked:
 1. In the Store, go to **Sources**, then **Add source**.
 2. Type `id8-mgu/apps` and choose **Releases**. No key is needed.
-3. Pick an app and press **Install**. MTube also needs **MTube service**, and Phone Mirror needs **Phone Mirror service**. **UI Elements** is optional and works for all the apps with the shared menu.
+3. Pick an app and press **Install**.
 4. Restart the head unit. New apps appear after a restart.
 
 The Store shows new versions, and you press **Update all** to install them. To remove an app, use the Store's **Installed** page.
 
-All the apps except UI Elements send anonymous usage numbers and their own errors to the maker unless you turn off **Share reports** under **Options** (**Settings** in MTube). [Privacy](#privacy) says exactly what is sent.
+All the apps except MTube also install [UI Elements](apps/ui-elements-d), a tool that runs at each start with full access to the head unit.
 
-All the apps with a screen, except MTube, share one menu, which looks and works like iDrive 8's own. It is on the left. Tap the main view to hide the list, and tap again to bring it back. The iDrive controller works too: turn and press to choose, push toward the menu buttons to reach them, and push the other way to hide the list. **Menu side** under **Options** moves the menu to the right. In Performance, Pong, Seats and Vitals, closing the app with the controller has only been tested on a computer. The apps draw their own menu icons and background, or show iDrive's own if [UI Elements](#ui-elements) is installed.
+The apps send anonymous usage numbers and their own errors unless you turn off **Share reports**. See [Privacy](#privacy).
+
+The apps share one menu that works like iDrive's own, by touch or with the controller. Tap the main view to hide or show the list, and use **Menu side** under **Options** to move the menu to the right. MTube has its own menu.
 
 ## Cabin Lighting
 
-Needs IterioDev Comfort. Turn off Comfort's own light colours, or the two apps will change the same lights.
+Customise your ambient lighting.
+
+- Set the colour and brightness of each light, by tapping it in a picture of the cabin
+- Choose a ready-made look or save your own, with a different one for each drive mode
+- Let the lights react to the car, such as its revs, doors or indicators
+
+Needs IterioDev Comfort. Turn off Comfort's own light colours, or both apps will change the lights.
 
 <details>
-<summary>What Cabin Lighting does, with screenshots</summary>
+<summary>More about Cabin Lighting</summary>
 
 ![The His & Hers look, with pink on the passenger side and blue on the driver side](screenshots/cabin-lighting-looks.webp)
 
-Tap a light in the picture, or pick a group under **Light**, then set its colour, strength and brightness. Lights can stay steady, breathe, fade, wave or run through a rainbow. There are four ready-made looks, you can save your own, and each drive mode can have a different one.
+**Colour:** tap a light, or pick a group such as the footwells, and set its colour, strength and brightness. You can copy the colour from another light. The lights can stay steady, breathe, fade, wave or run through a rainbow, at the speed you choose.
 
-The Reactive page makes the lights respond to things like revs, warm-up, boost, indicators, open doors and heated seats. All of that is off until you turn it on. Options has a welcome sweep, white footwells when a door opens, and dimming at night or off by day.
+**Looks:** M colours, Stealth, Midnight and His & Hers are ready-made. Anything you set can be saved as a look of your own. Under **Drive Modes** each mode can have its own look, and the lights change when you switch.
+
+**Reactive:** the lights can follow warm-up, revs, the redline, boost and Sport, and respond to indicators, open doors and heated seats. Each one is off until you turn it on.
+
+**Options:** a welcome sweep, white footwells when a door opens, dimming at night, and lights off by day.
 
 <img src="screenshots/cabin-lighting-colour.webp" width="49%" alt="The Colour page"> <img src="screenshots/cabin-lighting-reactive.webp" width="49%" alt="The Reactive page">
 <img src="screenshots/cabin-lighting-hidden.webp" width="49%" alt="The whole cabin with the list hidden">
 
+- The roof lights stay as the car sets them.
+- The M panels in the doors keep BMW's own light until you pick a colour for them or choose a look. The ready-made looks light them white, except Stealth, which turns them off. Effects and Reactive leave them alone.
+- With the controller you pick groups. A single light has to be tapped.
 - If the app stops, the car's own lighting comes back within about a minute.
-- The M panels in the doors keep BMW's own light until you pick a colour for them or choose a look. The ready-made looks light them white, except Stealth, which turns them off. Effects and Reactive do not change them.
-- Tap the picture beside the lights to hide the list, and again to bring it back. Tap a light while it is hidden to open its colours. Hiding the list has only been tested on a computer.
-- One light alone can only be picked by touch. With the controller you pick a group, such as the footwells.
+- Hiding the list has only been tested on a computer.
 
 </details>
 
 ## Fault Scanner
 
-**Do the first scan while parked.** The app opens its own diagnostic connection, even when IterioDev Comfort is running. Comfort's notes mention a head unit that restarted with a second connection open. If yours restarts, stop using the app.
+Read and clear your car's fault codes.
+
+- Scan every control unit and see which faults are active now
+- Read what a code means and what to do about it
+- See Check Control messages and what service is due
+
+**Do the first scan while parked.** The app opens its own diagnostic connection, also when IterioDev Comfort is running, and Comfort's notes mention a head unit that restarted with two open. If yours restarts, stop using the app.
 
 <details>
-<summary>What Fault Scanner does, with screenshots</summary>
+<summary>More about Fault Scanner</summary>
 
 ![Fault codes found by a scan](screenshots/fault-scanner-codes.webp)
 
-Scans every control unit that answers and lists its fault codes, with the active ones in yellow. Each code has a page with its state and the values stored with it. About 300 codes are explained in our own words, such as those for mirrors, lights, wipers, the battery, parking sensors, audio and the front camera. Any other code says what its control unit looks after, whether the fault is there now and what to do. The same number can mean something else in another type of control unit, so the app asks each unit with codes for its type, and says so when it is not sure.
+**Faults:** a scan asks every control unit for its codes and lists them by unit, with the active ones in yellow. Each code has its own page with its state, what to do and the values the unit stored with it. About 300 codes are explained in plain words, such as those for mirrors, lights, wipers, the battery and parking sensors. For any other code, the app says what its control unit looks after.
 
-You can clear codes one control unit at a time. The app asks first, then reads the unit again to show what came back. It also shows the instrument cluster's Check Control messages and what service is due.
+**Clearing:** you clear one control unit at a time. The app asks first, then reads the unit again to show what came back.
+
+**Check Control and Service:** the messages the instrument cluster is showing, and how much is left on each service item.
 
 <img src="screenshots/fault-scanner-detail.webp" width="49%" alt="One fault code"> <img src="screenshots/fault-scanner-service.webp" width="49%" alt="Service items">
 
-- Scanning while parked, Check Control, Service and the menu have worked in one car. Clearing codes, scanning while driving and the newer way to read stored values have not been tried in a car.
 - Clearing needs the car standing still, the engine off and the ignition on. Some units, such as the engine and brakes, may refuse. A code comes back if the fault is still there.
+- The same number can mean something else in another type of control unit. The app checks the type and says so when it is not sure.
 - Stored values are shown as the control unit sends them, not as a mileage or a speed.
 - It does not replace a workshop. If a warning light is on, have the car checked.
+- Scanning while parked, Check Control and Service have worked in one car. Clearing, scanning while driving and the newer way to read stored values have not been tried in a car.
 
 </details>
 
 ## GBA
 
-Comes with a small Snake game. You add your own games, which needs root access. The game pauses when the car moves, so please leave **Parked only** on.
+Play Game Boy Advance games while parked.
+
+- Play with on-screen buttons or the iDrive controller
+- Start with the built-in Snake game, or add your own games
+- Save your place and carry on later
+
+The game pauses when the car moves, so please leave **Parked only** on.
 
 <details>
-<summary>What GBA does, with screenshots</summary>
+<summary>More about GBA</summary>
 
 ![The built-in Snake game, playing beside the shared menu, with the on-screen buttons](screenshots/gba-play.webp)
 
-A Game Boy Advance emulator. The game plays beside the shared menu, with on-screen buttons on one side of the picture. **Gamepad side** under **Options** moves them. You can use the iDrive controller instead if you turn it on under **Controls**. **Save state** keeps your place.
+The game plays beside the menu, with on-screen buttons on one side of the picture. **Gamepad side** under **Options** moves them. To play with the iDrive controller, turn it on under **Controls**. **Save state** keeps your place in a game.
 
 <img src="screenshots/gba-controls.webp" width="49%" alt="The Controls page">
 
@@ -104,10 +131,10 @@ To add games:
 
 No commercial games are included. Only use games you have the right to use.
 
-- Simple games run at full speed. Demanding ones, such as large role-playing games, can run slower, because the head unit's processor is the limit. The corner of the screen shows the speed, where 1.0x is full speed.
-- A faster engine, on by default under Options, runs the game in a helper on a newer engine for a little more speed on demanding games, and falls back to the normal one by itself if it cannot start.
+- Simple games run at full speed. Demanding ones, such as large role-playing games, can run slower. The corner of the screen shows the speed, where 1.0x is full speed.
+- **Options** has a faster engine, on by default. If it cannot start, the app uses the normal one.
 - There is no sound yet.
-- Saving inside a game is lost when you close the app. Use **Save state** instead.
+- Saving inside a game is lost when you close the app, so use **Save state**.
 - USB controllers work only if the head unit shows them as a joystick. The one these apps were made for does not.
 - The new menu has only been tested on a computer in this app.
 
@@ -115,181 +142,198 @@ No commercial games are included. Only use games you have the right to use.
 
 ## MTube
 
-Needs **MTube service** as well.
+Watch YouTube in the car.
 
+- Browse your Home page and subscriptions, or search
+- Cast from the YouTube app on your phone
+- Save videos on the head unit
+
+Before you install it:
 - Signing in is optional. YouTube could stop MTube working or restrict an account used with it, so you use it at your own risk.
 - The picture shows only while the car stands still. **Video in motion** is only for a passenger, on tracks and private land, never on a public road. It turns off at every start of the car.
 - MTube downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) from its official GitHub page before the first video, and newer versions later. It checks the signature each time.
 
 <details>
-<summary>What MTube does, with screenshots</summary>
+<summary>More about MTube</summary>
 
 ![The Home page with rows of videos](screenshots/mtube-home.webp)
 
-An unofficial client for YouTube. It shows your Home page and subscriptions as rows of pictures. You can search, watch in full screen, save videos on the head unit and cast to it from the YouTube app on your phone.
+**Watching:** Home and your subscriptions show as rows of pictures. Videos play in full screen and carry on from where you left them. Sponsor parts can be skipped. **Quality** sets how much data they use.
+
+**Signing in:** MTube shows a code and you sign in on your phone, so your password is never typed in the car. For this, MTube uses the sign-in details of YouTube's own TV app, which it reads from YouTube while it runs. Search works without signing in.
+
+**Casting:** turn on **Cast from your phone** in Settings and link your phone once with the TV code. Then pick MTube from the Cast button in the YouTube app. It does not cast other apps or the phone's screen.
+
+**While driving:** the sound carries on without the picture. You can turn that off, so that a video pauses when you drive off and carries on when you park.
 
 <img src="screenshots/mtube-video.webp" width="49%" alt="A video with its controls and what plays next"> <img src="screenshots/mtube-casting.webp" width="49%" alt="The page that links a phone with a TV code">
 
-- **Signing in** is optional. MTube shows a code, and you sign in on your phone, so your password is never typed in the car. For this, MTube uses the sign-in details of YouTube's own TV app, which it reads from YouTube while it runs. Search works without signing in.
-- **Casting:** turn it on in Settings, under **Cast from your phone**, and link your phone once with the TV code. After that, pick MTube from the Cast button in the YouTube app. It does not cast other apps or the phone's screen.
-- **Sound while driving** can be turned off, so that a video pauses when you drive off and carries on when you park.
 - If a video has no sound, press **No sound?** in Settings while it plays.
-- Videos use your data. A lower **Quality** uses less.
 - MTube pauses when the car's battery falls below 65%.
-- Playing videos, signing in and casting have worked in one car with an earlier version. This version, its yt-dlp download, the picture hiding while driving and Video in motion have only been tested on a computer.
 - YouTube changes often, so MTube can stop working until it or yt-dlp is updated.
-- It has its own menu, not the one the other apps share, and its options are under **Settings**.
+- Playing videos, signing in and casting have worked in one car with an earlier version. This version, the yt-dlp download, hiding the picture while driving and **Video in motion** have only been tested on a computer.
 
 </details>
 
 ## Performance
 
+Time your car and see its g-forces and power.
+
+- Time 0 to 60 mph, 0 to 100 km/h, 0 to 100 mph and the quarter mile
+- See g-forces live and measure braking distances
+- Estimate power and torque with a dyno run
+
 **Use it only where it is legal and safe,** such as a closed track, and never watch the screen while driving.
 
 <details>
-<summary>What Performance does, with screenshots</summary>
+<summary>More about Performance</summary>
 
 ![A finished run](screenshots/performance-timer.webp)
 
-- **Timer:** 0 to 60 mph, 0 to 100 km/h, 0 to 100 mph and the quarter mile from one run. Stop, then pull away, and the clock starts by itself.
-- **G-Force:** a live plot, with the highest value in each direction. It reads zero while the car stands still.
-- **Braking:** distance and time from 60 mph and 100 km/h to a stop. It starts when you brake hard.
-- **Dyno:** estimated power and torque from one full-throttle pull in 2nd, 3rd or 4th gear, at the wheels or the engine, compared with your last run.
+**Timer:** stop the car, then pull away. The clock starts by itself, and one run gives you every time.
+
+**G-Force:** a live plot that keeps the highest value in each direction. It reads zero while the car stands still.
+
+**Braking:** the distance and time from 60 mph and 100 km/h to a stop. It starts when you brake hard.
+
+**Dyno:** a power and torque curve from one full-throttle pull in 2nd, 3rd or 4th gear, at the wheels or the engine, next to your last run.
 
 <img src="screenshots/performance-g-force.webp" width="49%" alt="G-forces"> <img src="screenshots/performance-braking.webp" width="49%" alt="A stop from 60 mph">
 <img src="screenshots/performance-dyno.webp" width="49%" alt="The dyno, compared with the last run">
 
-- The timer and G-Force have worked on a drive. Braking and the dyno have not been tried in a car yet.
-- The new menu has worked in one parked car.
 - Accuracy depends on how often the car sends its speed, and has not been checked against other equipment.
-- The dyno works from acceleration, revs and the car weight you choose. Air drag, tyre losses and air pressure (1,013 hPa) are assumed, and "at the engine" adds 15% for the gearbox and drive. Temperature comes from the car, and you can choose DIN or SAE correction.
-- Slopes and wind change the results, and a slope of 5% adds about 0.05 g in G-Force. Hold a steady speed for a few seconds before a dyno pull, so the app can allow for the slope.
+- The dyno is an estimate from acceleration, revs and the car weight you choose. Air drag, tyre losses and air pressure (1,013 hPa) are assumed, and "at the engine" adds 15% for the gearbox and drive. Temperature comes from the car, and you can choose DIN or SAE correction.
+- Slopes and wind change the results. A slope of 5% adds about 0.05 g in G-Force. Hold a steady speed for a few seconds before a dyno pull, so the app can allow for the slope.
 - Braking distances are always in metres.
+- The timer and G-Force have worked on a drive. Braking and the dyno have not been tried in a car, and closing the app with the controller has only been tested on a computer.
 
 </details>
 
 ## Phone Mirror
 
-Needs **Phone Mirror service** as well. It shows the picture only, without sound, and only while the car stands still.
+See your iPhone's screen in the car while parked.
 
+- Connect with the iPhone's own **Screen Mirroring** button, with no app on the phone
+- Hold the phone upright or sideways
+- Connect again without a code
+
+Before you install it:
+- It shows the picture only, without sound, and hides it while you drive.
 - **This version has only been tested on a computer.** An earlier one showed the picture in one car.
 - To receive the picture it uses playfair, a library that copies Apple's FairPlay handshake. UxPlay, the project it comes from, says its legal status is unclear.
 
 <details>
-<summary>What Phone Mirror does, with screenshots</summary>
+<summary>More about Phone Mirror</summary>
 
 ![The start page, which says how to connect an iPhone](screenshots/phone-mirror-start.webp)
-
-Shows your iPhone's whole screen in the car, with the phone's own **Screen Mirroring** button.
 
 1. Connect the iPhone to the car's Wi-Fi.
 2. Open Phone Mirror in the car.
 3. On the iPhone, open Control Centre, tap **Screen Mirroring** and choose your car's Bluetooth name.
 4. The first time, type the code that the car shows.
 
+A phone held upright shows as a narrow strip. Held sideways it fills about two thirds of the screen, and **Picture size** makes it larger by cutting the top and bottom. **Phones** lists the phones that can connect without a code, up to ten. Press one to remove it.
+
 <img src="screenshots/phone-mirror-upright.webp" width="49%" alt="A phone held upright, with a test pattern as its picture"> <img src="screenshots/phone-mirror-sideways.webp" width="49%" alt="A phone held sideways, with a test pattern as its picture">
 
-- While the phone mirrors, its videos and games are silent, in the car too.
-- The picture is hidden when you drive and returns when you park.
-- You use the phone on the phone. The car's screen cannot control it.
-- A phone held upright is a narrow strip. Sideways it fills about two thirds, and **Picture size** makes it larger by cutting the top and bottom.
+- You control the phone on the phone, not on the car's screen.
+- While it mirrors, the phone's videos and games are silent, in the car too.
 - Everything on the phone shows in the car, messages too. Protected video, such as Netflix and Apple TV, stays black.
-- **Phones** lists the phones that can connect without a code, up to ten. Press one to remove it.
-- Mirroring stops about a minute after you leave the app. Turn off **Stop when I leave the app** under **Options** to keep a connected phone connected.
-- It has its own licence, the GPL. See [Licence](#licence).
+- Mirroring stops about a minute after you leave the app. To keep the phone connected, turn off **Stop when I leave the app** under **Options**.
 
 </details>
 
 ## Pong
 
-Works only in Park, unless you turn on **Video in motion** under **Options**. **Do that only when a passenger is playing.** The game then keeps running while the car moves, on a screen the driver can see. That is distracting, and in many countries it is illegal for the driver to use or watch it.
+Play Pong with the iDrive controller.
+
+- Play against the car, or driver against passenger
+- Choose from three levels, and set the bat's speed and size
+- Keep your top score
+
+It works only in Park unless you turn on **Video in motion** under **Options**. **Do that only when a passenger is playing.** The game then keeps running while the car moves, on a screen the driver can see. That is distracting, and in many countries it is illegal for the driver to use or watch it.
 
 <details>
-<summary>What Pong does, with screenshots</summary>
+<summary>More about Pong</summary>
 
 ![A rally against the car](screenshots/pong-game.webp)
 
-Play against the car, or driver against passenger with one on the controller and the other on the touchscreen. Turn the controller to move your bat and press it to serve. To pause, push it toward the menu buttons or tap one.
+Turn the controller to move your bat and press it to serve. To pause, push it toward the menu buttons or tap one. With two players, one has the controller and the other the touchscreen.
 
-There are three levels, and you can change the bat's speed, size and direction. Your top score is your biggest win against the car. Two player games do not count.
+You can change the bat's speed, its size and which way it moves. Your top score is your biggest win against the car. Two player games do not count.
 
 <img src="screenshots/pong-scores.webp" width="49%" alt="The Scores page">
 
 - If the car does not send its gear, only the speed is checked.
-- The game, the menu and **Menu side** have worked in one parked car. The game has not been tried while the car moves.
 - It needs the Store's controller gate (`mgu-inputgate`). Without it the car reacts to the controller too, and a push to the left can close the app.
 - There is no sound.
+- The game has worked in one parked car. It has not been tried while the car moves, and closing the app with the controller has only been tested on a computer.
 
 </details>
 
 ## Seats
 
-Needs IterioDev Comfort. **This app moves motors.** Try it parked, with nobody and nothing behind or in front of the seat, and keep a hand near the seat's own switches.
+Move the front seats from the screen.
+
+- Hold an arrow to move the backrest, the height, the front of the seat or the whole seat
+- Save three positions for each seat
+- Move a seat back by itself when its door opens, to make getting out easier
+
+**This app moves motors.** Use it parked, with nobody and nothing behind or in front of the seat, and keep a hand near the seat's own switches. Needs IterioDev Comfort.
 
 <details>
-<summary>What Seats does, with screenshots</summary>
+<summary>More about Seats</summary>
 
 ![The driver seat moving forward while its arrow is held](screenshots/seats-moving.webp)
 
-Hold an arrow to move the backrest, the height, the front of the seat or the whole seat. It stops when you let go. With the iDrive controller, turn to go round the arrows and buttons. Each press on an arrow moves the seat one short step.
+**Moving a seat:** hold an arrow, and the seat stops when you let go. With the iDrive controller, turn to go round the arrows and buttons. Each press on an arrow moves the seat one short step.
 
-Each seat has three memories, M1 to M3. **Easy exit** moves the seat to a position for getting out when its door opens, and back afterwards. **Make room** moves the passenger seat out of the way and back.
+**Memories:** press **Save**, then M1, M2, M3 or **Easy exit**. That replaces the position saved there before. A button with nothing saved is grey.
 
-- Holding an arrow, M1, **Make room**, **Move back** and **Easy exit** have worked in one parked car.
-- The menu has worked in one parked car.
-- The app moves seats only while the car stands still. If the car stops sending its speed, the last speed must have been 0 and Comfort must say that the car is parked.
+**Easy exit:** the seat goes to the position you saved when its door opens, and comes back afterwards.
+
+**Make room:** moves the passenger seat out of the way, and **Move back** returns it.
+
+- Seats move only while the car stands still. If the car stops sending its speed, the last speed must have been 0 and Comfort must say that the car is parked.
 - A held arrow stops after 10 seconds, or within about a second if the app closes or loses contact with Comfort. If the seat refuses to move, the app tries three more times, then stops and says so.
-- Going to a saved position can take a few seconds to start, and the button says **Stop** until it is done. If the seat refuses or stops early, the app tries again by itself. It stops when you press **Stop** or an arrow, the car moves or you leave the app. If the app crashes at that moment, Comfort finishes the move.
-- Save a position before you use it: press **Save**, then M1, M2, M3 or **Easy exit**. That replaces the one saved before. A button with nothing saved is grey and says so when you press it.
-- Comfort drives the motors and keeps the memories. IterioDev's own Seats app shows the same ones.
-- Easy exit is Comfort's feature, so it keeps working while this app is closed, until you turn it off under **Options**.
-- A seat without position sensors can move, but has no memories, easy exit or **Make room**. A seat that does not answer cannot be moved.
-
-</details>
-
-## UI Elements
-
-Optional, and has no screen of its own. **It runs as root,** because iDrive's folder is closed to everything else.
-
-<details>
-<summary>What UI Elements does</summary>
-
-iDrive keeps the icons and background of its menus where apps cannot read them. UI Elements copies them to a folder that apps can read, so that the menus of these apps match the rest of iDrive.
-
-It runs once at each start of the head unit, so restart after you install it. Removing it in the Store also removes the copies.
-
-- It gives up root's other special rights, never changes iDrive's files, has no internet and takes no commands from apps. [Its code](apps/ui-elements-d/copy.js) is one short file.
-- It copies the menu icons, the large app icons and six small sets of menu parts, such as the background lines and the tick, to `/var/opt/ui-elements`. That takes at most 64 MB. Any app on the head unit can read them there.
-- The pictures come from your own head unit. None are in this repository or in the package.
-- If it does not find iDrive 8's pictures where it expects them, it copies nothing, and the apps keep their own drawings.
-- An earlier version copied everything in one car, and Vitals showed the icons and background. This version has only been tested on a computer. Other cars and software versions have not been tried.
+- Going to a saved position can take a few seconds to start, and the app tries again if the seat stops early. It ends when you press **Stop** or an arrow, the car moves or you leave the app. If the app crashes at that moment, Comfort finishes the move.
+- Comfort drives the motors and keeps the memories, so IterioDev's own Seats app shows the same ones.
+- Easy exit is Comfort's feature. It keeps working while this app is closed, until you turn it off under **Options**.
+- A seat without position sensors can move, but has no memories, **Easy exit** or **Make room**. A seat that does not answer cannot be moved.
+- Moving, M1, **Make room**, **Move back** and **Easy exit** have worked in one parked car. Closing the app with the controller has only been tested on a computer.
 
 </details>
 
 ## Vitals
 
+Keep an eye on your engine, tyres and trips.
+
+- See temperatures, boost, revs and battery charge live
+- Know when the engine is warm
+- Check tyre pressures, and what each trip used and cost
+
 It only reads from the car and changes nothing.
 
 <details>
-<summary>What Vitals does, with screenshots</summary>
+<summary>More about Vitals</summary>
 
 ![The Engine page](screenshots/vitals-engine.webp)
 
-- **Engine:** oil and coolant temperature, boost, revs, 12 V battery charge and outside temperature. Tap one to see its last minute.
-- **Warm-up:** how far the oil and coolant have to go, and a rev limit to keep to until then. It is only a reminder and does not hold the engine back.
-- **Tyres:** pressure, target and temperature, with a warning when a tyre is well under its target.
-- **Trips:** distance, time, average speed, fuel and cost for the last trip, today, 7 days and 30 days.
+**Engine:** oil and coolant temperature, boost, revs, 12 V battery charge and outside temperature. Tap one to see its last minute.
 
-It can also show a message when the engine is warm or too hot, but only while Vitals is on the screen.
+**Warm-up:** how far the oil and coolant have to go, and a rev limit to keep to until then. The limit is a reminder and does not hold the engine back. While Vitals is on the screen, it can also show a message when the engine is warm or too hot.
+
+**Tyres:** the pressure, target and temperature of each tyre, with a warning when one is well under its target.
+
+**Trips:** distance, time, average speed, fuel and cost for the last trip, today, 7 days and 30 days.
 
 <img src="screenshots/vitals-warm-up.webp" width="49%" alt="The Warm-up page"> <img src="screenshots/vitals-tyres.webp" width="49%" alt="The Tyres page, with one low tyre">
 <img src="screenshots/vitals-trips.webp" width="49%" alt="The Trips page">
 
-- The parked values matched BMW's own in one car, and trip distance and boost looked right on a drive. Fuel used and cost have not been checked yet.
-- The menu works in one car, on either side, by touch and with the controller.
-- A value the car does not send shows as `--`.
-- Fuel used, consumption and cost stay empty until you have used about 12 litres, because the app first has to work out the car's fuel counter from the tank level. If the car does not send that counter, only trips that use 8 litres or more get a figure.
 - Trips are counted while the app is closed too. A stop of up to ten minutes is part of the same trip.
+- Fuel figures stay empty until you have used about 12 litres, because the app first has to work out the car's fuel counter from the tank level. If the car does not send that counter, only trips that use 8 litres or more get a figure.
+- A value the car does not send shows as `--`.
+- The parked values matched BMW's own in one car, and trip distance and boost looked right on a drive. Fuel used and cost have not been checked, and closing the app with the controller has only been tested on a computer.
 
 </details>
 
@@ -314,4 +358,4 @@ MTube also connects to YouTube, SponsorBlock and GitHub, whether **Share reports
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE), except [MTube](apps/mtube/LICENSE) and [Phone Mirror](apps/phone_mirror/LICENSE), which are under the GPL. [Licences and credits](CREDITS.md) lists what others made and the terms for it.
+You can use, change and share the code. Most of it is under the [MIT licence](LICENSE). [MTube](apps/mtube/LICENSE) and [Phone Mirror](apps/phone_mirror/LICENSE) are under the GPL, so if you share a changed version, share its code too. Work by others is listed in the [credits](CREDITS.md).
