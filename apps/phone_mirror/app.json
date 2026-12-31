@@ -1,0 +1,43 @@
+{
+ "id": "phone_mirror",
+ "title": "Phone Mirror",
+ "description": "Your iPhone's screen in the car while parked, with its normal Screen Mirroring button. Picture only, no sound. Needs Phone Mirror service.",
+ "version": "0.3.0",
+ "license": "GPL-3.0-or-later",
+ "vendor": "custom",
+ "loggingId": "OPHM",
+ "iconGlyph": "M",
+ "mguHmi": [
+  "ID8"
+ ],
+ "requires": {
+  "idrive7-renderd": "2.1.18",
+  "mgu-inputgate": "1.1.0",
+  "phone-mirror-d": "0.3.0"
+ },
+ "screens": [
+  {
+   "name": "MAIN",
+   "kind": "canvas",
+   "title": "Phone Mirror",
+   "pageW": 1440
+  }
+ ],
+ "signals": {
+  "de.bmw.infotainment.vehicle.Vehicle2": {
+   "_optional": "the speed: without it the picture stays hidden",
+   "statusCarSpeed2": "rs"
+  },
+  "de.bmw.infotainment.controlelements.FrontCCU": {
+   "_optional": "the controller",
+   "statusRotaryEncoderState": "rs"
+  }
+ },
+ "pages": [
+  "screen",
+  "phones",
+  "options",
+  "details"
+ ],
+ "reports": "https://id8-apps.pages.dev"
+}

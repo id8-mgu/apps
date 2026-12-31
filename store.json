@@ -40,6 +40,24 @@
       "description": "Acceleration timer, g-forces, braking distance and an estimated dyno",
       "icon": "performance.png"
     },
+    "phone_mirror": {
+      "title": "Phone Mirror",
+      "description": "Your iPhone's screen in the car while parked. Picture only, no sound. Needs Phone Mirror service",
+      "icon": "phone_mirror.png",
+      "requires": {
+        "mgu-inputgate": "1.1.0",
+        "phone-mirror-d": "0.3.0"
+      }
+    },
+    "phone-mirror-d": {
+      "title": "Phone Mirror service",
+      "description": "The background part of Phone Mirror. It listens only while the app is open",
+      "icon": "phone-mirror-d.png",
+      "requires": {
+        "mgu-deploy": "0.7.11",
+        "mgu-render": "0.6.11"
+      }
+    },
     "pong": {
       "title": "Pong",
       "description": "Bat and ball with the iDrive controller while parked, for one or two players",

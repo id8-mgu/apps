@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=phone-mirror-d: the background part of Phone Mirror (its receiver, only while the app asks for it)
+RequiresMountsFor=/var/opt
+After=local-fs.target
+
+[Service]
+# root: to open and close the firewall for the receiver. The receiver itself runs as nobody
+Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
+ExecStartPre=-/bin/sh -c 'mkdir -p /var/opt/phone-mirror-d/state && chmod 0711 /var/opt/phone-mirror-d/state'
+ExecStart=/usr/bin/node /var/opt/phone-mirror-d/current/mirrord.js
+ExecStopPost=-/usr/bin/node /var/opt/phone-mirror-d/current/cleanup.js
+RuntimeDirectory=phone-mirror-d
+RuntimeDirectoryMode=0755
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=8
+# at most two of the four processor cores
+Nice=0
+CPUQuota=200%
+MemoryLimit=256M
+TasksMax=64
+# 1, not 0: no core dump may reach the head unit's crash handler, which would restart it
+LimitCORE=1
+
+[Install]
+WantedBy=multi-user.target

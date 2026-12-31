@@ -1,0 +1,86 @@
+Third-party licences
+====================
+
+Phone Mirror and its service are GPL-3.0-or-later (LICENSE). Not made by, linked to or approved by Apple or BMW. Whoever gets
+the packages must also be able to get this source and the sources named here.
+
+In the receiver, mirror-rx, all built in:
+
+1. UxPlay 1.74 (github.com/FDH2/UxPlay, commit in receiver/UXPLAY_REV), GPL-3.0. Copyright (c) F. Duncanh, dsafa22,
+   Florian Draschbacher and others, named in its files. Changed by receiver/patch.py. In it: code from RPiPlay (GPL-3.0),
+   from shairplay (LGPL-2.1-or-later, Copyright (c) Juho Vähä-Herttua, 2020 Jaslo Ziska), csrp (MIT, Copyright (c) 2010
+   and 2013 Tom Cocagne), llhttp (MIT, Copyright Fedor Indutny, 2018), and playfair by EstebanKubata, marked GPL-3.0.
+   playfair answers Apple's FairPlay handshake, which an iPhone asks for before it sends its picture. UxPlay says that
+   its legal status is unclear.
+2. From myAirPlay (github.com/aurelmarius/bmw-apps, native/uxplay-mgu, GPL-3.0-or-later), changed: receiver/build.sh,
+   Makefile, patch.py, renderer/, video/mgu_video.*, and in the service nft.js.
+3. The video decoder and the tools for it: Copyright (C) 2026 Robert Nisipeanu, waze-on-cluster (github.com/
+   robertnisipeanu/idrive-apps), GPL-3.0-or-later; decoder_msdk.* and mgvf.* through Moonride by JustAnotherPU
+   (github.com/JustAnotherPU/moonride), GPL-3.0-or-later.
+4. libplist 2.6.0 (github.com/libimobiledevice/libplist), LGPL-2.1-or-later (licenses/LGPL-2.1.txt), not changed.
+5. GLib 2.56 (Ubuntu 18.04's package glib2.0, packages.ubuntu.com), LGPL-2.1-or-later, not changed.
+6. OpenSSL 3.5.10 (github.com/openssl/openssl), Apache-2.0 (licenses/Apache-2.0.txt), not changed.
+7. PCRE 8.39 (Ubuntu 18.04's package pcre3), BSD, below, not changed.
+8. Intel Media SDK API headers, MIT, Copyright (c) 2007-2019 Intel Corporation.
+9. The GCC runtime libraries of Ubuntu 18.04, GPL-3.0 with the GCC Runtime Library Exception.
+The head unit's own libva, libmfx and C library are used as they are and are not in the package.
+
+In the app:
+
+10. The idrive7-apps app kit (github.com/cauliflowermossgrape/idrive7-apps), MIT:
+    Copyright (c) 2026 cauliflowermossgrape
+    Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
+11. parked.js, from RideTube by JustAnotherPU, GPL-3.0-or-later.
+12. Hind by the Indian Type Foundry, SIL Open Font License 1.1 (kit/fonts/OFL-Hind.txt).
+
+How the car's Bluetooth name is found was learned from mgu-hamadstools by noth4m4d (github.com/noth4m4d/mgu-hamadstools).
+None of its code is used.
+
+The BSD licence of PCRE, Copyright (c) 1997-2007 University of Cambridge, all rights reserved:
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+
+        * Redistributions of source code must retain the above copyright notice,
+          this list of conditions and the following disclaimer.
+
+        * Redistributions in binary form must reproduce the above copyright
+          notice, this list of conditions and the following disclaimer in the
+          documentation and/or other materials provided with the distribution.
+
+        * Neither the name of the University of Cambridge nor the name of Google
+          Inc. nor the names of their contributors may be used to endorse or
+          promote products derived from this software without specific prior
+          written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+    ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+    LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+    CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+    SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+    INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+    CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+    POSSIBILITY OF SUCH DAMAGE.
+
+The MIT licence, for csrp, llhttp, the Intel headers and the app kit:
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+    
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+    
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.

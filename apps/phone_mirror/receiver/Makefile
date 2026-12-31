@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# From myAirPlay (github.com/aurelmarius/bmw-apps), without its video player.
+# Builds mirror-rx inside ubuntu:18.04 (glibc 2.27, the head unit's): build.sh runs it.
+# UxPlay's protocol library (lib/) and uxplay.cpp, with renderer/mgu_renderer.c in place of the GStreamer
+# renderers. OpenSSL, libplist, GLib and PCRE are linked statically, libstdc++ and libgcc too: the binary
+# needs only the unit's glibc, libmfx and libva. libplist 2.6 comes from its release (build.sh), not 18.04's 2.0,
+# and OpenSSL 3 too: the licence of 18.04's 1.1.1 does not go with the GPL.
+SRC     ?= src
+OUT     ?= out
+CC      = gcc
+CXX     = g++
+DEFS    = -DSTANDALONE -D__STDC_CONSTANT_MACROS -D__STDC_LIMIT_MACROS -DTARGET_POSIX -D_LINUX -D_REENTRANT \
+          -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -DNOHOLD -DOPENSSL_API_COMPAT=0x10101000L \
+          -DNEED_G_STRING_REPLACE -DFULL_RANGE_RGB_FIX -DPLIST_210 -DPLIST_230
+GLIB_CFLAGS := $(shell pkg-config --cflags glib-2.0)
+PLIST   ?= /usr
+SSL     ?= /usr
+PLIST_CFLAGS := -I$(PLIST)/include -I$(SSL)/include
+INC     = -I$(SRC) -I$(SRC)/lib -I$(SRC)/lib/playfair -I$(SRC)/lib/llhttp -I$(SRC)/lib/mdnsd $(GLIB_CFLAGS) $(PLIST_CFLAGS)
+CFLAGS  = -O2 -g0 -fPIC -Wall -Wno-unused-function -std=gnu99 $(DEFS) $(INC)
+CXXFLAGS= -O2 -g0 -Wall -std=gnu++11 $(DEFS) $(INC)
+
+C_SRCS  = $(wildcard $(SRC)/lib/*.c) $(wildcard $(SRC)/lib/playfair/*.c) $(wildcard $(SRC)/lib/llhttp/*.c) \
+          $(wildcard $(SRC)/lib/mdnsd/*.c) renderer/mgu_renderer.c
+C_OBJS  = $(patsubst %.c,$(OUT)/obj/%.o,$(notdir $(C_SRCS)))
+
+# the GPU decoder (video/: Moonride's copy of waze-on-cluster's MSDK decoder, its frame file writer), linked
+# against stubs of the unit's libmfxhw64 / libva / libva-drm made from their export lists; every import is checked
+VIDEO_SRCS = video/decoder_msdk.cpp video/nal_reader.cpp video/mgvf.cpp video/mgu_video.cpp
+VIDEO_OBJS = $(patsubst %.cpp,$(OUT)/obj/v_%.o,$(notdir $(VIDEO_SRCS)))
+VIDEO_CXXFLAGS = -std=c++14 -O2 -g0 -Wall -Wno-missing-field-initializers -DNDEBUG -Ivideo -Iabi/include
+STUBS   = $(OUT)/stub/libmfxhw64.so $(OUT)/stub/libva.so.1 $(OUT)/stub/libva-drm.so.1
+
+STATIC  = -Wl,-Bstatic -L$(SSL)/lib -L$(PLIST)/lib -lplist-2.0 -lglib-2.0 -lpcre -lssl -lcrypto -Wl,-Bdynamic
+# the head unit's loader is /lib/ld-linux-x86-64.so.2 (no /lib64: a binary asking for /lib64/... fails to start, ENOENT)
+LIBS    = $(STATIC) -lpthread -ldl -lm -static-libstdc++ -static-libgcc -Wl,--dynamic-linker=/lib/ld-linux-x86-64.so.2
+
+vpath %.c $(SRC)/lib $(SRC)/lib/playfair $(SRC)/lib/llhttp $(SRC)/lib/mdnsd renderer
+
+all: $(OUT)/mirror-rx
+
+$(OUT)/obj/%.o: %.c
+	@mkdir -p $(OUT)/obj
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OUT)/obj/mgu_renderer.o: renderer/mgu_renderer.c video/mgu_video.h
+	@mkdir -p $(OUT)/obj
+	$(CC) $(CFLAGS) -I$(SRC)/renderers -Ivideo -c $< -o $@
+
+$(OUT)/obj/v_%.o: video/%.cpp
+	@mkdir -p $(OUT)/obj
+	$(CXX) $(VIDEO_CXXFLAGS) -c $< -o $@
+
+$(OUT)/stub/libmfxhw64.so: abi/libmfx.symbols
+	@mkdir -p $(@D)
+	python3 tools/ramses_abi.py stub-source $< > $(@D)/mfx_stub.c
+	$(CC) -shared -Wl,-soname,libmfxhw64.so -o $@ $(@D)/mfx_stub.c
+$(OUT)/stub/libva.so.1: abi/libva.symbols
+	@mkdir -p $(@D)
+	python3 tools/ramses_abi.py stub-source $< > $(@D)/va_stub.c
+	$(CC) -shared -Wl,-soname,libva.so.1 -o $@ $(@D)/va_stub.c
+$(OUT)/stub/libva-drm.so.1: abi/libva-drm.symbols
+	@mkdir -p $(@D)
+	python3 tools/ramses_abi.py stub-source $< > $(@D)/va_drm_stub.c
+	$(CC) -shared -Wl,-soname,libva-drm.so.1 -o $@ $(@D)/va_drm_stub.c
+
+$(OUT)/obj/uxplay.o: $(SRC)/uxplay.cpp
+	@mkdir -p $(OUT)/obj
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OUT)/mirror-rx: $(C_OBJS) $(VIDEO_OBJS) $(OUT)/obj/uxplay.o $(STUBS)
+	$(CXX) -o $@ $(OUT)/obj/uxplay.o $(C_OBJS) $(VIDEO_OBJS) $(STUBS) $(LIBS)
+	python3 tools/woc_abi.py check-imports $@ --prefix MFX va -- abi/libmfx.symbols abi/libva.symbols abi/libva-drm.symbols
+	strip $@
+

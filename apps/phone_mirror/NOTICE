@@ -1,0 +1,8 @@
+Phone Mirror 0.3.0
+Shows an iPhone's screen in the car with the phone's own Screen Mirroring button. Not made by, linked to or approved by
+Apple or BMW. iPhone and AirPlay are trademarks of Apple Inc.
+
+Licence: GPL-3.0-or-later (LICENSE). The source is this package and the folder apps/phone_mirror/ of the repository it comes from.
+App kit: idrive7-apps by cauliflowermossgrape (MIT). From RideTube by JustAnotherPU (GPL-3.0-or-later): parked.js.
+Letters: Hind, SIL Open Font License 1.1 (kit/fonts/OFL-Hind.txt).
+The service phone-mirror-d holds the receiver, made from UxPlay (GPL-3.0). It has its own licence list.

@@ -9,11 +9,12 @@ Free apps for BMW M cars with an iDrive 8 head unit and the [MGU Store](https://
 | <img src="icons/gba.png" width="56" alt=""> | [GBA](#gba) | Plays Game Boy Advance games while parked |
 | <img src="icons/mtube.png" width="56" alt=""> | [MTube](#mtube) | An unofficial client for YouTube, with casting from your phone |
 | <img src="icons/performance.png" width="56" alt=""> | [Performance](#performance) | Times acceleration and braking, shows g-forces and estimates power |
+| <img src="icons/phone_mirror.png" width="56" alt=""> | [Phone Mirror](#phone-mirror) | Shows your iPhone's screen in the car while parked |
 | <img src="icons/pong.png" width="56" alt=""> | [Pong](#pong) | Bat and ball with the iDrive controller, for one or two players |
 | <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while parked |
 | <img src="icons/vitals.png" width="56" alt=""> | [Vitals](#vitals) | Engine temperatures, boost, warm-up, tyres and trips |
 
-The apps are not made or approved by BMW, and MTube is not made or approved by YouTube or Google. They are made for a BMW M2 (G87) and have not been tried in other cars. Use them at your own risk.
+The apps are not made or approved by BMW, MTube is not made or approved by YouTube or Google, and Phone Mirror is not made or approved by Apple. They are made for a BMW M2 (G87) and have not been tried in other cars. Use them at your own risk.
 
 The screenshots were made on a computer, so the values in them are examples.
 
@@ -28,7 +29,7 @@ You need:
 With the car parked:
 1. In the Store, go to **Sources**, then **Add source**.
 2. Type `id8-mgu/apps` and choose **Releases**. No key is needed.
-3. Pick an app and press **Install**. MTube also needs **MTube service**.
+3. Pick an app and press **Install**. MTube also needs **MTube service**, and Phone Mirror needs **Phone Mirror service**.
 4. Restart the head unit. New apps appear after a restart.
 
 The Store shows new versions, and you press **Update all** to install them. To remove an app, use the Store's **Installed** page.
@@ -139,6 +140,30 @@ Using it:
 - Slopes and wind change the results, and a slope of 5% adds about 0.05 g in G-Force. Hold a steady speed for a few seconds before a dyno pull, so the app can allow for the slope.
 - Braking distances are always in metres.
 
+## Phone Mirror
+
+![The start page, which says how to connect an iPhone](screenshots/phone-mirror-start.webp)
+
+Shows your iPhone's whole screen in the car, with the phone's own **Screen Mirroring** button.
+
+1. Connect the iPhone to the car's Wi-Fi.
+2. Open Phone Mirror in the car.
+3. On the iPhone, open Control Centre, tap **Screen Mirroring** and choose your car's Bluetooth name.
+4. The first time, type the code that the car shows.
+
+<img src="screenshots/phone-mirror-upright.webp" width="49%" alt="A phone held upright, with a test pattern as its picture"> <img src="screenshots/phone-mirror-sideways.webp" width="49%" alt="A phone held sideways, with a test pattern as its picture">
+
+- **There is no sound.** While the phone mirrors, its videos and games are silent, in the car too.
+- The picture shows only while the car stands still. When you drive it is hidden, and it returns when you park.
+- You use the phone on the phone. The car's screen cannot control it.
+- A phone held upright is a narrow strip. Sideways it fills about two thirds, and **Picture size** makes it larger by cutting the top and bottom.
+- Everything on the phone shows in the car, messages too. Protected video, such as Netflix and Apple TV, stays black.
+- **Phones** lists the phones that can connect without a code, up to ten. Press one to remove it.
+- Mirroring stops about a minute after you leave the app. Turn off **Stop when I leave the app** under **Options** to keep a connected phone connected.
+- **This version has only been tested on a computer.** An earlier one showed the picture in one car, without sound.
+- To receive the picture it uses playfair, a library that copies Apple's FairPlay handshake. UxPlay, the project it comes from, says its legal status is unclear.
+- It has its own licence, the GPL. See [Licence](#licence).
+
 ## Pong
 
 ![A rally against the car](screenshots/pong-game.webp)
@@ -244,6 +269,8 @@ With **Share reports** off, nothing is sent, and what happened while it was off 
 - GitHub counts how often each app is downloaded, and those counts are used too.
 - None of this is sold or used for adverts.
 
+**Phone Mirror:** the phone's picture goes straight from the phone to the head unit over their own Wi-Fi. It is not kept, and it is never sent to anyone. The reports never hold the picture, a phone's name, a code or the car's Bluetooth name. The service listens, and opens the head unit's firewall for the phone, only while the app is open, for up to a minute after, or while a phone you left connected is still mirroring. A new phone needs the code from the car's screen.
+
 An app that is no longer listed here keeps working. It sends the reports described above, and what it has saved stays on the head unit, until you remove it. **Share reports** in its Options or Settings turns the sending off.
 
 Because nothing in a report says which car it came from, a single report cannot be found or deleted afterwards. For questions, open an [issue](../../issues). Issues are public, so leave out anything private.
@@ -264,6 +291,7 @@ Like any website, SponsorBlock and GitHub also see your network address.
 |---|---|---|
 | Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your colours, looks and options |
 | Performance | Speed, acceleration, revs, gear, outside temperature and the iDrive controller | Your results with their date and time, the last two dyno runs, and your options |
+| Phone Mirror | Speed, the car's own Bluetooth name (which can hold the last digits of the VIN, and which phones on the same Wi-Fi can see while the app is open), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The names and keys of the phones that may connect, the receiver's own key, and your options |
 | Pong | Speed and gear (to know if the car is in Park), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your scores and options |
 | Seats | Speed, the seats' positions from Comfort, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Which sides the driver and the menu are on. Comfort keeps the seat positions |
 | Fault Scanner | Fault codes, the values stored with them, the type of each control unit that has codes, Check Control messages, service items, speed, revs and ignition before it clears codes, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The last scan and your options |
@@ -279,9 +307,11 @@ If any of this changes, this section will say so first.
 
 ## Licence
 
-This project's own code is under the [MIT licence](LICENSE). You can use, change and share it, as long as you keep the copyright notice. MTube is the exception.
+This project's own code is under the [MIT licence](LICENSE). You can use, change and share it, as long as you keep the copyright notice. MTube and Phone Mirror are the exceptions.
 
 **MTube has a different licence:** everything in [`apps/mtube/`](apps/mtube) and both of its packages are under the [GPL, version 3 or later](apps/mtube/LICENSE). It includes changed code by other authors, who are named in its [NOTICE](apps/mtube/NOTICE). If you share a changed version, you must share its source under the same licence. [BUILD.md](apps/mtube/docs/BUILD.md) says what was changed and how to build it.
+
+**Phone Mirror has a different licence too:** everything in [`apps/phone_mirror/`](apps/phone_mirror) and both of its packages are under the [GPL, version 3 or later](apps/phone_mirror/LICENSE), on the same terms. It includes changed code by other authors, who are named in its [licence list](apps/phone_mirror/THIRD_PARTY_LICENSES). Its [README](apps/phone_mirror/README.md) says how to build it.
 
 The built-in Snake game is free for any use ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
@@ -292,6 +322,7 @@ These parts belong to others and keep their own terms:
 | [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
 | [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
 | Code by others in MTube's service | MTube | GPL and others, [all licences](apps/mtube/THIRD_PARTY_LICENSES) |
+| [UxPlay](https://github.com/FDH2/UxPlay) 1.74 with playfair, and other code in Phone Mirror's service | Phone Mirror | GPL and others, [all licences](apps/phone_mirror/THIRD_PARTY_LICENSES) |
 | Material Symbols by Google | The icons in MTube | Apache 2.0, [licence](apps/mtube/NOTICE) |
 | [SponsorBlock](https://sponsor.ajay.app) | The parts of videos that MTube skips | CC BY-NC-SA 4.0 |
 | Hind | Text, and the large digits in Pong | SIL Open Font License, [licence](kit-changes/OFL-Hind.txt) |
@@ -300,7 +331,7 @@ These parts belong to others and keep their own terms:
 | Cabin picture | Cabin lighting and its screenshots | BMW press photo, © BMW AG. |
 | Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. |
 
-BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. Pong is a trademark of Atari. YouTube is a trademark of Google. This project is not connected to any of these companies.
+BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. Pong is a trademark of Atari. YouTube is a trademark of Google. iPhone and AirPlay are trademarks of Apple. This project is not connected to any of these companies.
 
 ## What is in this repository
 
