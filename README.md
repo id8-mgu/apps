@@ -70,7 +70,6 @@ Needs IterioDev Comfort. Turn off Comfort's own light colours, or both apps will
 - The M panels in the doors keep BMW's own light until you pick a colour for them or choose a look. The ready-made looks light them white, except Stealth, which turns them off. Effects and Reactive leave them alone.
 - With the controller you pick groups. A single light has to be tapped.
 - If the app stops, the car's own lighting comes back within about a minute.
-- Hiding the list has only been tested on a computer.
 
 </details>
 
@@ -136,7 +135,6 @@ No commercial games are included. Only use games you have the right to use.
 - There is no sound yet.
 - Saving inside a game is lost when you close the app, so use **Save state**.
 - USB controllers work only if the head unit shows them as a joystick. The one these apps were made for does not.
-- The new menu has only been tested on a computer in this app.
 
 </details>
 
@@ -150,7 +148,7 @@ Watch YouTube in the car.
 
 Before you install it:
 - Signing in is optional. YouTube could stop MTube working or restrict an account used with it, so you use it at your own risk.
-- The picture shows only while the car stands still. **Video in motion** is only for a passenger, on tracks and private land, never on a public road. It turns off at every start of the car.
+- The picture hides while the car moves. **Video in motion** in Settings keeps it on for passengers, until the next start of the car.
 - MTube downloads [yt-dlp](https://github.com/yt-dlp/yt-dlp) from its official GitHub page before the first video, and newer versions later. It checks the signature each time.
 
 <details>
@@ -171,7 +169,7 @@ Before you install it:
 - If a video has no sound, press **No sound?** in Settings while it plays.
 - MTube pauses when the car's battery falls below 65%.
 - YouTube changes often, so MTube can stop working until it or yt-dlp is updated.
-- Playing videos, signing in and casting have worked in one car with an earlier version. This version, the yt-dlp download, hiding the picture while driving and **Video in motion** have only been tested on a computer.
+- Playing videos, signing in and casting have worked in one car with an earlier version. This version has not been tried in a car yet.
 
 </details>
 
@@ -205,7 +203,7 @@ Time your car and see its g-forces and power.
 - The dyno is an estimate from acceleration, revs and the car weight you choose. Air drag, tyre losses and air pressure (1,013 hPa) are assumed, and "at the engine" adds 15% for the gearbox and drive. Temperature comes from the car, and you can choose DIN or SAE correction.
 - Slopes and wind change the results. A slope of 5% adds about 0.05 g in G-Force. Hold a steady speed for a few seconds before a dyno pull, so the app can allow for the slope.
 - Braking distances are always in metres.
-- The timer and G-Force have worked on a drive. Braking and the dyno have not been tried in a car, and closing the app with the controller has only been tested on a computer.
+- The timer and G-Force have worked on a drive. Braking and the dyno have not been tried in a car.
 
 </details>
 
@@ -217,10 +215,7 @@ See your iPhone's screen in the car while parked.
 - Hold the phone upright or sideways
 - Connect again without a code
 
-Before you install it:
-- It shows the picture only, without sound, and hides it while you drive.
-- **This version has only been tested on a computer.** An earlier one showed the picture in one car.
-- To receive the picture it uses playfair, a library that copies Apple's FairPlay handshake. UxPlay, the project it comes from, says its legal status is unclear.
+It shows the picture without sound, and hides it while you drive.
 
 <details>
 <summary>More about Phone Mirror</summary>
@@ -251,7 +246,7 @@ Play Pong with the iDrive controller.
 - Choose from three levels, and set the bat's speed and size
 - Keep your top score
 
-It works only in Park unless you turn on **Video in motion** under **Options**. **Do that only when a passenger is playing.** The game then keeps running while the car moves, on a screen the driver can see. That is distracting, and in many countries it is illegal for the driver to use or watch it.
+It runs in Park. **Video in motion** under **Options** lets passengers play while the car moves.
 
 <details>
 <summary>More about Pong</summary>
@@ -267,7 +262,7 @@ You can change the bat's speed, its size and which way it moves. Your top score 
 - If the car does not send its gear, only the speed is checked.
 - It needs the Store's controller gate (`mgu-inputgate`). Without it the car reacts to the controller too, and a push to the left can close the app.
 - There is no sound.
-- The game has worked in one parked car. It has not been tried while the car moves, and closing the app with the controller has only been tested on a computer.
+- The game has worked in one parked car. It has not been tried while the car moves.
 
 </details>
 
@@ -279,7 +274,7 @@ Move the front seats from the screen.
 - Save three positions for each seat
 - Move a seat back by itself when its door opens, to make getting out easier
 
-**This app moves motors.** Use it parked, with nobody and nothing behind or in front of the seat, and keep a hand near the seat's own switches. Needs IterioDev Comfort.
+Needs IterioDev Comfort.
 
 <details>
 <summary>More about Seats</summary>
@@ -300,7 +295,7 @@ Move the front seats from the screen.
 - Comfort drives the motors and keeps the memories, so IterioDev's own Seats app shows the same ones.
 - Easy exit is Comfort's feature. It keeps working while this app is closed, until you turn it off under **Options**.
 - A seat without position sensors can move, but has no memories, **Easy exit** or **Make room**. A seat that does not answer cannot be moved.
-- Moving, M1, **Make room**, **Move back** and **Easy exit** have worked in one parked car. Closing the app with the controller has only been tested on a computer.
+- Moving, M1, **Make room**, **Move back** and **Easy exit** have worked in one parked car.
 
 </details>
 
@@ -333,7 +328,7 @@ It only reads from the car and changes nothing.
 - Trips are counted while the app is closed too. A stop of up to ten minutes is part of the same trip.
 - Fuel figures stay empty until you have used about 12 litres, because the app first has to work out the car's fuel counter from the tank level. If the car does not send that counter, only trips that use 8 litres or more get a figure.
 - A value the car does not send shows as `--`.
-- The parked values matched BMW's own in one car, and trip distance and boost looked right on a drive. Fuel used and cost have not been checked, and closing the app with the controller has only been tested on a computer.
+- The parked values matched BMW's own in one car, and trip distance and boost looked right on a drive. Fuel used and cost have not been checked.
 
 </details>
 
