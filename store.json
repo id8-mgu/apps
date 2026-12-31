@@ -68,6 +68,14 @@
       "description": "Move the front seats from the screen while parked. Needs IterioDev Comfort.",
       "icon": "seats.png"
     },
+    "ui-elements-d": {
+      "title": "UI Elements",
+      "description": "Optional. Gives these apps' menus iDrive's own icons and background, copied on your own head unit. Runs as root at each start, without internet",
+      "icon": "ui-elements-d.png",
+      "requires": {
+        "mgu-deploy": "0.7.11"
+      }
+    },
     "vitals": {
       "title": "Vitals",
       "description": "Engine temperatures, boost, warm-up, tyres and trips, with a full screen view",

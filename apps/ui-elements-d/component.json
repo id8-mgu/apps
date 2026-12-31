@@ -1,0 +1,16 @@
+{
+  "id": "ui-elements-d",
+  "kind": "tool",
+  "version": "0.2.0",
+  "license": "MIT",
+  "title": "UI Elements",
+  "description": "Copies the icons, backgrounds and small parts of BMW's own menus to a place where your apps can read them, at each start of the head unit. It never changes BMW's files and uses no internet.",
+  "requires": { "mgu-deploy": "0.7.11" },
+  "uninstallable": true,
+  "mguHmi": ["ID8"],
+  "files": [{ "path": "copy.js", "mode": "0644" }],
+  "units": [{ "name": "ui-elements-d.service", "from": "systemd/ui-elements-d.service" }],
+  "enable": [{ "unit": "ui-elements-d.service", "target": "multi-user.target" }],
+  "deactivate": ["node", "copy.js", "remove"],
+  "restart": ["ui-elements-d.service"]
+}

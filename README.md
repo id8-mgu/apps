@@ -12,6 +12,7 @@ Free apps for BMW M cars with an iDrive 8 head unit and the [MGU Store](https://
 | <img src="icons/phone_mirror.png" width="56" alt=""> | [Phone Mirror](#phone-mirror) | Shows your iPhone's screen in the car while parked |
 | <img src="icons/pong.png" width="56" alt=""> | [Pong](#pong) | Bat and ball with the iDrive controller, for one or two players |
 | <img src="icons/seats.png" width="56" alt=""> | [Seats](#seats) | Moves the front seats from the screen while parked |
+| <img src="icons/ui-elements-d.png" width="56" alt=""> | [UI Elements](#ui-elements) | Optional. Gives these apps' menus iDrive's own icons and background |
 | <img src="icons/vitals.png" width="56" alt=""> | [Vitals](#vitals) | Engine temperatures, boost, warm-up, tyres and trips |
 
 The apps are not made or approved by BMW, MTube is not made or approved by YouTube or Google, and Phone Mirror is not made or approved by Apple. They are made for a BMW M2 (G87) and have not been tried in other cars. Use them at your own risk.
@@ -29,14 +30,14 @@ You need:
 With the car parked:
 1. In the Store, go to **Sources**, then **Add source**.
 2. Type `id8-mgu/apps` and choose **Releases**. No key is needed.
-3. Pick an app and press **Install**. MTube also needs **MTube service**, and Phone Mirror needs **Phone Mirror service**.
+3. Pick an app and press **Install**. MTube also needs **MTube service**, and Phone Mirror needs **Phone Mirror service**. **UI Elements** is optional and works for all the apps with the shared menu.
 4. Restart the head unit. New apps appear after a restart.
 
 The Store shows new versions, and you press **Update all** to install them. To remove an app, use the Store's **Installed** page.
 
-All the apps send anonymous usage numbers and their own errors to the maker unless you turn off **Share reports** under **Options** (**Settings** in MTube). [Privacy](#privacy) says exactly what is sent.
+All the apps except UI Elements send anonymous usage numbers and their own errors to the maker unless you turn off **Share reports** under **Options** (**Settings** in MTube). [Privacy](#privacy) says exactly what is sent.
 
-All the apps except MTube share one menu, which looks and works like iDrive 8's own. It is on the left. Tap the main view to hide the list, and tap again to bring it back. The iDrive controller works too: turn and press to choose, push toward the menu buttons to reach them, and push the other way to hide the list. **Menu side** under **Options** moves the menu to the right.
+All the apps with a screen, except MTube, share one menu, which looks and works like iDrive 8's own. It is on the left. Tap the main view to hide the list, and tap again to bring it back. The iDrive controller works too: turn and press to choose, push toward the menu buttons to reach them, and push the other way to hide the list. **Menu side** under **Options** moves the menu to the right. The apps draw their own menu icons and background, or show iDrive's own if [UI Elements](#ui-elements) is installed.
 
 ## Cabin lighting
 
@@ -67,7 +68,6 @@ You can clear codes one control unit at a time. The app asks first, then reads t
 
 - **Do the first scan while parked.** The app opens its own diagnostic connection, even when IterioDev Comfort is running. Comfort's notes mention a head unit that restarted with a second connection open. If yours restarts, stop using the app.
 - Scanning while parked, Check Control, Service and the menu have worked in one car. Clearing codes, scanning while driving and the newer way to read stored values have not been tried in a car.
-- If another tool has put readable copies of iDrive's menu icons and background lines in `/var/opt/ui-elements`, Fault Scanner shows those instead of its own drawings, as Vitals does. They are not part of the app.
 - Clearing needs the car standing still, the engine off and the ignition on. Some units, such as the engine and brakes, may refuse. A code comes back if the fault is still there.
 - Stored values are shown as the control unit sends them, not as a mileage or a speed.
 - It does not replace a workshop. If a warning light is on, have the car checked.
@@ -94,7 +94,7 @@ No commercial games are included. Only use games you have the right to use.
 - There is no sound yet.
 - Saving inside a game is lost when you close the app. Use **Save state** instead.
 - USB controllers work only if the head unit shows them as a joystick. The one these apps were made for does not.
-- The new menu has only been tested on a computer in this app. If another tool has put readable copies of iDrive's menu icons and background lines in `/var/opt/ui-elements`, GBA shows those instead of its own drawings, as Vitals does. They are not part of the app.
+- The new menu has only been tested on a computer in this app.
 
 ## MTube
 
@@ -134,7 +134,7 @@ Using it:
 
 - **Use it only where it is legal and safe,** such as a closed track, and never watch the screen while driving.
 - The timer and G-Force have worked on a drive. Braking and the dyno have not been tried in a car yet.
-- The new menu has worked in one parked car. A push of the controller to the left now closes the app only when nothing is further left, which has only been tested on a computer. If another tool has put readable copies of iDrive's menu icons and background lines in `/var/opt/ui-elements`, Performance shows those instead of its own drawings, as Vitals does. They are not part of the app.
+- The new menu has worked in one parked car. A push of the controller to the left now closes the app only when nothing is further left, which has only been tested on a computer.
 - Accuracy depends on how often the car sends its speed, and has not been checked against other equipment.
 - The dyno works from acceleration, revs and the car weight you choose. Air drag, tyre losses and air pressure (1,013 hPa) are assumed, and "at the engine" adds 15% for the gearbox and drive. Temperature comes from the car, and you can choose DIN or SAE correction.
 - Slopes and wind change the results, and a slope of 5% adds about 0.05 g in G-Force. Hold a steady speed for a few seconds before a dyno pull, so the app can allow for the slope.
@@ -176,7 +176,7 @@ There are three levels, and you can change the bat's speed, size and direction. 
 
 - It works only in Park unless you turn on **Video in motion** under **Options**. If the car does not send its gear, only the speed is checked.
 - **Turn Video in motion on only when a passenger is playing.** The game then keeps running while the car moves, on a screen the driver can see. That is distracting, and in many countries it is illegal for the driver to use or watch it.
-- The game, the menu and **Menu side** have worked in one parked car. The game has not been tried while the car moves. A push to the left now closes the app only when nothing is further left, and never during a rally. That has only been tested on a computer. If another tool has put readable copies of iDrive's menu icons and background lines in `/var/opt/ui-elements`, Pong shows those instead of its own drawings, as Vitals does. They are not part of the app.
+- The game, the menu and **Menu side** have worked in one parked car. The game has not been tried while the car moves. A push to the left now closes the app only when nothing is further left, and never during a rally. That has only been tested on a computer.
 - It needs the Store's controller gate (`mgu-inputgate`). Without it the car reacts to the controller too, and a push to the left can close the app.
 - There is no sound.
 
@@ -189,7 +189,7 @@ Hold an arrow to move the backrest, the height, the front of the seat or the who
 Each seat has three memories, M1 to M3. **Easy exit** moves the seat to a position for getting out when its door opens, and back afterwards. **Make room** moves the passenger seat out of the way and back.
 
 - **This app moves motors.** Holding an arrow, M1, **Make room**, **Move back** and **Easy exit** have worked in one parked car. Try it parked, with nobody and nothing behind or in front of the seat, and keep a hand near the seat's own switches.
-- The menu has worked in one parked car. Leaving the app by pushing the controller to the left has only been tested on a computer. If another tool has put readable copies of iDrive's menu icons and background lines in `/var/opt/ui-elements`, Seats shows those instead of its own drawings, as Vitals does. They are not part of the app.
+- The menu has worked in one parked car. Leaving the app by pushing the controller to the left has only been tested on a computer.
 - The app moves seats only while the car stands still. If the car stops sending its speed, the last speed must have been 0 and Comfort must say that the car is parked.
 - A held arrow stops after 10 seconds, or within about a second if the app closes or loses contact with Comfort. If the seat refuses to move, the app tries three more times, then stops and says so.
 - Going to a saved position can take a few seconds to start, and the button says **Stop** until it is done. If the seat refuses or stops early, the app tries again by itself. It stops when you press **Stop** or an arrow, the car moves or you leave the app. If the app crashes at that moment, Comfort finishes the move.
@@ -197,6 +197,18 @@ Each seat has three memories, M1 to M3. **Easy exit** moves the seat to a positi
 - It needs IterioDev Comfort, which drives the motors and keeps the memories. IterioDev's own Seats app shows the same ones.
 - Easy exit is Comfort's feature, so it keeps working while this app is closed, until you turn it off under **Options**.
 - A seat without position sensors can move, but has no memories, easy exit or **Make room**. A seat that does not answer cannot be moved.
+
+## UI Elements
+
+iDrive keeps the icons and background of its menus where apps cannot read them. UI Elements copies them to a folder that apps can read, so that the menus of these apps match the rest of iDrive. It has no screen of its own, and every app works without it.
+
+It runs once at each start of the head unit, so restart after you install it. Removing it in the Store also removes the copies.
+
+- **It runs as root,** because iDrive's folder is closed to everything else. It gives up root's other special rights, never changes iDrive's files, has no internet and takes no commands from apps. [Its code](apps/ui-elements-d/copy.js) is one short file.
+- It copies the menu icons, the large app icons and six small sets of menu parts, such as the background lines and the tick, to `/var/opt/ui-elements`. That takes at most 64 MB. Any app on the head unit can read them there.
+- The pictures come from your own head unit. None are in this repository or in the package.
+- If it does not find iDrive 8's pictures where it expects them, it copies nothing, and the apps keep their own drawings.
+- An earlier version copied everything in one car, and Vitals showed the icons and background. This version has only been tested on a computer. Other cars and software versions have not been tried.
 
 ## Vitals
 
@@ -214,7 +226,6 @@ It can also show a message when the engine is warm or too hot, but only while Vi
 
 - The parked values matched BMW's own in one car, and trip distance and boost looked right on a drive. Fuel used and cost have not been checked yet.
 - The menu works in one car, on either side, by touch and with the controller. Closing the app with the controller has changed since, and that has only been tested on a computer.
-- If another tool has put readable copies of iDrive's menu icons and background lines in `/var/opt/ui-elements`, Vitals shows those instead of its own drawings. They are not part of Vitals, and it works the same without them. This has only been tested on a computer.
 - It only reads. A value the car does not send shows as `--`.
 - Fuel used, consumption and cost stay empty until you have used about 12 litres, because the app first has to work out the car's fuel counter from the tank level. If the car does not send that counter, only trips that use 8 litres or more get a figure.
 - Trips are counted while the app is closed too. A stop of up to ten minutes is part of the same trip.
@@ -230,14 +241,14 @@ For people who write apps for iDrive 8. They are in [`kit-changes/`](kit-changes
 | [`news.js`](kit-changes/news.js) | A "What's new" message, shown once after an update |
 | [`errors.js`](kit-changes/errors.js) | Keeps an app's own errors, without the car's identity or position |
 | [`reports.js`](kit-changes/reports.js) | Sends those errors and anonymous usage numbers, with a switch to turn it off. It sends to the maker's own service, so change the address before you use it |
-| [`oemlook.js`](kit-changes/oemlook.js) and [`carfont.js`](kit-changes/carfont.js) | Draw with the car's own icons and font where an app may read them. No BMW files are included |
+| [`oemlook.js`](kit-changes/oemlook.js) and [`carfont.js`](kit-changes/carfont.js) | Draw with the car's own icons, copied by [UI Elements](#ui-elements), and its font. No BMW files are included |
 | [`kit.patch`](kit-changes/kit.patch) | The changes the kit needs for iDrive 8 |
 
 ## Privacy
 
 This section is the privacy policy. The apps have no adverts and do not track you. They have no accounts of their own. In MTube you can sign in to YouTube.
 
-**The apps send anonymous usage numbers and their own errors to the maker.** This is on from the start. To turn it off, open **Options** in each app (**Settings** in MTube) and switch off **Share reports**.
+**The apps send anonymous usage numbers and their own errors to the maker.** UI Elements is the exception: it sends nothing and has no internet. For the others this is on from the start. To turn it off, open **Options** in each app (**Settings** in MTube) and switch off **Share reports**.
 
 ### What an app sends
 
@@ -277,7 +288,7 @@ Because nothing in a report says which car it came from, a single report cannot 
 
 ### What others receive from MTube
 
-The other apps connect only to the maker's service. MTube also connects to these, whether **Share reports** is on or off:
+UI Elements connects to nothing, and the other apps only to the maker's service. MTube also connects to these, whether **Share reports** is on or off:
 
 - **YouTube and Google** receive what any YouTube app sends them: what you search for and play, your network address and, if you sign in, your account. If you are signed in, MTube also tells YouTube which videos you watch and how far, for your history. With casting on, they also receive what is playing and where it is, so that your phone can show it.
 - **SponsorBlock** (sponsor.ajay.app) is asked for the parts to skip, by a shortened code that many videos share and not by the video itself. It is asked for every video, also with **Skip sponsor parts** off.
@@ -290,16 +301,17 @@ Like any website, SponsorBlock and GitHub also see your network address.
 | App | Reads from the car | Keeps on the head unit |
 |---|---|---|
 | Cabin lighting | Interior lights, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is awake, seat and steering wheel heating, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your colours, looks and options |
-| Performance | Speed, acceleration, revs, gear, outside temperature and the iDrive controller | Your results with their date and time, the last two dyno runs, and your options |
+| Performance | Speed, acceleration, revs, gear, outside temperature, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your results with their date and time, the last two dyno runs, and your options |
 | Phone Mirror | Speed, the car's own Bluetooth name (which can hold the last digits of the VIN, and which phones on the same Wi-Fi can see while the app is open), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The names and keys of the phones that may connect, the receiver's own key, and your options |
 | Pong | Speed and gear (to know if the car is in Park), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your scores and options |
 | Seats | Speed, the seats' positions from Comfort, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Which sides the driver and the menu are on. Comfort keeps the seat positions |
 | Fault Scanner | Fault codes, the values stored with them, the type of each control unit that has codes, Check Control messages, service items, speed, revs and ignition before it clears codes, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The last scan and your options |
 | Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
 | GBA | Speed, to pause the game while you drive, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your games, save states and options |
+| UI Elements | The pictures of iDrive's menus and the head unit's software version. No car signals | Copies of those pictures, and a list of them with the software version and the iDrive folders it looked in. Removing it deletes both |
 | MTube | Speed, whether the car is started, the battery's charge and the iDrive controller | Your sign-in, saved videos, where each video was left, your last six searches, your options, the link to your phones, and yt-dlp. A video that you do not save is deleted after it has played. **Sign out** deletes the sign-in, and **Turn casting off** unlinks the phones |
 
-The apps also keep a list of their own errors on the head unit, with the VIN, network addresses and positions taken out, and the model code and usage numbers that wait to be sent.
+The apps, except UI Elements, also keep a list of their own errors on the head unit, with the VIN, network addresses and positions taken out, and the model code and usage numbers that wait to be sent.
 
 Other software has its own rules. The MGU Store downloads the apps from GitHub and can send anonymous [usage statistics](https://github.com/robertnisipeanu/mgu-store#usage-statistics), which you can turn off in the Store. IterioDev Comfort is separate too.
 
@@ -319,7 +331,7 @@ These parts belong to others and keep their own terms:
 
 | Part | Used in | Terms |
 |---|---|---|
-| [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
+| [idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps) | All apps except UI Elements | MIT, [licence](kit-changes/LICENSE-idrive7-apps.txt) |
 | [mGBA](https://github.com/mgba-emu/mgba) 0.10.3 | GBA | [MPL-2.0](https://github.com/mgba-emu/mgba/blob/0.10.3/LICENSE), used without changes. `apps/gba/build.sh` builds it from its source |
 | Code by others in MTube's service | MTube | GPL and others, [all licences](apps/mtube/THIRD_PARTY_LICENSES) |
 | [UxPlay](https://github.com/FDH2/UxPlay) 1.74 with playfair, and other code in Phone Mirror's service | Phone Mirror | GPL and others, [all licences](apps/phone_mirror/THIRD_PARTY_LICENSES) |

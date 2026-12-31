@@ -1,0 +1,23 @@
+[Unit]
+Description=Copies the pictures of BMW's menus to where apps can read them
+RequiresMountsFor=/var/opt /mnt/dataro
+After=local-fs.target
+
+[Service]
+# simple, not oneshot: the head unit's start never waits for the copying
+Type=simple
+RemainAfterExit=yes
+# root, because BMW's folder is closed to apps. Of root's rights it keeps one: to read files closed to others.
+User=root
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+ExecStartPre=+-/bin/mkdir -m 0755 -p /var/opt/ui-elements
+ExecStart=/usr/bin/node /var/opt/ui-elements-d/current/copy.js
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=200M
+LimitCORE=1
+
+[Install]
+WantedBy=multi-user.target
