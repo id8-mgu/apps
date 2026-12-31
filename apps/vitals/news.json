@@ -1,0 +1,9 @@
+[
+  {
+    "version": "0.1.4",
+    "notes": [
+      "This list of what is new, after each update",
+      "Fixed: pushing the controller left now closes the app only from the furthest left menu"
+    ]
+  }
+]
