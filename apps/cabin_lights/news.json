@@ -1,9 +1,13 @@
 [
+  { "version": "0.4.2", "notes": [
+    "Hiding the list keeps the whole cabin in view, at the same size",
+    "The name is now written Cabin Lighting"
+  ] },
   { "version": "0.4.1", "notes": [
     "Tidied up the code. The app works the same as before"
   ] },
   { "version": "0.4.0", "notes": [
-    "Tap the picture to hide the list and see the cabin closer up",
+    "Tap the picture to hide the list, and again to bring it back",
     "The Light list is shorter: tap a light in the picture to colour only that one",
     "The colour squares are gone: use the Colour and Strength sliders",
     "A list of what is new, shown once after an update",

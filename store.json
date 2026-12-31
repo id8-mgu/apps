@@ -1,7 +1,7 @@
 {
   "apps": {
     "cabin_lights": {
-      "title": "Cabin lighting",
+      "title": "Cabin Lighting",
       "description": "Colours, looks and lights that react to the car. Needs IterioDev Comfort.",
       "icon": "cabin_lights.png"
     },

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Cabin lighting - every light in an M2's cabin in its own colour: looks, a look for each drive mode, lights that react to
+ * Cabin Lighting - every light in an M2's cabin in its own colour: looks, a look for each drive mode, lights that react to
  * the car, and the car's own lighting back whenever this is off, stopped or gone.
  *   model.js   what each light should show        driver.js   puts it on the car, through IterioDev Comfort (comfort.js)
  *   car.js     the car's signals                  view.js     the pages (pics.js: the cabin picture, kit/menu.js: the menu)

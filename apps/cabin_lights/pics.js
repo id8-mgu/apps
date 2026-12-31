@@ -10,7 +10,7 @@ const { setImage } = require('./kit/record');
 const GLOW = { pDash: [156, 226, 668, 248], dDash: [1432, 260, 352, 250], pFoot: [328, 468, 474, 284], dFoot: [1086, 498, 620, 292], pHandle: [0, 302, 200, 168], dHandle: [1736, 332, 184, 184], tray: [812, 494, 262, 108], pPanel: [0, 416, 74, 132], dPanel: [1846, 464, 74, 132] };
 // the door panels are lit blue in the picture itself: these go dark first when they have another colour
 const COVER = ['pPanel', 'dPanel'], DARK = 740;
-const PW = 1920, PH = 926, ZOOM = 210, CABIN = 700, FIRST = 710;
+const PW = 1920, PH = 926, WIDE = 792, CABIN = 700, FIRST = 710;
 let data = null, side = null;
 const raw = {};
 function pixels(name) {
@@ -46,10 +46,10 @@ function load(lhd) {
     });
 }
 /**
- * Where the photo goes in w units beside the menu: all of it next to the list, and closer when the list is hidden, from
- * ZOOM pixels down, where the lights are. k: units a pixel.
+ * Where the photo goes in w units beside the menu: the whole cabin at one size, in the middle when the list is hidden.
+ * k: units a pixel.
  */
-function place(x, w) { const k = w / PW; return { x, w, k, y: w > 1000 ? -ZOOM * k : 0 }; }
+function place(x, w) { const s = Math.min(w, WIDE); return { x: x + (w - s) / 2, w: s, k: s / PW, y: 0 }; }
 /** a box in the photo as it is on the screen, mirrored for left-hand drive */
 const at = (p, b) => [p.x + (side ? PW - b[0] - b[2] : b[0]) * p.k, p.y + b[1] * p.k, b[2] * p.k, b[3] * p.k];
 function cabin(cv, p) { cv.picture(CABIN, p.x, p.y, p.w / 2, PH * p.k, 0); cv.picture(CABIN + 1, p.x + p.w / 2, p.y, p.w / 2, PH * p.k, 0); }

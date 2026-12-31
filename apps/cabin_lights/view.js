@@ -6,7 +6,7 @@
 const pics = require('./pics');
 const { Menu, C } = require('./kit/menu');
 const { L, PANELS, NAT, MODES, FX, rgb } = require('./model');
-const H = 382, TOP = 31, LOW = 364;
+const H = 382, TOP = 31;
 const HIT = { pHandle: [0, 286, 225, 138], pPanel: [0, 424, 160, 119], pFoot: [412, 524, 349, 218], pDash: [257, 286, 470, 102], centre: [807, 487, 272, 114], dDash: [1581, 286, 138, 102], dFoot: [1147, 545, 366, 206], dHandle: [1699, 318, 221, 145], dPanel: [1760, 465, 160, 124] };    // in the photo's pixels, as pics.js has them
 const ALL = L.concat(PANELS), OWN = [210, 8, NAT.panel];    // OWN: where a panel's sliders start from BMW's own colours
 const EYE = { doors: 0.4, centre: 0.25, panel: 0.4 };       // how the picture shows a lamp's level
@@ -113,6 +113,8 @@ class View {
             if (l.g === 'panel') pics.cover(cv, p, l.id);
             pics.glow(cv, p, l.id, this.shown(l));
         });
+        // the photo's edges fade into the dark beside it when the list is hidden
+        if (p.x > x0 + 1) { cv.rampRect(p.x - 1, 0, 90, H, 0, ['#04060a', '#04060a00']); cv.rampRect(p.x + p.w - 89, 0, 90, H, 0, ['#04060a00', '#04060a']); }
         cv.noclip();
         this.caption(x0 + menu.cw / 2);
         const spot = (k) => { const b = pics.at(p, HIT[k]), y = Math.max(0, b[1]); return [b[0], y, b[2], Math.min(H, b[1] + b[3]) - y]; };
@@ -124,7 +126,7 @@ class View {
     caption(mid) {
         const menu = this.menu, key = menu.key, why = this.m.s.off ? '' : this.o.status();
         const say = key === 'copy' ? 'Tap the light to copy the colour from' : key === 'colour' || menu.full ? 'Tap a light to colour it' : menu.about;
-        let y = !menu.full ? TOP : why ? LOW - 26 : LOW;       // (closer up, the car's screen is at the top)
+        let y = TOP;
         [[why, C.warn], [say, C.text]].forEach((q) => {
             if (!q[0]) return;
             const put = (x, d, c) => menu.wrap(q[0], x, y + d, 20, c, menu.cw - 60, 26, 2, 'center');
@@ -188,7 +190,7 @@ class View {
         const m = this.m, s = m.s, rp = this.o.reports, box = (key, label, about, on, fn) => ({ key, label, about, box: true, on, run: this.did(fn) });
         const al = (k) => box(k, OPT[k][0], OPT[k][1], s.al[k], () => { s.al[k] = !s.al[k]; if (k === 'welcome' && s.al[k]) m.welcome = Date.now(); });
         const start = (id, label, about) => ({ key: 'start-' + (id || 'last'), label, about, on: s.startWith === id, run: this.did(() => { s.startWith = id; }) });
-        return { rows: [{ key: 'off', label: 'Cabin lighting', about: s.off ? "BMW's own lighting is on" : 'This app sets your lights', toggle: true, on: !s.off, run: this.did(() => { s.off = !s.off; }) },
+        return { rows: [{ key: 'off', label: 'Cabin Lighting', about: s.off ? "BMW's own lighting is on" : 'This app sets your lights', toggle: true, on: !s.off, run: this.did(() => { s.off = !s.off; }) },
             al('welcome'), box('white', 'White footwells', 'Footwells turn white when door is open', s.white, () => { s.white = !s.white; }), al('night'), al('dayoff'),
             { key: 'start', label: 'Start with', about: 'The lights change to this every time the car starts', choices: [start('', 'Last used', 'Keeps the colours from your last drive')].concat(m.looks().map((q) => start(q.id, q.label, q.note))) },
             rp && box('reports', 'Share reports', 'Sends errors and usage, never who you are', rp.on, () => { rp.set(!rp.on); }),

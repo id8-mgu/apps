@@ -53,11 +53,11 @@ Tap a light in the picture, or pick a group under **Light**, then set its colour
 The Reactive page makes the lights respond to things like revs, warm-up, boost, indicators, open doors and heated seats. All of that is off until you turn it on. Options has a welcome sweep, white footwells when a door opens, and dimming at night or off by day.
 
 <img src="screenshots/cabin-lighting-colour.webp" width="49%" alt="The Colour page"> <img src="screenshots/cabin-lighting-reactive.webp" width="49%" alt="The Reactive page">
-<img src="screenshots/cabin-lighting-closer.webp" width="49%" alt="The cabin closer up, with the list hidden">
+<img src="screenshots/cabin-lighting-hidden.webp" width="49%" alt="The whole cabin with the list hidden">
 
 - If the app stops, the car's own lighting comes back within about a minute.
 - The M panels in the doors keep BMW's own light until you pick a colour for them or choose a look. The ready-made looks light them white, except Stealth, which turns them off. Effects and Reactive do not change them.
-- Tap the picture beside the lights to hide the list and see the cabin closer up. Tap a light there to open its colours. The closer view has only been tested on a computer.
+- Tap the picture beside the lights to hide the list, and again to bring it back. Tap a light while it is hidden to open its colours. Hiding the list has only been tested on a computer.
 - One light alone can only be picked by touch. With the controller you pick a group, such as the footwells.
 
 </details>
