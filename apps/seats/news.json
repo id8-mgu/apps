@@ -1,0 +1,11 @@
+[
+  {
+    "version": "0.1.6",
+    "notes": [
+      "Seats always shows both seats full screen, without a list beside them",
+      "To save easy exit, press Save under a seat, then Easy exit",
+      "The iDrive controller goes round the arrows and buttons straight away",
+      "Fixed: a push to the left closes the app only from the far left"
+    ]
+  }
+]
