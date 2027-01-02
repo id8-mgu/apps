@@ -298,6 +298,113 @@ index 38773f5..e734df1 100644
  
 -module.exports = { get, has, measure, piece, PIECE_H };
 +module.exports = { alias, add, get, has, measure, piece, PIECE_H };
+diff --git a/kit/runtime/fonts/UFL-Ubuntu.txt b/kit/runtime/fonts/UFL-Ubuntu.txt
+new file mode 100644
+index 0000000..791420e
+--- /dev/null
++++ b/kit/runtime/fonts/UFL-Ubuntu.txt
+@@ -0,0 +1,101 @@
++The fonts label, bold, light, num and gear in this folder are drawn from the Ubuntu font family (renamed, and stored as
++pictures of their letters).
++
++Copyright 2011 Canonical Ltd. Licensed under the Ubuntu Font Licence 1.0
++
++-------------------------------
++UBUNTU FONT LICENCE Version 1.0
++-------------------------------
++
++PREAMBLE
++This licence allows the licensed fonts to be used, studied, modified and
++redistributed freely. The fonts, including any derivative works, can be
++bundled, embedded, and redistributed provided the terms of this licence
++are met. The fonts and derivatives, however, cannot be released under
++any other licence. The requirement for fonts to remain under this
++licence does not require any document created using the fonts or their
++derivatives to be published under this licence, as long as the primary
++purpose of the document is not to be a vehicle for the distribution of
++the fonts.
++
++DEFINITIONS
++"Font Software" refers to the set of files released by the Copyright
++Holder(s) under this licence and clearly marked as such. This may
++include source files, build scripts and documentation.
++
++"Original Version" refers to the collection of Font Software components
++as received under this licence.
++
++"Modified Version" refers to any derivative made by adding to, deleting,
++or substituting -- in part or in whole -- any of the components of the
++Original Version, by changing formats or by porting the Font Software to
++a new environment.
++
++"Copyright Holder(s)" refers to all individuals and companies who have a
++copyright ownership of the Font Software.
++
++"Substantially Changed" refers to Modified Versions which can be easily
++identified as dissimilar to the Font Software by users of the Font
++Software comparing the Original Version with the Modified Version.
++
++To "Propagate" a work means to do anything with it that, without
++permission, would make you directly or secondarily liable for
++infringement under applicable copyright law, except executing it on a
++computer or modifying a private copy. Propagation includes copying,
++distribution (with or without modification and with or without charging
++a redistribution fee), making available to the public, and in some
++countries other activities as well.
++
++PERMISSION & CONDITIONS
++This licence does not grant any rights under trademark law and all such
++rights are reserved.
++
++Permission is hereby granted, free of charge, to any person obtaining a
++copy of the Font Software, to propagate the Font Software, subject to
++the below conditions:
++
++1) Each copy of the Font Software must contain the above copyright
++notice and this licence. These can be included either as stand-alone
++text files, human-readable headers or in the appropriate machine-
++readable metadata fields within text or binary files as long as those
++fields can be easily viewed by the user.
++
++2) The font name complies with the following:
++(a) The Original Version must retain its name, unmodified.
++(b) Modified Versions which are Substantially Changed must be renamed to
++avoid use of the name of the Original Version or similar names entirely.
++(c) Modified Versions which are not Substantially Changed must be
++renamed to both (i) retain the name of the Original Version and (ii) add
++additional naming elements to distinguish the Modified Version from the
++Original Version. The name of such Modified Versions must be the name of
++the Original Version, with "derivative X" where X represents the name of
++the new work, appended to that name.
++
++3) The name(s) of the Copyright Holder(s) and any contributor to the
++Font Software shall not be used to promote, endorse or advertise any
++Modified Version, except (i) as required by this licence, (ii) to
++acknowledge the contribution(s) of the Copyright Holder(s) or (iii) with
++their explicit written permission.
++
++4) The Font Software, modified or unmodified, in part or in whole, must
++be distributed entirely under this licence, and must not be distributed
++under any other licence. The requirement for fonts to remain under this
++licence does not affect any document created using the Font Software,
++except any version of the Font Software extracted from a document
++created using the Font Software may only be distributed under this
++licence.
++
++TERMINATION
++This licence becomes null and void if any of the above conditions are
++not met.
++
++DISCLAIMER
++THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
++MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
++COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
++COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
++DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
++DEALINGS IN THE FONT SOFTWARE.
 diff --git a/kit/runtime/gauges.js b/kit/runtime/gauges.js
 index 336d46d..19e4920 100644
 --- a/kit/runtime/gauges.js
@@ -891,7 +998,7 @@ index f9ea5b3..90b739b 100644
          name: 'Ice White',
          bg: '#050607', panelTop: '#1a1c20', panelBottom: '#0d0e10', panelEdge: '#2e3138',
 diff --git a/kit/tools/bake_fonts.py b/kit/tools/bake_fonts.py
-index 53c173b..83c6ad1 100644
+index 53c173b..425256e 100644
 --- a/kit/tools/bake_fonts.py
 +++ b/kit/tools/bake_fonts.py
 @@ -31,6 +31,9 @@ FAMILIES = {
@@ -914,7 +1021,7 @@ index 53c173b..83c6ad1 100644
          w, h = max(0, bbox[2] - bbox[0]), max(0, bbox[3] - bbox[1])
          if w and h:
 diff --git a/kit/tools/build.py b/kit/tools/build.py
-index a7cfb39..d721d2b 100644
+index a7cfb39..799ffac 100644
 --- a/kit/tools/build.py
 +++ b/kit/tools/build.py
 @@ -608,11 +608,35 @@ def check_catalog_glyphs(font_dir, catalogs):
@@ -988,7 +1095,7 @@ index a7cfb39..d721d2b 100644
              shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', f))
          elif os.path.isdir(os.path.join(adir, f)):
              # data folders go along as one compressed file, read with kit/runtime/pack.js
-@@ -701,6 +733,11 @@ def build(app_id, language='en', preview_only=False):
+@@ -701,19 +733,28 @@ def build(app_id, language='en', preview_only=False):
              with open(data, 'w', encoding='utf-8', newline='\n') as file:
                  json.dump(catalog(), file, ensure_ascii=False, separators=(',', ':'))
              pack_data.pack(temporary, os.path.join(src, 'javascript', 'diagnostic_i18n.pack'))
@@ -1000,7 +1107,16 @@ index a7cfb39..d721d2b 100644
      kr = os.path.join(KIT, 'runtime')
      for f in os.listdir(kr):
          p = os.path.join(kr, f)
-@@ -713,7 +750,7 @@ def build(app_id, language='en', preview_only=False):
++        if f == 'locales':
++            continue      # only this script reads them: the app's texts, in every language of the head unit, are in kit/locale.json
+         if os.path.isdir(p):
+             shutil.copytree(p, os.path.join(src, 'javascript', 'kit', f))
+         else:
+             shutil.copy(p, os.path.join(src, 'javascript', 'kit', f))
++    # the kit's licence goes with every copy of it; those of its fonts are in kit/fonts
++    shutil.copy(os.path.join(KIT, '..', 'LICENSE'), os.path.join(src, 'javascript', 'kit', 'LICENSE'))
+     if missing:
+         # what fit_to_unit took out: the app logs it at each start (kit/runtime/mgu.js)
          json.dump(missing, open(os.path.join(src, 'javascript', 'kit', 'missing-interfaces.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
      if app_id != 'redline':
          # Barlow is only the gear on Redline's HUD layouts: other apps don't carry its atlas
@@ -1009,7 +1125,7 @@ index a7cfb39..d721d2b 100644
              p = os.path.join(src, 'javascript', 'kit', 'fonts', name)
              if os.path.exists(p):
                  os.remove(p)
-@@ -769,8 +806,10 @@ def build(app_id, language='en', preview_only=False):
+@@ -769,8 +810,10 @@ def build(app_id, language='en', preview_only=False):
              body = file.read()
          with open(entry, 'wb') as file:
              file.write(comment.encode('utf-8') + body)
@@ -1021,7 +1137,7 @@ index a7cfb39..d721d2b 100644
      json.dump(rt_spec, open(os.path.join(src, 'javascript', 'kit', 'app-spec.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
      locale = {'language': language, 'strings': load_locale(language)}
      if hmi_locales:
-@@ -786,8 +825,11 @@ def build(app_id, language='en', preview_only=False):
+@@ -786,8 +829,11 @@ def build(app_id, language='en', preview_only=False):
      if preview_only:
          print('%s %s: offline preview in %s (NO SDK, NOT INSTALLABLE)' % (app_id, ver, stage))
          return
