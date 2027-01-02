@@ -140,7 +140,7 @@ t('left closes the app only from the menu, one step at a time', async () => {
     await press('Video in motion'); await until(/For tracks/); await left(3); await until(/For tracks/, true); await press('Video in motion'); await press('Cancel');
     await tap(60, 115); await tap(262, 150); await state('playing'); await speed(50); await until(/The picture returns/); await left(4);   // no menu here
     await speed(0); await until(/Up next/); shut = [];
-    ['home', 'watch', 'settings', 'cast'].forEach((p) => assert(pages.indexOf(p) >= 0, p)); assert(pages.every((p) => require('../app/app.json').pages.indexOf(p) >= 0), pages.join());
+    ['home', 'watch', 'settings', 'cast'].forEach((p) => assert(pages.indexOf(p) >= 0, p)); assert(pages.every((p) => require('../app.json').pages.indexOf(p) >= 0), pages.join());
 });
 t('no internet, a video that fails, the service gone and back', async () => {
     s.fail.feed = 'feed offline'; shift += 700000; await speed(0); await tap(32, 32); await tap(60, 190); await until(/No internet|New from/); s.fail.feed = null;

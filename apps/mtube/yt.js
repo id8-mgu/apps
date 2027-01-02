@@ -182,7 +182,7 @@ class Model {
             if (m.error) this.chans.error = String(m.error); else {
                 this.chans.error = null;
                 this.chans.items = (Array.isArray(m.items) ? m.items : []).filter((c) => c && /^UC[\w-]{22}$/.test(c.id))
-                    .map((c) => ({ id: c.id, title: String(c.title || c.id), handle: String(c.handle || ''), key: fold(c.title) }));
+                    .map((c) => ({ id: c.id, title: String(c.title || c.id) }));
             }
         } else if (m.ev === 'channel') {
             const c = this.chan;
@@ -308,8 +308,6 @@ class Model {
     askDiag() { return this.send({ cmd: 'diag' }); }
     /** the driver hears nothing: the service leaves the way it plays through out and goes on with the next */
     noSound() { return this.send({ cmd: 'nosound' }); }
-    /** the service forgets what it found and left out: the next play tries every way again */
-    soundReset() { return this.send({ cmd: 'soundreset' }); }
     prefetch(id) { return this.connected && this._known(id) ? this.send({ cmd: 'prefetch', id }) : false; }
     /** the screens draw item id: its thumb asked once (until it comes, or the item goes), if not held; true when asked now */
     wantThumb(id) {
@@ -451,13 +449,6 @@ class Model {
         c.loading = false; c.error = 'The MTube service is not running';
         return false;
     }
-    /** the channels whose name starts with q (one letter or digit), else holds q (also the @handle); case and accents aside */
-    findChannels(q) {
-        const all = (this.chans && this.chans.items) || [], k = fold(q);
-        if (!k) return all;
-        if (k.length === 1) return all.filter((c) => c.key.charAt(0) === k);
-        return all.filter((c) => c.key.indexOf(k) >= 0 || fold(c.handle).indexOf(k) >= 0);
-    }
     /** show channel id's page (title: its name, until it loads) */
     openChannel(id, title) {
         const same = this.chan && this.chan.id === id;
@@ -478,12 +469,6 @@ class Model {
     }
 }
 
-/** "Élise Atelier" -> "elise atelier": what a channel search compares */
-function fold(t) {
-    let s = String(t || '');
-    try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* a Node without ICU: accents kept */ }
-    return s.toLowerCase().trim();
-}
 function valid(items, n) { return (Array.isArray(items) ? items : []).filter((r) => r && typeof r.id === 'string').slice(0, n || 10); }
 
 /** 83000 -> "1:23", 3723000 -> "1:02:03" */

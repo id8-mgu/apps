@@ -2,7 +2,7 @@
   "id": "mtube",
   "title": "MTube",
   "description": "Videos in the car, with an unofficial client for YouTube: your Home and Following pages, search, saved videos and full screen. The picture shows while parked, the sound can carry on while you drive. Needs the MTube service.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OMTB",

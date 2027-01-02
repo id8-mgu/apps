@@ -1,7 +1,8 @@
 Third-party licences
 ====================
 
-RideTube itself is GPL-3.0-or-later (LICENSE). The parts below come from others.
+MTube is GPL-3.0-or-later (LICENSE), like RideTube, which it is made from. The parts below come from others. The folders are
+those of apps/mtube in github.com/id8-mgu/apps, except kit/, which is in the app's package.
 
 1. kit/ - the idrive7-apps app kit (github.com/cauliflowermossgrape/idrive7-apps), MIT (also kit/LICENSE):
 
@@ -28,12 +29,12 @@ RideTube itself is GPL-3.0-or-later (LICENSE). The parts below come from others.
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
-2. native/ytdec - src/decoder_msdk.*, src/nal_reader.*, test/nal_reader_test.cpp, tools/*.py, abi/*.symbols and
+2. ytdec/ - src/decoder_msdk.*, src/nal_reader.*, test/nal_reader_test.cpp, tools/*.py, abi/*.symbols and
    docker/Dockerfile: Copyright (C) 2026 Robert Nisipeanu, from waze-on-cluster, GPL-3.0-or-later (LICENSE);
    src/decoder_msdk.* modified 2026-11 by JustAnotherPU for RideTube (noted in each file), the rest unchanged;
    abi/libvsomeip3.so.3.symbols: MPL-2.0 (https://mozilla.org/MPL/2.0/). The notices are in the files.
 
-3. native/ytdec/abi/include/mfx - Intel Media SDK API headers, compiled into ytdec, MIT (also in that folder):
+3. ytdec/abi/include/mfx - Intel Media SDK API headers, compiled into ytdec, MIT (also in that folder):
 
     Copyright (c) 2007-2019 Intel Corporation
     
@@ -55,8 +56,8 @@ RideTube itself is GPL-3.0-or-later (LICENSE). The parts below come from others.
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
-4. native/jap-ridetube-d/vendor/jpeg-js - jpeg-js 0.4.4 decoder (github.com/jpeg-js/jpeg-js), BSD-3-Clause
-   (also in that folder; shipped in the jap-ridetube-d tool kit):
+4. service/vendor/jpeg-js - jpeg-js 0.4.4 decoder (github.com/jpeg-js/jpeg-js), BSD-3-Clause
+   (also in that folder; shipped in the MTube service):
 
     Copyright (c) 2014, Eugene Ware
     All rights reserved.
@@ -116,17 +117,16 @@ RideTube itself is GPL-3.0-or-later (LICENSE). The parts below come from others.
    meriyah (ISC, Copyright (c) 2019 and later, KFlash and others) and astring (MIT, Copyright (c) 2015,
    David Bonnet), with their notices kept inside that file.
 
-6. Fonts baked into kit/runtime/fonts: Ubuntu (Ubuntu Font Licence 1.0, kit/runtime/fonts/UFL-Ubuntu.txt),
-   Noto Sans SC (SIL Open Font License 1.1, kit/runtime/fonts/OFL-NotoSansSC.txt) and, for Korean
-   (kit/localization/fonts/korean.json), Noto Sans CJK KR (SIL Open Font License 1.1,
-   kit/runtime/fonts/OFL-NotoSansKR.txt).
+6. Fonts in kit/fonts: Ubuntu (Ubuntu Font Licence 1.0, kit/fonts/UFL-Ubuntu.txt), Noto Sans SC (SIL Open Font
+   License 1.1, kit/fonts/OFL-NotoSansSC.txt) and Hind (SIL Open Font License 1.1, kit/fonts/OFL-Hind.txt), which is
+   also in latin.js.
 
-8. SponsorBlock - skip segments come from the SponsorBlock API (sponsor.ajay.app) at run time; its data is
-   licensed CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). The app credits it on its
-   menu page.
+7. SponsorBlock - skip segments come from the SponsorBlock API (sponsor.ajay.app) at run time; its data is
+   licensed CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). The app credits it in
+   its settings.
 
-9. native/ytaud (the service's file "ytaud", for iDrive 8) - built from native/ytaud/ytaud.c (GPL-3.0-or-later) and
-   FAAD2 (github.com/knik0/faad2 at the commit pinned in native/ytaud/build.sh), GPL-2.0-or-later:
+8. ytaud/ (the service's file "ytaud") - built from ytaud/ytaud.c (GPL-3.0-or-later) and
+   FAAD2 (github.com/knik0/faad2 at the commit pinned in ytaud/build.sh), GPL-2.0-or-later:
 
     FAAD2 - Freeware Advanced Audio (AAC) Decoder including SBR decoding
     Copyright (C) 2003-2005 M. Bakker, Nero AG, http://www.nero.com
@@ -138,11 +138,8 @@ RideTube itself is GPL-3.0-or-later (LICENSE). The parts below come from others.
 
     Code from FAAD2 is copyright (c) Nero AG, www.nero.com
 
-   It is linked with musl (musl.libc.org), MIT licence, Copyright (c) 2005-2020 Rich Felker, et al.
+   It is linked static with musl (musl.libc.org), MIT licence, Copyright (c) 2005-2020 Rich Felker, et al.
+   ytaud/build.sh builds it again from the sources. AAC is covered by patents in some countries.
 
-   The program is linked static with the GNU C Library (LGPL-2.1-or-later, sourceware.org/glibc) of the build
-   machine (Ubuntu); native/ytaud/build.sh builds it again from the sources. AAC is covered by patents in some
-   countries.
-
-RideTube is not affiliated with, endorsed by or sponsored by Google LLC or YouTube. YouTube is a trademark of
+MTube is not affiliated with, endorsed by or sponsored by Google LLC or YouTube. YouTube is a trademark of
 Google LLC; the name is used only to say what service the app is a client for.
