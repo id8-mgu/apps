@@ -4,16 +4,18 @@
  * revs, doors ...) and the options. Pure: a state, a car, a clock in; a colour per light out. No I/O.
  * A colour is [hue 0-359, strength 0-100, brightness 0-100]; brightness is the lamp's own, sent apart from the colour.
  */
-// loc or locs: the light modules (lin.js) behind each one. The dash centre module (0x15) feeds the inner end of the
+// locs: the light modules (lin.js) behind each one. A car has only some of them: larger ones also have door lines, second
+// strips and lights in the back, which go with the front light on their side. The dash centre module (0x15) feeds the inner end of the
 // passenger's dash line, so the two always go together. The roof lights follow no module and no whole circuit: not here.
+const { CARS, car } = require('./cars');
 const L = [
-    { id: 'pHandle', g: 'doors', side: 'P', x: 0, name: 'Passenger door handle', loc: 0x0e, at: 1.1 },
-    { id: 'pFoot', g: 'feet', side: 'P', x: 0, name: 'Passenger footwell', loc: 0x03, at: 1.6 },
-    { id: 'pDash', g: 'dash', side: 'P', x: 0, name: 'Dash line, passenger', locs: [0x17, 0x15], at: 0.6 },
-    { id: 'tray', g: 'centre', side: 'C', x: 1, name: 'Phone tray', loc: 0x1d, at: 0.3 },
-    { id: 'dDash', g: 'dash', side: 'D', x: 2, name: 'Dash line, driver', loc: 0x13, at: 0.6 },
-    { id: 'dFoot', g: 'feet', side: 'D', x: 2, name: 'Driver footwell', loc: 0x01, at: 1.6 },
-    { id: 'dHandle', g: 'doors', side: 'D', x: 2, name: 'Driver door handle', loc: 0x07, at: 1.1 },
+    { id: 'pHandle', g: 'doors', side: 'P', x: 0, name: 'Passenger door handle', locs: [0x0e, 0x0c, 0x0d, 0x0f, 0x10, 0x11, 0x12, 0x22, 0x64, 0x65], at: 1.1 },
+    { id: 'pFoot', g: 'feet', side: 'P', x: 0, name: 'Passenger footwell', locs: [0x03, 0x04], at: 1.6 },
+    { id: 'pDash', g: 'dash', side: 'P', x: 0, name: 'Dash line, passenger', locs: [0x17, 0x15, 0x16, 0x18], at: 0.6 },
+    { id: 'tray', g: 'centre', side: 'C', x: 1, name: 'Phone tray', locs: [0x1d, 0x1e, 0x1f, 0x20, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x4b, 0x4c], at: 0.3 },
+    { id: 'dDash', g: 'dash', side: 'D', x: 2, name: 'Dash line, driver', locs: [0x13, 0x14], at: 0.6 },
+    { id: 'dFoot', g: 'feet', side: 'D', x: 2, name: 'Driver footwell', locs: [0x01, 0x02], at: 1.6 },
+    { id: 'dHandle', g: 'doors', side: 'D', x: 2, name: 'Driver door handle', locs: [0x07, 0x05, 0x06, 0x08, 0x09, 0x0a, 0x0b, 0x21, 0x62, 0x63], at: 1.1 },
 ];
 // the M panels in the doors, two modules each: BMW's own colours (null) unless the owner or a look sets one. Not part of effects or Reactive
 const PANELS = [
@@ -35,7 +37,7 @@ const VIOLET = [268, 90, 100];
 const SIDES = { P: [295, 94, 100], D: [194, 100, 100] };      // His & Hers
 // panel: the door panels in a look. Null for a side: BMW's own. None at all (saved before 0.2.0): they stay as they are
 const LOOKS = [
-    { id: 'mcolours', label: 'M colours', note: 'Matches the door panels', panel: white(100), z: wearing(by({ dash: [200, 75, 100], doors: [226, 100, 100], feet: [0, 100, 90], rest: [226, 100, 80] })) },
+    { id: 'mcolours', label: 'M colours', note: 'Light blue, blue and red', panel: white(100), z: wearing(by({ dash: [200, 75, 100], doors: [226, 100, 100], feet: [0, 100, 90], rest: [226, 100, 80] })) },
     { id: 'stealth', label: 'Stealth', note: 'Dash only, dim red', panel: white(0), z: wearing(by({ dash: [0, 100, 45], rest: [0, 100, 0] })) },
     { id: 'midnight', label: 'Midnight', note: 'Deep blue, low', panel: white(35), z: wearing(by({ dash: [222, 100, 60], feet: [228, 100, 45], doors: [225, 100, 35], rest: [225, 100, 25] })) },
     { id: 'hishers', label: 'His & Hers', note: 'Pink on passenger side, blue on driver side', panel: white(100), z: wearing((l) => SIDES[l.side] || [210, 8, 100]) },
@@ -52,7 +54,7 @@ const FX = { solid: ['Steady', 'The lights stay on your colour.'], breathing: ['
 // what is kept on the car (state.json)
 const fresh = () => ({ z: wearing(() => BLUE), look: '', anim: 'solid', speed: 50, to: VIOLET, byMode: false, modeLook: Object.assign({}, DEFLOOK),
     live: { warm: false, rev: false, boost: false, redline: false, sport: false, seats: false }, al: { turn: false, door: false, hazard: false, welcome: false, night: false, dayoff: false },
-    v: 5, panel: { P: null, D: null }, white: false, off: false, startWith: '', lhd: false, menuRight: false, mine: [], count: 0 });
+    v: 5, panel: { P: null, D: null }, car: '', white: false, off: false, startWith: '', lhd: false, menuRight: false, mine: [], count: 0 });
 
 const isC = (c) => Array.isArray(c) && c.length === 3 && c.every((v) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 360);
 const isZ = (z) => !!z && typeof z === 'object' && L.every((l) => isC(z[l.id]));
@@ -76,6 +78,7 @@ function restore(o) {
     // the look that is on brings its new door panels, unless the owner had picked a colour for them
     const on = !(o.v >= 5) && LOOKS.find((m) => m.id === s.look), now = String([s.panel.P, s.panel.D]);
     if (on && (now === String([null, null]) || now === String(WAS[on.id]))) s.panel = panels(on.panel);
+    if (CARS.some((c) => c.id === o.car)) s.car = o.car;
     if (known(o.startWith)) s.startWith = o.startWith;
     Object.keys(DEFLOOK).forEach((k) => { if (o.modeLook && known(o.modeLook[k])) s.modeLook[k] = o.modeLook[k]; });
     return s;
@@ -87,6 +90,7 @@ class Model {
         // car: null = the car has not said
         this.car = { oil: null, rpm: null, torque: null, dDoor: false, pDoor: false, ind: '', haz: false, setup: '', mmode: '', eng: '', night: null, away: false };
         this.phase = 0; this.was = 0; this.welcome = -1e9; this.flash = null;
+        this.found = '';             // the interior that fits the car's own model code, once the car has said it
         this.preview = '';           // the drive mode whose look is being picked: shown on the lights meanwhile
         this.round = 1600;           // ms to write every lit light once (the driver measures it): effects never outrun it
     }
@@ -99,8 +103,10 @@ class Model {
     /** the look the drive mode brings, or null: the owner's own colours */
     modeWear() { return this.s.byMode || this.preview ? this.find(this.s.modeLook[this.lead()]) : null; }
     wear() { return this.modeWear() || this.s; }
+    /** the interior that was picked; until then the one that fits the car */
+    get interior() { return car(this.s.car || this.found); }
     /** the door panel on this side: a colour, or null for BMW's own */
-    panel(side) { return (this.wear().panel || this.s.panel)[side]; }
+    panel(side) { return !this.interior.groups.panel ? null : (this.wear().panel || this.s.panel)[side]; }
     put(m) { if (m.panel) this.s.panel = panels(m.panel); Object.assign(this.s, { look: m.id, z: every((l) => m.z[l.id].slice()), anim: m.anim, speed: m.speed, to: m.to.slice(), byMode: false, off: false }); }
     save(name, now) {
         const s = this.s, auto = !name.trim();

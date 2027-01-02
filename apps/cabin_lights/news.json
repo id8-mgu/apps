@@ -1,4 +1,11 @@
 [
+  { "version": "0.5.0", "notes": [
+    "Choose your car: the picture and the lights match it. M2, M3, M4, 2, 3 and 4 Series, i4, X5 and X6",
+    "Another car gets a plain list of its lights",
+    "Lights in the back follow the front light on their side",
+    "The picture is darker, so the lights stand out",
+    "Change the car under Options, Your car"
+  ] },
   { "version": "0.4.2", "notes": [
     "Hiding the list keeps the whole cabin in view, at the same size",
     "The name is now written Cabin Lighting"

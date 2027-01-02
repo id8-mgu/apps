@@ -18,10 +18,11 @@ These parts belong to others and keep their own terms:
 | [UxPlay](https://github.com/FDH2/UxPlay) 1.74 with playfair, and other code in Phone Mirror's service | Phone Mirror | GPL and others, [all licences](apps/phone_mirror/THIRD_PARTY_LICENSES) |
 | Material Symbols by Google | The icons in MTube | Apache 2.0, [licence](apps/mtube/NOTICE) |
 | [SponsorBlock](https://sponsor.ajay.app) | The parts of videos that MTube skips | CC BY-NC-SA 4.0 |
+| [jpeg-js](https://github.com/jpeg-js/jpeg-js) 0.4.4 | Opens the pictures in Cabin Lighting | BSD and Apache 2.0, [licences](apps/cabin_lights/NOTICE) |
 | Hind | Text, and the large digits in Pong | SIL Open Font License, [licence](kit/OFL-Hind.txt) |
 | Sarpanch | The large digits in Performance and Vitals | SIL Open Font License, [licence](apps/performance/NOTICE) |
 | Noto Sans SC and Ubuntu | Text from the kit | SIL Open Font License and [Ubuntu Font Licence](https://ubuntu.com/legal/font-licence) |
-| Cabin picture | Cabin Lighting and its screenshots | BMW press photo, © BMW AG. |
+| Cabin pictures | Cabin Lighting, its package and its screenshots | Four BMW press photos, © BMW AG, made darker, with the lights drawn in. |
 | Seat picture | Seats, its package and its screenshots | From BMW's iDrive 8 software, © BMW AG. |
 
 BMW, M and iDrive are trademarks of BMW AG. Game Boy Advance is a trademark of Nintendo. Pong is a trademark of Atari. YouTube is a trademark of Google. iPhone and AirPlay are trademarks of Apple. This project is not connected to any of these companies.

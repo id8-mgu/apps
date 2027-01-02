@@ -35,7 +35,7 @@ class Driver extends EventEmitter {
         this.changedAt = 0;
     }
     _add(k) {
-        const l = L.concat(PANELS).find((x) => (x.locs || [x.loc]).indexOf(k.loc) >= 0);
+        const l = L.concat(PANELS).find((x) => x.locs.indexOf(k.loc) >= 0);
         if (!l || !(k.bus === 0 || k.bus === 1) || !(k.nad >= 1 && k.nad <= 26)) return null;
         let m = this.mods.find((x) => x.bus === k.bus && x.nad === k.nad);
         if (!m) { m = { bus: k.bus, nad: k.nad, loc: k.loc, sent: null, base: null }; this.mods.push(m); }
@@ -65,8 +65,14 @@ class Driver extends EventEmitter {
             this.log.info('circuit ' + (g.bus + 1) + ': ' + g.list.map((r) => r.loc.toString(16) + '@' + r.nad + ' ' + r.rgb.join(',') + ' ' + r.bright).join(' | '));
         });
         this.found = got.length === 2;
-        if (this.mods.length) { this.say(''); this.emit('known', this.mods.map((m) => ({ bus: m.bus, nad: m.nad, loc: m.loc }))); } else this.say('The car did not list its lights. Trying again');
+        if (this.mods.length) { this.say(''); this.emit('known', this.mods.map((m) => ({ bus: m.bus, nad: m.nad, loc: m.loc }))); } else this.say(!got.length && await this._newer() ? 'IterioDev Comfort cannot set the lights for other apps in this car yet' : 'The car did not list its lights. Trying again');
         return this.found;
+    }
+    /** the lights this car listed, by id; null while that is not known */
+    get have() { return this.found && this.mods.length ? this.mods.map((m) => m.l.id) : null; }
+    /** some newer cars have another body controller, at another address, where Comfort lets other apps read but not set lights */
+    async _newer() {
+        try { const d = Array.from(await this.link.read(0x10, 0xf150, 3000)); return d[0] === 0x0f && d[1] === 0x28 && d[2] === 0xb0; } catch (e) { return false; }
     }
     /** every light written again: another app has let go of them */
     refresh() { this.mods.forEach((m) => { m.stale = true; }); }

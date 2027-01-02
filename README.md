@@ -44,7 +44,7 @@ The apps share one menu that works like iDrive's own, by touch or with the contr
 
 Customise your ambient lighting.
 
-- Set the colour and brightness of each light, by tapping it in a picture of the cabin
+- Set the colour and brightness of each light, by tapping it in a picture of your car's cabin
 - Choose a ready-made look or save your own, with a different one for each drive mode
 - Let the lights react to the car, such as its revs, doors or indicators
 
@@ -55,6 +55,10 @@ Needs IterioDev Comfort. Turn off Comfort's own light colours, or both apps will
 
 ![The His & Hers look, with pink on the passenger side and blue on the driver side](screenshots/cabin-lighting-looks.webp)
 
+**Your car:** the app suggests the car it is in the first time you open it, and **Options** changes it later. There are pictures for the M2, 2 Series Coupe, M3, M4, 3 Series, 4 Series, i4, X5 and X6. Any other car gets a plain list of its lights. The app only uses lights that your car says it has.
+
+<img src="screenshots/cabin-lighting-car.webp" width="49%" alt="Choosing the M3 and M4 from the list of cars"> <img src="screenshots/cabin-lighting-hidden.webp" width="49%" alt="The whole cabin with the list hidden">
+
 **Colour:** tap a light, or pick a group such as the footwells, and set its colour, strength and brightness. You can copy the colour from another light. The lights can stay steady, breathe, fade, wave or run through a rainbow, at the speed you choose.
 
 **Looks:** M colours, Stealth, Midnight and His & Hers are ready-made. Anything you set can be saved as a look of your own. Under **Drive Modes** each mode can have its own look, and the lights change when you switch.
@@ -64,8 +68,9 @@ Needs IterioDev Comfort. Turn off Comfort's own light colours, or both apps will
 **Options:** a welcome sweep, white footwells when a door opens, dimming at night, and lights off by day.
 
 <img src="screenshots/cabin-lighting-colour.webp" width="49%" alt="The Colour page"> <img src="screenshots/cabin-lighting-reactive.webp" width="49%" alt="The Reactive page">
-<img src="screenshots/cabin-lighting-hidden.webp" width="49%" alt="The whole cabin with the list hidden">
 
+- So far it has only run in an M2. The lights of the other cars come from lists and photos of those cars.
+- It can't change the lights in newer models that Comfort doesn't let other apps control, such as the iX and the X1. The app says so if yours is one.
 - The roof lights stay as the car sets them.
 - The M panels in the doors keep BMW's own light until you pick a colour for them or choose a look. The ready-made looks light them white, except Stealth, which turns them off. Effects and Reactive leave them alone.
 - With the controller you pick groups. A single light has to be tapped.

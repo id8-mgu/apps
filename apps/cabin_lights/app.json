@@ -2,7 +2,7 @@
  "id": "cabin_lights",
  "title": "Cabin Lighting",
  "description": "Every cabin light in its own colour, looks for each drive mode, and lights that react to the car",
- "version": "0.4.2",
+ "version": "0.5.0",
  "pages": [
   "colour",
   "fx",
@@ -10,7 +10,8 @@
   "looks",
   "modes",
   "live",
-  "options"
+  "options",
+  "car"
  ],
  "reports": "https://id8-apps.pages.dev",
  "vendor": "custom",
@@ -61,6 +62,10 @@
   "de.bmw.infotainment.vehicle.Vehicle": {
    "_optional": "day or night",
    "statusDayNightChangeOver": "rs"
+  },
+  "de.bmw.infotainment.vehicle.Vehicle2": {
+   "_optional": "which BMW this is, for its picture",
+   "statusVehiclePartType": "rs"
   },
   "de.bmw.infrastructure.VehicleCondition": {
    "_optional": "the car left: its own lighting back",
