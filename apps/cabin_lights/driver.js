@@ -140,7 +140,13 @@ class Driver extends EventEmitter {
 
     async step() {
         const now = Date.now(), mo = this.model;
-        if (mo.s.off || mo.car.away || this.panic) {
+        mo.writeMs = this.writeMs;
+        // a goodbye ends before the lights are let go, unless the car was locked already. After it they stay out: each hold ends by itself
+        const bye = !mo.s.off && !this.panic && mo.car.away ? mo.leaving() : '';
+        if (!bye) this.out = false;
+        const dark = this.out || (bye === 'done' && !this.mods.some((m) => { const c = mo.target(m.l, now, this.writeMs, true); return c && (!m.sent || far(split(c), m.sent) >= 3); }));
+        if (bye && !this.out && (dark || (bye === 'done' && mo.car.gone))) { this.out = true; this.log.info('the lights stay out after the goodbye'); this.mods.forEach((m) => { if (m.sent && !m.sent.bright) m.sent = null; }); }
+        if (mo.s.off || (mo.car.away && !(bye && !this.out && !mo.car.gone)) || this.panic) {
             await this.giveBack(this.panic ? 'stop all' : mo.s.off ? 'cabin lighting off' : 'the car was left');
             if (this._done) { this._done(); this._done = null; this.wantLook = 0; }
             if (mo.car.away) { this.odd = []; this.calmTill = now + 15 * this.retryMs; if (this.link.close) this.link.close(); }

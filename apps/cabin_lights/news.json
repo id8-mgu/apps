@@ -1,4 +1,9 @@
 [
+  { "version": "0.6.0", "notes": [
+    "Make your own welcome scene: pick the order, the speed and a first colour",
+    "New: a goodbye scene, for when you switch the car off",
+    "Pick one light with the iDrive controller: choose One light under Light"
+  ] },
   { "version": "0.5.0", "notes": [
     "Choose your car: the picture and the lights match it. M2, M3, M4, 2, 3 and 4 Series, i4, X5 and X6",
     "Another car gets a plain list of its lights",

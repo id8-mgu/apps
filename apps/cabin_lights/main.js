@@ -31,7 +31,7 @@ function background(bg) {
     link.onAmbient((a) => { others.tell(a); if (held && a && !a.on && !a.lit) driver.refresh(); if (a) held = a.on || a.lit; });
     model.start(Date.now());
     changed();
-    car.listen(signals, model, log, (key) => { if (key === 'away') { log.info(model.car.away ? 'the car was left' : 'the car is in use'); if (!model.car.away) { model.start(Date.now()); changed(); } } });
+    car.listen(signals, model, log, (key) => { if (key === 'on') { model.power(model.car.on, Date.now()); if (model.leaving()) log.info('the car was switched off: goodbye'); } if (key === 'gone' && model.car.gone) model.locked = true; if (key === 'away') { log.info(model.car.away ? 'the car was left' : 'the car is in use'); if (!model.car.away && (!model.leaving() || model.locked)) { model.start(Date.now()); changed(); } } });
     // which BMW this is, for the picture: the type only, as all cars of that type have it
     signals.watch('de.bmw.infotainment.vehicle.Vehicle2', '1', { statusVehiclePartType: (v) => { const id = ofModel(v && /^[A-Z]{1,2}\d{2,3}$/.test(v.typeVehicle) ? v.typeVehicle : ''); if (id && id !== model.found) { model.found = id; changed(); } } }, log);
     if (bg.onPanic) bg.onPanic((on) => { driver.panic = on; });

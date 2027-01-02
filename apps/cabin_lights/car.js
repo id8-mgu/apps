@@ -92,7 +92,8 @@ function listen(signals, model, log, onChange) {
 
     // away: the car locked and left, or the head unit off with the ignition off. The lights go back to the car then
     let state, unitOff = false;
-    const away = () => put('away', (state !== undefined && state <= 3) || (unitOff && !(state >= 7)));
+    // gone: locked and left. on: switched on by the driver (ready, driving), 12 is the car switching off
+    const away = () => { const gone = state !== undefined && state <= 3; if (state !== undefined) put('on', state >= 7 && state !== 12); put('gone', gone); put('away', gone || (unitOff && !(state >= 7))); };
     const cond = (v) => { const n = fromValue(v); if (n !== undefined) { state = n; away(); } };
     watch('de.bmw.infrastructure.VehicleCondition', { VehicleCondition: cond, vehicleConditionNoCrc: cond });
     try { watchPower(signals, log, (on) => { unitOff = !on; away(); }); } catch (e) { log.warn('power: ' + e); }

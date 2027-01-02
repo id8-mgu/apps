@@ -6,7 +6,7 @@
 const pics = require('./pics');
 const { CARS } = require('./cars');
 const { Menu, C } = require('./kit/menu');
-const { L, PANELS, NAT, MODES, FX, rgb } = require('./model');
+const { L, PANELS, NAT, MODES, FX, ORDERS, rgb } = require('./model');
 const H = 382, TOP = 31;
 const ALL = L.concat(PANELS), OWN = [210, 8, NAT.panel];    // OWN: where a panel's sliders start from BMW's own colours
 const EYE = { doors: 0.4, centre: 0.25, panel: 0.4 };       // how the picture shows a lamp's level
@@ -15,7 +15,7 @@ const ORDER = ['dash', 'centre', 'doors', 'feet', 'panel'];
 const LIVE = { warm: ['Warm-up', 'Lights are red until the oil is warm'], rev: ['Rev glow', 'Lights turn red as the revs climb'], redline: ['Redline glow', 'Lights flash red at the redline'],
     boost: ['Boost glow', 'Lights get brighter as boost builds'], sport: ['Sport pulse', 'Lights flash red when you switch to Sport'], turn: ['Indicators', 'Glows amber when indicators are on'],
     hazard: ['Hazard lights', 'Lights turn red when hazards are on'], door: ['Open door', 'Light turns red when door is open'], seats: ['Heated seats', 'Red when heating comes on, blue for cooling'] };
-const OPT = { welcome: ['Welcome sweep', 'Lights come on one by one at unlock'], night: ['Dimmer at night', 'Dims the lights when it is dark outside'], dayoff: ['Off by day', 'Lights stay off while it is light outside'] };
+const OPT = { night: ['Dimmer at night', 'Dims the lights when it is dark outside'], dayoff: ['Off by day', 'Lights stay off while it is light outside'] };
 const hex2 = (v) => ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2);
 const css = (c) => '#' + c.map(hex2).join('');
 
@@ -42,7 +42,7 @@ class View {
         const s = () => this.m.s;
         this.menu = new Menu({ items: MENU, page: (key) => this.page(key), side: { get: () => s().menuRight, set: (v) => { s().menuRight = v; this.changed(); } } });
     }
-    changed() { this.o.changed(); }
+    changed() { this.m.back(); this.o.changed(); }
     /** the interior that was picked, and its lights with the names they have there */
     get car() { return this.m.interior; }
     get lights() { const c = this.car, have = c.pic === 'm2' ? null : this.o.have(); return ALL.filter((l) => c.groups[l.g] && !(c.without || []).includes(l.id) && (!have || have.includes(l.id))).map((l) => (c.names[l.id] ? Object.assign({}, l, { name: c.names[l.id] }) : l)); }
@@ -65,6 +65,7 @@ class View {
     }
     /** a light tapped in the picture: its colour is copied, or it is the one to colour (tapped again: all of them) */
     tapLight(id) {
+        this.m.back();
         const now = this.menu.key, l = this.lights.find((q) => q.id === id || q.g === id);
         if (now === 'copy') { this.copy(l); return; }
         this.sel = now === 'colour' && !this.menu.full && this.sel === id ? 'all' : id;
@@ -74,6 +75,8 @@ class View {
 
     /** before each picture and when the app goes: the preview of a drive mode's look, and the question about another app */
     before() {
+        // (another page is opened: someone wants the lights after a goodbye)
+        if (this.menu.key !== this.was) { if (this.was) this.m.back(); this.was = this.menu.key; }
         const menu = this.menu, m = this.m;
         if (menu.key !== 'modes') this.pick = '';
         else if (menu.drop) this.pick = menu.drop;
@@ -129,7 +132,7 @@ class View {
         cv.noclip();
         this.caption(x0 + menu.cw / 2);
         const spot = (k) => { const b = pics.at(p, HIT[k]), y = Math.max(0, b[1]); return [b[0], y, b[2], Math.min(H, b[1] + b[3]) - y]; };
-        if (menu.key === 'colour' && !menu.full && !menu.pop && HIT[this.sel]) { const h = spot(this.sel); cv.strokeRoundRect(h[0] + 1, h[1] + 1, h[2] - 2, h[3] - 2, 0, 2, '#ffffffb0'); }
+        if (menu.key === 'colour' && !menu.full && !menu.pop && (HIT[this.sel] || this.sel === 'tray' && HIT.centre)) { const h = spot(HIT[this.sel] ? this.sel : 'centre'); cv.strokeRoundRect(h[0] + 1, h[1] + 1, h[2] - 2, h[3] - 2, 0, 2, '#ffffffb0'); }
         // (these win over the menu's own tap on the picture, which hides the list or brings it back)
         Object.keys(HIT).filter((k) => lights.some((l) => l.id === k || l.g === k)).forEach((k) => { const h = spot(k); menu.tap(h[0], h[1], h[2], h[3], 'light-' + k, () => this.tapLight(k)); });
     }
@@ -158,7 +161,7 @@ class View {
 
     /* ---------- the pages ---------- */
     page(key) {
-        const pg = this[{ colour: 'colour', fx: 'effect', copy: 'copyFrom', looks: 'looks', modes: 'modes', live: 'live', options: 'options', first: 'first', car: 'yourCar' }[key]]();
+        const pg = this[{ colour: 'colour', fx: 'effect', copy: 'copyFrom', looks: 'looks', modes: 'modes', live: 'live', options: 'options', first: 'first', car: 'yourCar', welcome: 'welcome', goodbye: 'goodbye' }[key]]();
         return Object.assign({ main: () => this.cabin() }, pg);
     }
     did(fn) { return () => { fn(); this.changed(); }; }
@@ -168,7 +171,8 @@ class View {
         const s = this.m.s, p = this.picked(), r = this.ref(), panel = p[0].g === 'panel', same = (i) => p.every((l) => (this.get(l) || [])[i] === r[i]), bmw = panel && p.every((l) => !this.get(l));
         const one = this.lights.find((l) => l.id === this.sel), own = s.mine.find((m) => m.id === s.look), hint = 'My look ' + (s.count + 1);
         return { rows: [
-            { key: 'area', label: 'Light', choices: this.areas.concat(one ? [[one.id, one.name]] : []).map((a) => ({ key: 'tab-' + a[0], label: a[1], on: this.sel === a[0], run: () => { this.sel = a[0]; } })) },
+            { key: 'area', label: 'Light', choices: this.areas.map((a) => ({ key: 'tab-' + a[0], label: a[1], on: this.sel === a[0], run: () => { this.sel = a[0]; } })).concat({ key: 'tab-one', label: 'One light', about: 'Move from light to light in the picture', on: !!one, run: () => { if (!one) this.sel = this.across()[0].id; } }) },
+            one && this.single(one),
             panel && { key: 'panelown', label: "BMW's own colours", box: true, on: bmw, run: this.did(() => { p.forEach((l) => this.put(l, bmw ? OWN.slice() : null)); Object.assign(s, { look: '', off: false, byMode: false }); }) },
             this.hue('hue', 'Colour', r[0], (v) => this.paint(0, v)), this.strength('sat', r[0], r[1], (v) => this.paint(1, v), !bmw && !same(1)),
             { key: 'bri', label: 'Brightness', value: bmw ? 'BMW' : same(2) ? r[2] + '%' : 'Mixed', v: r[2], lo: 0, hi: 100, step: 5, set: (v) => this.paint(2, v) },
@@ -176,6 +180,13 @@ class View {
             !panel && { key: 'effect', label: 'Effect', value: FX[s.anim][0], to: 'fx' },
             !panel && (own ? { key: 'saved', label: 'Saved as ' + own.label } : { key: 'save', label: 'Save as a look', run: () => this.menu.type({ title: 'Save as a look', hint, max: 18, yes: 'Save', run: this.save.bind(this) }) })] };
     }
+    /** the lights from left to right in the picture */
+    across() {
+        const hit = this.car.hit, mid = (l) => { const h = hit[l.id] || hit[l.g] || [960, 0, 0, 0]; return h[0] + h[2] / 2; }, ls = this.lights.slice();
+        return hit ? ls.sort((a, b) => (mid(a) - mid(b)) * (this.m.s.lhd ? -1 : 1)) : ls;
+    }
+    /** one light after the other, with the knob too */
+    single(one) { const ls = this.across(); return { key: 'single', label: one.name, v: ls.findIndex((l) => l.id === one.id), lo: 0, hi: ls.length - 1, step: 1, set: (v) => { this.sel = ls[v].id; } }; }
     save(name) { this.m.save(name || '', Date.now()); this.changed(); }
     copyFrom() {
         return { title: 'Copy from', back: 'colour', top: 'colour', rows: this.lights.map((l) => ({ key: 'from-' + l.id, label: l.name, value: this.get(l) ? '' : 'BMW', off: !this.get(l), run: () => this.copy(l) })) };
@@ -217,12 +228,27 @@ class View {
     yourCar() {
         return { title: 'Your car', back: 'options', top: 'options', rows: CARS.map((q) => this.carRow(q)) };
     }
+    /** a scene's page: each change shows it at once */
+    scene(kind, al, title, on, about, one, oneAbout) {
+        const m = this.m, s = m.s, o = s[kind], play = () => m.play(kind, Date.now(), true), then = (fn) => this.did(() => { fn(); if (!s.off) play(); });
+        return { title, back: 'options', top: 'options', rows: [
+            { key: 'on', label: on, about, box: true, on: s.al[al], run: then(() => { s.al[al] = !s.al[al]; }) },
+            { key: 'order', label: 'Order', about, choices: Object.keys(ORDERS).map((k) => ({ key: 'order-' + k, label: ORDERS[k][0], on: o.order === k, run: then(() => { o.order = k; }) })) },
+            { key: 'speed', label: 'Speed', value: o.speed < 34 ? 'Slow' : o.speed > 66 ? 'Fast' : 'Normal', v: o.speed, lo: 0, hi: 100, step: 5, set: (v) => { o.speed = v; this.changed(); } },
+            { key: 'one', label: one, about: oneAbout, box: true, on: o.one, run: then(() => { o.one = !o.one; }) },
+            o.one && this.hue('onehue', 'Colour', o.c[0], (v) => { o.c[0] = v; if (!o.c[1]) o.c[1] = 100; this.changed(); }), o.one && this.strength('onesat', o.c[0], o.c[1], (v) => { o.c[1] = v; this.changed(); }),
+            { key: 'play', label: 'Play it now', about: s.off ? 'Turn on Cabin Lighting first' : 'Shows it here and on the lights', off: s.off, run: play }] };
+    }
+    welcome() { return this.scene('hi', 'welcome', 'Welcome scene', 'Play when you unlock', 'The lights come on one by one', 'One colour first', 'All lights come on in this colour, then change to yours'); }
+    goodbye() { return this.scene('bye', 'bye', 'Goodbye scene', 'Play when you switch off', 'The lights go out one by one when you switch the car off', 'One colour first', 'All lights change to this colour, then go out'); }
     options() {
         const m = this.m, s = m.s, rp = this.o.reports, box = (key, label, about, on, fn) => ({ key, label, about, box: true, on, run: this.did(fn) });
-        const al = (k) => box(k, OPT[k][0], OPT[k][1], s.al[k], () => { s.al[k] = !s.al[k]; if (k === 'welcome' && s.al[k]) m.welcome = Date.now(); });
+        const al = (k) => box(k, OPT[k][0], OPT[k][1], s.al[k], () => { s.al[k] = !s.al[k]; });
         const start = (id, label, about) => ({ key: 'start-' + (id || 'last'), label, about, on: s.startWith === id, run: this.did(() => { s.startWith = id; }) });
         return { rows: [{ key: 'off', label: 'Cabin Lighting', about: s.off ? "BMW's own lighting is on" : 'This app sets your lights', toggle: true, on: !s.off, run: this.did(() => { s.off = !s.off; }) },
-            al('welcome'), box('white', 'White footwells', 'Footwells turn white when door is open', s.white, () => { s.white = !s.white; }), al('night'), al('dayoff'),
+            { key: 'welcome', label: 'Welcome scene', value: s.al.welcome ? 'On' : 'Off', about: 'How the lights come on when you unlock the car', to: 'welcome' },
+            { key: 'goodbye', label: 'Goodbye scene', value: s.al.bye ? 'On' : 'Off', about: 'How the lights go out when you switch the car off', to: 'goodbye' },
+            box('white', 'White footwells', 'Footwells turn white when door is open', s.white, () => { s.white = !s.white; }), al('night'), al('dayoff'),
             { key: 'start', label: 'Start with', about: 'The lights change to this every time the car starts', choices: [start('', 'Last used', 'Keeps the colours from your last drive')].concat(m.looks().map((q) => start(q.id, q.label, q.note))) },
             rp && box('reports', 'Share reports', 'Sends errors and usage, never who you are', rp.on, () => { rp.set(!rp.on); }),
             { key: 'car', label: 'Your car', value: this.car.name, about: 'The picture and the lights match this car', to: 'car' },

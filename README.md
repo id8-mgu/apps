@@ -65,15 +65,17 @@ Needs IterioDev Comfort. Turn off Comfort's own light colours, or both apps will
 
 **Reactive:** the lights can follow warm-up, revs, the redline, boost and Sport, and respond to indicators, open doors and heated seats. Each one is off until you turn it on.
 
-**Options:** a welcome sweep, white footwells when a door opens, dimming at night, and lights off by day.
+**Options:** make your own welcome scene for when you unlock the car, and a goodbye scene for when you switch it off. For each you pick the order of the lights, the speed and, if you like, one colour that all lights show first. There are also white footwells when a door opens, dimming at night, and lights off by day.
 
 <img src="screenshots/cabin-lighting-colour.webp" width="49%" alt="The Colour page"> <img src="screenshots/cabin-lighting-reactive.webp" width="49%" alt="The Reactive page">
+<img src="screenshots/cabin-lighting-goodbye.webp" width="49%" alt="A goodbye scene, with the lights white before they go out">
 
 - So far it has only run in an M2. The lights of the other cars come from lists and photos of those cars.
 - It can't change the lights in newer models that Comfort doesn't let other apps control, such as the iX and the X1. The app says so if yours is one.
 - The roof lights stay as the car sets them.
 - The M panels in the doors keep BMW's own light until you pick a colour for them or choose a look. The ready-made looks light them white, except Stealth, which turns them off. Effects and Reactive leave them alone.
-- With the controller you pick groups. A single light has to be tapped.
+- With the controller, choose **One light** under **Light** and turn to move from light to light.
+- After a goodbye the lights stay out until you switch the car on, unlock it again or use the app. If you lock the car before the scene ends, the lights go back to the car at once.
 - If the app stops, the car's own lighting comes back within about a minute.
 
 </details>

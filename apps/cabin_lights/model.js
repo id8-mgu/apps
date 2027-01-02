@@ -9,18 +9,18 @@
 // passenger's dash line, so the two always go together. The roof lights follow no module and no whole circuit: not here.
 const { CARS, car } = require('./cars');
 const L = [
-    { id: 'pHandle', g: 'doors', side: 'P', x: 0, name: 'Passenger door handle', locs: [0x0e, 0x0c, 0x0d, 0x0f, 0x10, 0x11, 0x12, 0x22, 0x64, 0x65], at: 1.1 },
-    { id: 'pFoot', g: 'feet', side: 'P', x: 0, name: 'Passenger footwell', locs: [0x03, 0x04], at: 1.6 },
-    { id: 'pDash', g: 'dash', side: 'P', x: 0, name: 'Dash line, passenger', locs: [0x17, 0x15, 0x16, 0x18], at: 0.6 },
-    { id: 'tray', g: 'centre', side: 'C', x: 1, name: 'Phone tray', locs: [0x1d, 0x1e, 0x1f, 0x20, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x4b, 0x4c], at: 0.3 },
-    { id: 'dDash', g: 'dash', side: 'D', x: 2, name: 'Dash line, driver', locs: [0x13, 0x14], at: 0.6 },
-    { id: 'dFoot', g: 'feet', side: 'D', x: 2, name: 'Driver footwell', locs: [0x01, 0x02], at: 1.6 },
-    { id: 'dHandle', g: 'doors', side: 'D', x: 2, name: 'Driver door handle', locs: [0x07, 0x05, 0x06, 0x08, 0x09, 0x0a, 0x0b, 0x21, 0x62, 0x63], at: 1.1 },
+    { id: 'pHandle', g: 'doors', side: 'P', x: 0, name: 'Passenger door handle', locs: [0x0e, 0x0c, 0x0d, 0x0f, 0x10, 0x11, 0x12, 0x22, 0x64, 0x65] },
+    { id: 'pFoot', g: 'feet', side: 'P', x: 0, name: 'Passenger footwell', locs: [0x03, 0x04] },
+    { id: 'pDash', g: 'dash', side: 'P', x: 0, name: 'Dash line, passenger', locs: [0x17, 0x15, 0x16, 0x18] },
+    { id: 'tray', g: 'centre', side: 'C', x: 1, name: 'Phone tray', locs: [0x1d, 0x1e, 0x1f, 0x20, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x4b, 0x4c] },
+    { id: 'dDash', g: 'dash', side: 'D', x: 2, name: 'Dash line, driver', locs: [0x13, 0x14] },
+    { id: 'dFoot', g: 'feet', side: 'D', x: 2, name: 'Driver footwell', locs: [0x01, 0x02] },
+    { id: 'dHandle', g: 'doors', side: 'D', x: 2, name: 'Driver door handle', locs: [0x07, 0x05, 0x06, 0x08, 0x09, 0x0a, 0x0b, 0x21, 0x62, 0x63] },
 ];
 // the M panels in the doors, two modules each: BMW's own colours (null) unless the owner or a look sets one. Not part of effects or Reactive
 const PANELS = [
-    { id: 'pPanel', g: 'panel', side: 'P', x: 0, name: 'Passenger door panel', locs: [0x55, 0x56], at: 0 },
-    { id: 'dPanel', g: 'panel', side: 'D', x: 2, name: 'Driver door panel', locs: [0x51, 0x52], at: 0 },
+    { id: 'pPanel', g: 'panel', side: 'P', x: 0, name: 'Passenger door panel', locs: [0x55, 0x56] },
+    { id: 'dPanel', g: 'panel', side: 'D', x: 2, name: 'Driver door panel', locs: [0x51, 0x52] },
 ];
 const NAT = { dash: 96, feet: 96, doors: 48, centre: 19, panel: 96 };      // the brightness the car itself uses
 const BLUE = [196, 94, 100], RED = [255, 16, 8], AMBER = [255, 120, 0], COOL = [0, 70, 255], WHITE = [255, 246, 232];
@@ -51,9 +51,16 @@ const DEFLOOK = { m1: 'mcolours', m2: 'stealth', track: '', msport: '', road: ''
 const FX = { solid: ['Steady', 'The lights stay on your colour.'], breathing: ['Breathing', 'The lights gently dim and brighten.'],
     rainbow: ['Rainbow', 'The lights move through every colour.'], fade: ['Fade', 'The lights drift from your colour to a second one, then back again.'],
     wave: ['Wave', 'The lights brighten one after the other, across the cabin.'] };
+// the scenes: the order the lights come on in at unlock, or go out in when the car is switched off. Each light has a turn, 0 first
+const TURN = { centre: 0, dash: 1, doors: 2, panel: 2, feet: 3 };
+const ORDERS = {
+    centre: ['From the centre', (l) => TURN[l.g]], ends: ['From the doors', (l) => 3 - TURN[l.g]],
+    driver: ['Driver side first', (l) => ({ D: 0, C: 1, P: 2 })[l.side]], passenger: ['Passenger side first', (l) => ({ P: 0, C: 1, D: 2 })[l.side]], all: ['All at once', () => 0],
+};
+const scene = (o) => ({ order: o && ORDERS[o.order] ? o.order : 'centre', speed: o && o.speed >= 0 && o.speed <= 100 ? o.speed : 85, one: !!(o && o.one), c: o && isC(o.c) ? o.c.slice() : [210, 0, 80] });
 // what is kept on the car (state.json)
 const fresh = () => ({ z: wearing(() => BLUE), look: '', anim: 'solid', speed: 50, to: VIOLET, byMode: false, modeLook: Object.assign({}, DEFLOOK),
-    live: { warm: false, rev: false, boost: false, redline: false, sport: false, seats: false }, al: { turn: false, door: false, hazard: false, welcome: false, night: false, dayoff: false },
+    live: { warm: false, rev: false, boost: false, redline: false, sport: false, seats: false }, al: { turn: false, door: false, hazard: false, welcome: false, bye: false, night: false, dayoff: false }, hi: scene(), bye: scene(),
     v: 5, panel: { P: null, D: null }, car: '', white: false, off: false, startWith: '', lhd: false, menuRight: false, mine: [], count: 0 });
 
 const isC = (c) => Array.isArray(c) && c.length === 3 && c.every((v) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 360);
@@ -79,6 +86,7 @@ function restore(o) {
     const on = !(o.v >= 5) && LOOKS.find((m) => m.id === s.look), now = String([s.panel.P, s.panel.D]);
     if (on && (now === String([null, null]) || now === String(WAS[on.id]))) s.panel = panels(on.panel);
     if (CARS.some((c) => c.id === o.car)) s.car = o.car;
+    s.hi = scene(o.hi); s.bye = scene(o.bye);
     if (known(o.startWith)) s.startWith = o.startWith;
     Object.keys(DEFLOOK).forEach((k) => { if (o.modeLook && known(o.modeLook[k])) s.modeLook[k] = o.modeLook[k]; });
     return s;
@@ -88,8 +96,8 @@ class Model {
     constructor(saved) {
         this.s = restore(saved);
         // car: null = the car has not said
-        this.car = { oil: null, rpm: null, torque: null, dDoor: false, pDoor: false, ind: '', haz: false, setup: '', mmode: '', eng: '', night: null, away: false };
-        this.phase = 0; this.was = 0; this.welcome = -1e9; this.flash = null;
+        this.car = { oil: null, rpm: null, torque: null, dDoor: false, pDoor: false, ind: '', haz: false, setup: '', mmode: '', eng: '', night: null, away: false, gone: false, on: null };
+        this.phase = 0; this.was = 0; this.scene = null; this.on = false; this.locked = false; this.flash = null; this.writeMs = 200;
         this.found = '';             // the interior that fits the car's own model code, once the car has said it
         this.preview = '';           // the drive mode whose look is being picked: shown on the lights meanwhile
         this.round = 1600;           // ms to write every lit light once (the driver measures it): effects never outrun it
@@ -128,7 +136,39 @@ class Model {
     start(now) {
         const m = this.find(this.s.startWith);
         if (m) { const keep = { byMode: this.s.byMode, off: this.s.off }; this.put(m); Object.assign(this.s, keep); }
-        if (this.s.al.welcome) this.welcome = now;
+        this.scene = null; this.locked = false;
+        if (this.s.al.welcome) this.play('hi', now);
+    }
+    /**
+     * Play a scene. hi: the lights come on, bye: they go out and stay out until the car is on again or the app is used.
+     * demo: to look at it now. dark: all lights go out first, as they are on already.
+     */
+    play(kind, now, demo, dark) { this.scene = { kind, demo: !!demo, dark: !!dark, at: now + (demo && kind === 'hi' ? Math.max(900, Math.min(4000, 1.3 * this.round)) : 0), done: false }; }
+    /** the car was switched on or off, by the driver */
+    power(on, now) {
+        const was = this.on; this.on = on;
+        if (!on) { if (was && this.s.al.bye && !this.s.off) this.play('bye', now); return; }
+        if (this.back() && this.s.al.welcome) this.play('hi', now, false, true);
+    }
+    /** the lights are wanted again after a goodbye. true: there was one */
+    back() { const was = !!this.scene && this.scene.kind === 'bye' && !this.scene.demo; if (was) this.scene = null; return was; }
+    /** a goodbye: 'run' while the lights go out, 'done' while they stay out, else '' */
+    leaving() { const q = this.scene; return q && q.kind === 'bye' && !q.demo ? (q.done ? 'done' : 'run') : ''; }
+    /** a scene's times in ms: gap between two turns, second: when the second pass starts, end */
+    times(o) {
+        const gap = Math.max(300 + (100 - o.speed) * 12, 2.2 * this.writeMs), n = { all: 0, driver: 2, passenger: 2 }[o.order], turns = (n === undefined ? 3 : n) * gap, pass = Math.max(turns, this.round), second = o.one ? pass + 900 : 0;
+        return { gap, second, end: second + pass + 500 };
+    }
+    /** light l in the scene that is on; c: its colour without one. hw: see target() */
+    staged(l, c, now, hw) {
+        const q = this.scene, o = this.s[q.kind], T = this.times(o), t = now - q.at, r = ORDERS[o.order][1](l) * T.gap, BLACK = [0, 0, 0];
+        const one = rgb(o.c[0], o.c[1], o.c[2] * (this.s.al.night && this.car.night === true ? 0.4 : 1)), last = q.kind === 'hi' ? c : BLACK, first = o.one ? one : last;
+        // (at unlock a light keeps BMW's own colour until its turn)
+        if (t < r) return q.kind === 'bye' ? c : hw && !q.demo && !q.dark ? null : BLACK;
+        const two = o.one && t >= T.second + r, a = two ? last : first;
+        if (hw) return a;
+        const from = two ? first : q.kind === 'hi' ? BLACK : c;
+        return mix(from, a, cl((t - r - (two ? T.second : 0)) / 450));
     }
     pulse(now) { if (this.s.live.sport) this.flash = { c: RED, till: now + 1500 }; }
     seat(now, heat) { if (this.s.live.seats) this.flash = { c: heat ? RED : COOL, till: now + 5000 }; }
@@ -138,26 +178,33 @@ class Model {
         const n = { breathing: 1, wave: 1, fade: 1.4, rainbow: 2.5 }[w.anim] || 1;
         return Math.max(2500, 3 * this.round) * n * Math.pow(4, (100 - w.speed) / 100);
     }
-    tick(now) { const d = Math.max(0, Math.min(1000, now - (this.was || now))); this.was = now; this.phase = (this.phase + d / this.cycle(this.wear())) % 1; }
+    tick(now) {
+        const q = this.scene;
+        if (q && !q.done && now - q.at > this.times(this.s[q.kind]).end + (q.demo && q.kind === 'bye' ? 1500 : 0)) { if (q.kind === 'bye' && !q.demo) q.done = true; else this.scene = null; }
+        const d = Math.max(0, Math.min(1000, now - (this.was || now))); this.was = now; this.phase = (this.phase + d / this.cycle(this.wear())) % 1;
+    }
 
     running() { return this.car.rpm !== null && this.car.rpm >= 400; }
     /** the lights change by themselves right now */
     moving(now) {
         const s = this.s, c = this.car;
-        return !s.off && (this.wear().anim !== 'solid' || (this.flash && now < this.flash.till) || now - this.welcome < 3000 || !!c.ind || c.haz || (this.running() && (s.live.rev || s.live.boost)));
+        return !s.off && (this.wear().anim !== 'solid' || (this.flash && now < this.flash.till) || (this.scene && !this.scene.done) || !!c.ind || c.haz || (this.running() && (s.live.rev || s.live.boost)));
     }
     /** lights that blink together and have to keep up: how many are written for one change */
     beat(now, n, writeMs) { const p = Math.max(700, 2.3 * n * writeMs); return (now % p) < p * 0.55; }
 
     /**
      * The colour of light l now: [r, g, b] 0-255, the brightness in it (its largest part). writeMs: one write's time.
-     * hw: for the car's own lights (the picture sweeps smoothly; the car's lights just come on one by one: null = not yet).
+     * hw: for the car's own lights (the picture changes smoothly; the car's lights just change one by one: null = not yet).
      */
     target(l, now, writeMs, hw) {
         const s = this.s, k = this.car;
         if (l.g === 'panel') {          // null: BMW's own colours
             const c = s.off ? null : this.panel(l.side);
-            return !c ? null : s.al.dayoff && k.night === false ? [0, 0, 0] : of(c).map((v) => v * (s.al.night && k.night === true ? 0.4 : 1));
+            if (!c) return null;
+            if (s.al.dayoff && k.night === false) return [0, 0, 0];
+            const a = of(c).map((v) => v * (s.al.night && k.night === true ? 0.4 : 1));
+            return this.scene ? this.staged(l, a, now, hw) : a;
         }
         const w = this.wear(), z = w.z[l.id], p = this.phase * 2 * Math.PI;
         if (s.off) return of([BLUE[0], BLUE[1], NAT[l.g]]);
@@ -176,8 +223,7 @@ class Model {
         if (this.flash && now < this.flash.till) c = this.flash.c;
         if (s.al.night && k.night === true) c = c.map((v) => v * 0.4);
         if (s.al.dayoff && k.night === false) c = [0, 0, 0];
-        const t = (now - this.welcome) / 1000;
-        if (t >= 0 && t < 2.6) { if (!hw) c = c.map((v) => v * cl((t - l.at) * 2.2)); else if (t < l.at) return null; }
+        if (this.scene && !(s.al.dayoff && k.night === false)) { c = this.staged(l, c, now, hw); if (!c) return null; }
         if (l.g === 'feet' && s.white && (k.dDoor || k.pDoor)) return WHITE;
         if (l.g === 'doors') {
             const driver = s.lhd ? 'L' : 'R';
@@ -190,4 +236,4 @@ class Model {
     /** an alert on this light: written before the others */
     urgent(l) { const k = this.car; return (l.g === 'doors' && (!!k.ind || k.haz || k.dDoor || k.pDoor)) || (l.g === 'dash' && this.s.live.redline && k.rpm >= 7000); }
 }
-module.exports = { L, PANELS, NAT, BLUE, RED, AMBER, LOOKS, MODES, DEFLOOK, FX, Model, fresh, restore, rgb, of, mix, cl };
+module.exports = { L, PANELS, NAT, BLUE, RED, AMBER, LOOKS, MODES, DEFLOOK, FX, ORDERS, Model, fresh, restore, rgb, of, mix, cl };
