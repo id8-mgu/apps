@@ -177,7 +177,8 @@ Before you install it:
 
 Time your car and see its g-forces and power.
 
-- Time 0 to 60 mph, 0 to 100 km/h, 0 to 100 mph and the quarter mile
+- Time 0 to 60 mph, 0 to 100 km/h, 0 to 100 mph, the quarter mile, 30 to 70 mph and 60 to 130 mph
+- Look back at every run, listed by day
 - See g-forces live and measure braking distances
 - Estimate power and torque with a dyno run
 
@@ -188,7 +189,9 @@ Time your car and see its g-forces and power.
 
 ![A finished run](screenshots/performance-timer.webp)
 
-**Timer:** stop the car, then pull away. The clock starts by itself, and one run gives you every time.
+**Timer:** stop the car, then pull away. The clock starts by itself, and one run gives you every time from a standstill. For 30 to 70 mph or 60 to 130 mph, pick one before you set off: the clock starts as you pass the lower speed. A run ends if you lift off or hold one speed.
+
+**Results:** your latest runs under their day, with everything each one measured. Your best times are always kept.
 
 **G-Force:** a live plot that keeps the highest value in each direction. It reads zero while the car stands still.
 
@@ -197,13 +200,13 @@ Time your car and see its g-forces and power.
 **Dyno:** a power and torque curve from one full-throttle pull in 2nd, 3rd or 4th gear, at the wheels or the engine, next to your last run.
 
 <img src="screenshots/performance-g-force.webp" width="49%" alt="G-forces"> <img src="screenshots/performance-braking.webp" width="49%" alt="A stop from 60 mph">
-<img src="screenshots/performance-dyno.webp" width="49%" alt="The dyno, compared with the last run">
+<img src="screenshots/performance-dyno.webp" width="49%" alt="The dyno, compared with the last run"> <img src="screenshots/performance-results.webp" width="49%" alt="Past runs, listed by day">
 
 - Accuracy depends on how often the car sends its speed, and has not been checked against other equipment.
 - The dyno is an estimate from acceleration, revs and the car weight you choose. Air drag, tyre losses and air pressure (1,013 hPa) are assumed, and "at the engine" adds 15% for the gearbox and drive. Temperature comes from the car, and you can choose DIN or SAE correction.
 - Slopes and wind change the results. A slope of 5% adds about 0.05 g in G-Force. Hold a steady speed for a few seconds before a dyno pull, so the app can allow for the slope.
 - Braking distances are always in metres.
-- The timer and G-Force have worked on a drive. Braking and the dyno have not been tried in a car.
+- Times from a standstill and G-Force have worked on a drive. The 30 to 70 mph and 60 to 130 mph times, braking and the dyno have not been tried in a car.
 
 </details>
 

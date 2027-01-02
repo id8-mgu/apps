@@ -1,7 +1,7 @@
 'use strict';
 /** view.js - the pages: the measurements in the main view and the rows beside them. The menu itself is kit/menu.js, the same in all our apps */
 const { Menu, C } = require('./kit/menu');
-const { RUNS, STOPS, SET, LOSS, MPH } = require('./model');
+const { RUNS, ROLL, STOPS, SET, LOSS, MPH } = require('./model');
 const TEXT = C.text, DIM = C.dim, HEAD = C.head, LINE = C.line, HLINE = C.strip, WARN = C.warn, OLD = C.thumb;
 const box = (x, y, w) => [[x, y], [x + w, y], [x + w, y + w], [x, y + w], [x, y]];
 const ring = (x, y, r) => { const o = []; for (let i = 0; i <= 32; i++) o.push([x + r * Math.sin(i * Math.PI / 16), y - r * Math.cos(i * Math.PI / 16)]); return o; };
@@ -16,11 +16,17 @@ const MENU = [
 const WEIGHT = SET.weight.slice().sort((a, b) => a - b), GEAR = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'], CORR = { din: 'DIN 70020', sae: 'SAE J1349', none: 'None' };
 const comma = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ','), whole = (v) => comma(String(Math.round(v)));
 const two = (n) => ('0' + n).slice(-2);
-/** when: "Today 13:20", "Sat 11:05", "12 Dec 11:05" */
-function when(at) {
-    const d = new Date(at), n = new Date(), t = ' ' + two(d.getHours()) + ':' + two(d.getMinutes()), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-    return (days === 0 ? 'Today' : days > 0 && days < 7 ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] : d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]) + t;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTHS = 'January February March April May June July August September October November December'.split(' ');
+const clock = (at) => { const d = new Date(at); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+/** the day: "Today", "Yesterday", "Saturday 12 December", and the year if it is not this one */
+function day(at) {
+    const d = new Date(at), n = new Date(), ago = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    return ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() === n.getFullYear() ? '' : ' ' + d.getFullYear());
 }
+/** short, for a line of a chart: "Today 13:20", "12 Dec 11:05" */
+const when = (at) => { const s = day(at), d = new Date(at); return (/day$/.test(s) ? s : d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3)) + ' ' + clock(at); };
+/** the two lists of results: what their times are called, their digits and unit, and the page they belong to */
+const LISTS = { results: { name: (k) => RUNS[k], d: 2, u: 's', back: 'timer', pick: 'mode', title: 'This run' }, stops: { name: (k) => STOPS[k].label, d: 1, u: 'm', back: 'brake', pick: 'bmode', title: 'This stop' } };
 
 class View {
     /** reports: the kit's switch for sending errors and usage */
@@ -52,6 +58,11 @@ class View {
             o = { say: on ? 'Braking' : quit ? 'Brake released. Stop not counted' : v !== null && v >= STOPS[s.bmode].v ? 'Ready. Brake hard to start' : 'Drive above ' + STOPS[s.bmode].say + ' to start', busy: on || quit,
                 big: r ? r.m.toFixed(1) : far !== null ? far.toFixed(1) : on || b.last ? '–' : '0.0', unit: 'm', name: STOPS[s.bmode].label, best: best === null ? '' : 'Best ' + best.toFixed(1) + ' m', max: 160 * MPH, title: 'This stop',
                 rows: [['Time', r && r.s.toFixed(2), 's'], ['Distance', r && r.m.toFixed(1), 'm'], ['Highest braking', r && b.last.g.toFixed(2), 'g'], ['Speed at the start', r && this.kmh(b.last.from), this.unit]] };
+        } else if (ROLL[s.mode]) {
+            const c = m.rolling, k = c.look(s.mode, m.now()), low = ROLL[s.mode].say, best = m.best('results', s.mode), got = c.pull ? c.pull.result : {};
+            const say = { run: 'Running', ready: 'Ready. Starts at ' + low, done: 'Done. Go below ' + low + ' for the next run', failed: 'Not finished. Go below ' + low + ' to try again', wait: 'Go below ' + low + ' to start' }[k.state];
+            o = { say, busy: k.state === 'run', big: k.s.toFixed(2), unit: 's', name: RUNS[s.mode], best: best === null ? '' : 'Best ' + best.toFixed(2) + ' s', max: ROLL[s.mode].to, title: 'This run',
+                rows: Object.keys(ROLL).map((q) => [RUNS[q], got[q] !== undefined && got[q].toFixed(2), 's', q === s.mode]) };
         } else {
             const c = m.timer, r = c.result, hit = r[s.mode], on = c.state === 'run' && hit === undefined, ended = c.endAt !== undefined, best = m.best('results', s.mode);
             const say = on ? 'Running' : hit !== undefined && c.state !== 'ready' ? 'Done. Stop the car for the next run' : c.state === 'ready' ? 'Ready. Pull away to start' : ended && v > 0 ? 'Not finished. Stop the car to try again' : 'Stop the car to start a run';
@@ -64,13 +75,30 @@ class View {
         const nw = this.t(o.name, x0, 180, 18, TEXT); this.t(o.best, x0 + nw + 14, 180, 18, DIM);
         this.t('Speed', x0, 224, 16, DIM); const uw = this.t(this.unit, x0 + 400, 224, 16, TEXT, { align: 'right' }); this.num(v === null ? '–' : this.kmh(v), x0 + 400 - uw - 6, 224, 16, TEXT, true);
         this.cv.fillRect(x0, 234, 400, 8, LINE); this.cv.fillRect(x0, 234, 400 * Math.min(1, (v || 0) / o.max), 8, HEAD);
-        const rx = x0 + 440; this.t(o.title, rx, 41, 16, DIM); this.cv.fillRect(rx, 52, x1 - rx, 1, HLINE);
-        o.rows.forEach((r, i) => {
+        this.column(o.title, o.rows, x0 + 440, x1);
+    }
+    /** the times of a run under each other: [name, value, unit, lit] */
+    column(title, rows, rx, x1) {
+        this.t(title, rx, 41, 16, DIM); this.cv.fillRect(rx, 52, x1 - rx, 1, HLINE);
+        rows.forEach((r, i) => {
             const y = 53 + i * 54, has = r[1] !== undefined && r[1] !== false && r[1] !== null;
             this.t(r[0], rx, y + 33, 19, r[3] ? HEAD : TEXT); this.cv.fillRect(rx, y + 53, x1 - rx, 1, LINE);
             const u = has ? this.t(r[2], x1, y + 35, 18, DIM, { align: 'right' }) + 6 : 0; this.num(has ? r[1] : '–', x1 - u, y + 35, 24, TEXT, true);
         });
     }
+    /** the run lit in the list of results */
+    drawPast(list) {
+        const l = this.menu, m = this.m, L = LISTS[list], e = l.rows[l.foc], runs = m.runs(list), q = (e && e.r.past) || runs[0], x0 = l.x0, x1 = x0 + l.w0;
+        if (!q) { this.t('No results yet', x0, 43, 18, HEAD); this.t('Every finished run is listed here with its day and time', x0, 74, 16, DIM); return; }
+        const k = this.main(list, q), v = q.times[k], best = m.best(list, k);
+        this.t(day(q.at) + ', ' + clock(q.at), x0, 43, 18, HEAD);
+        const w = this.num(v.toFixed(L.d), x0, 139, 104); this.t(L.u, x0 + w + 10, 139, 26, DIM);
+        const nw = this.t(L.name(k), x0, 180, 18, TEXT); this.t(v <= best ? 'Your best' : 'Best ' + best.toFixed(L.d) + ' ' + L.u, x0 + nw + 14, 180, 18, DIM);
+        this.column(L.title, this.keys(list, q).map((n) => [L.name(n), q.times[n].toFixed(L.d), L.u, n === k]), x0 + 440, x1);
+    }
+    keys(list, q) { return Object.keys(list === 'results' ? RUNS : STOPS).filter((k) => q.times[k] !== undefined); }
+    /** the time that stands for a run: the one picked, or its first */
+    main(list, q) { const k = this.m.set[LISTS[list].pick]; return q.times[k] !== undefined ? k : this.keys(list, q)[0]; }
     /** the way the car is pushed: up is accelerating, left is a left turn */
     drawG() {
         const x0 = this.menu.x0, x1 = x0 + this.menu.w0, cv = this.cv, m = this.m, s = m.set, cx = x0 + 170, cy = 191, k = 150 / s.scale, lim = (v) => Math.max(-162, Math.min(162, v));
@@ -117,17 +145,23 @@ class View {
     box(key, label, about) { const m = this.m; return { key, label, about, box: true, on: m.set[key], run: () => m.change(key, !m.set[key]) }; }
     /** the runs to pick from, each with its best */
     picks(key, list, names, d, u) { const m = this.m; return names.map((n) => { const b = m.best(list, n[0]); return { key: key + n[0], label: n[1], value: b === null ? '' : 'best ' + b.toFixed(d) + ' ' + u, lit: m.set[key] === n[0], run: () => m.change(key, n[0]) }; }); }
-    results(list, name, d, u, back) {
-        const m = this.m, n = m[list].length;
-        return { title: 'Results', back, top: back, main: () => this.drawRun(back), rows: n ? m[list].map((r, i) => ({ key: 'result' + i, label: name(r[0]), value: r[1].toFixed(d) + ' ' + u + ', ' + when(r[2]) })).concat([{ key: 'remove', label: 'Remove all results',
-            run: () => this.menu.ask({ title: 'Remove all results?', text: n === 1 ? 'The result on this page is removed. This cannot be undone.' : 'All ' + n + ' results on this page are removed. This cannot be undone.', yes: 'Remove', safe: true, run: () => m.clear(list) }) }]) : [{ key: 'none', label: 'No results yet', off: true }] };
+    /** every run under its day, newest first */
+    results(list) {
+        const m = this.m, L = LISTS[list], runs = m.runs(list), n = runs.length, rows = []; let last = '';
+        runs.forEach((q) => {
+            const d = day(q.at), k = this.main(list, q); if (d !== last) rows.push({ head: d }); last = d;
+            rows.push({ key: 'result' + q.at, label: L.name(k), value: q.times[k].toFixed(L.d) + ' ' + L.u, mark: clock(q.at), past: q, run: () => {} });
+        });
+        rows.push(n ? { head: 'All results' } : { key: 'none', label: 'No results yet', off: true }, n && { key: 'remove', label: 'Remove all results',
+            run: () => this.menu.ask({ title: 'Remove all results?', text: (n === 1 ? 'The run on this page is' : 'All ' + n + ' runs on this page are') + ' removed. This cannot be undone.', yes: 'Remove', safe: true, run: () => m.clear(list) }) });
+        return { title: 'Results', back: L.back, top: L.back, main: () => this.drawPast(list), rows };
     }
     page(key) {
         const m = this.m, s = m.set, rp = this.rp;
-        if (key === 'timer') return { main: () => this.drawRun('timer'), rows: this.picks('mode', 'results', Object.keys(RUNS).map((k) => [k, RUNS[k]]), 2, 's').concat([{ key: 'results', label: 'Results', value: m.results.length, to: 'results' }]) };
-        if (key === 'results') return this.results('results', (k) => RUNS[k], 2, 's', 'timer');
-        if (key === 'brake') return { main: () => this.drawRun('brake'), rows: this.picks('bmode', 'stops', Object.keys(STOPS).map((k) => [k, STOPS[k].label]), 1, 'm').concat([{ key: 'stops', label: 'Results', value: m.stops.length, to: 'stops' }]) };
-        if (key === 'stops') return this.results('stops', (k) => STOPS[k].label, 1, 'm', 'brake');
+        if (key === 'timer') return { main: () => this.drawRun('timer'), rows: this.picks('mode', 'results', Object.keys(RUNS).map((k) => [k, RUNS[k]]), 2, 's').concat([{ key: 'results', label: 'Results', value: m.runs('results').length, to: 'results' }]) };
+        if (key === 'results') return this.results('results');
+        if (key === 'brake') return { main: () => this.drawRun('brake'), rows: this.picks('bmode', 'stops', Object.keys(STOPS).map((k) => [k, STOPS[k].label]), 1, 'm').concat([{ key: 'stops', label: 'Results', value: m.runs('stops').length, to: 'stops' }]) };
+        if (key === 'stops') return this.results('stops');
         if (key === 'g') return { main: () => this.drawG(), rows: [this.box('trail', 'Trail of the last 5 seconds'), this.drop('scale', 'Scale', '', [1, 1.5, 2].map((v) => [v, v.toFixed(1) + ' g'])),
             { key: 'reset', label: 'Reset highest', run: () => this.menu.ask({ title: 'Reset the highest values?', text: 'Left, right, braking and accelerating start again from zero.', yes: 'Reset', run: () => m.resetPeaks() }) }] };
         if (key === 'dyno') {

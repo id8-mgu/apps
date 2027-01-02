@@ -2,7 +2,7 @@
  "id": "performance",
  "title": "Performance",
  "description": "Acceleration timer, g-forces, braking distance and an estimated dyno from the car's own signals",
- "version": "0.3.1",
+ "version": "0.4.0",
  "reports": "https://id8-apps.pages.dev",
  "pages": [
   "timer",

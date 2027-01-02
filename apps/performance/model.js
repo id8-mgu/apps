@@ -1,20 +1,23 @@
 'use strict';
 /**
  * model.js - what is measured, without a screen. Every time is in ms of a clock that only goes forward.
- *   timer (kit/run_timer.js), brakes.js, the g-forces, and the dyno (physics.js, from Virtual Dyno in idrive7-apps, MIT)
+ *   timer (kit/run_timer.js), rolling.js, brakes.js, the g-forces, and the dyno (physics.js, from Virtual Dyno in idrive7-apps, MIT)
  */
 const { RunTimer } = require('./kit/run_timer');
+const { Rolling } = require('./rolling');
 const { Brakes } = require('./brakes');
 const Phys = require('./physics');
-const MPH = 1.609344, G0 = 9.80665, KEEP = 100;
+const MPH = 1.609344, G0 = 9.80665, KEEP = 300;
 const num = (x) => typeof x === 'number' && isFinite(x);
-const RUNS = { m60: '0–60 mph', k100: '0–100 km/h', m100: '0–100 mph', qm: 'Quarter mile' };
+const RUNS = { m60: '0–60 mph', k100: '0–100 km/h', m100: '0–100 mph', qm: 'Quarter mile', r30: '30–70 mph', r60: '60–130 mph' };
+/** the times that start on the move. They are taken only while one of them is picked, so that everyday driving does not fill the results */
+const ROLL = { r30: { from: 30 * MPH, to: 70 * MPH, say: '30 mph' }, r60: { from: 60 * MPH, to: 130 * MPH, say: '60 mph' } };
 const STOPS = { m60: { label: '60–0 mph', v: 60 * MPH, say: '60 mph' }, k100: { label: '100–0 km/h', v: 100, say: '100 km/h' } };
 const SPLITS = [{ key: 'm30', from: 0, to: 30 * MPH }, { key: 'm60', from: 0, to: 60 * MPH }, { key: 'k100', from: 0, to: 100 }, { key: 'm100', from: 0, to: 100 * MPH }, { key: 'qm', dist: 402.336 }];
 const LOSS = 0.15, CDA = 0.78, CRR = 0.013;        // the share lost in the drive, air drag area (m2) and rolling: assumed, not measured
 const PULL_SPAN = 2500, PULL_TOP = 5500, REST_MS = 20 * 60000, STILL = 0.5;
 /** settings and what each may be; the first is used when nothing is saved */
-const SET = { mode: ['m60', 'k100', 'm100', 'qm'], bmode: ['m60', 'k100'], scale: [1.5, 1, 2], trail: [true, false], keep: [true, false], miles: [true, false], weight: [1800, 1700, 1750, 1850, 1900], gear: [3, 2, 4], corr: ['din', 'sae', 'none'], wheels: [true, false], compare: [true, false], menuRight: [false, true] };
+const SET = { mode: ['m60', 'k100', 'm100', 'qm', 'r30', 'r60'], bmode: ['m60', 'k100'], scale: [1.5, 1, 2], trail: [true, false], keep: [true, false], miles: [true, false], weight: [1800, 1700, 1750, 1850, 1900], gear: [3, 2, 4], corr: ['din', 'sae', 'none'], wheels: [true, false], compare: [true, false], menuRight: [false, true] };
 
 class Model {
     /** saved: what save() was given last time, or null */
@@ -28,21 +31,38 @@ class Model {
         this.speed = null; this.rpm = null; this.air = null; this.gearNow = null; this.long = null; this.lat = null;
         this.g = { lat: 0, long: 0, known: false }; this.smooth = []; this.trail = []; this.moved = null; this.resetPeaks();
         this.timer = new RunTimer(SPLITS, { onDone: (r) => this.ran(r) });
+        this.rolling = new Rolling(Object.keys(ROLL).map((key) => ({ key, from: ROLL[key].from, to: ROLL[key].to })), (key, sec, pull) => this.add('results', [[key, Math.round(sec * 1000) / 1000, pull.at]]));
         this.brakes = new Brakes(Object.keys(STOPS).map((key) => ({ key, v: STOPS[key].v })), (r) => this.stopped(r));
         this.first = null; this.pull = { state: 'off' }; this.recent = [];
     }
     write() { this.save({ set: this.set, results: this.results, stops: this.stops, dyno: this.dyno.filter((r) => !r.temp) }); }
-    change(k, v) { this.set[k] = v; this.write(); }
-    add(list, rows) { if (!this.set.keep || !rows.length) return; this[list] = rows.concat(this[list]).slice(0, KEEP); this.write(); }
+    change(k, v) { if (k === 'mode' && !ROLL[this.set.mode] !== !ROLL[v]) this.rolling.reset(); this.set[k] = v; this.write(); }
+    add(list, rows) {
+        if (!this.set.keep || !rows.length) return;
+        // (the best of each stays, however old)
+        const all = rows.concat(this[list]), top = {}; all.forEach((r) => { if (!top[r[0]] || r[1] < top[r[0]][1]) top[r[0]] = r; });
+        let over = all.length - KEEP; for (let i = all.length - 1; over > 0; i--) if (top[all[i][0]] !== all[i]) { all.splice(i, 1); over--; }
+        this[list] = all; this.write();
+    }
     clear(list) { this[list] = []; this.write(); }
     best(list, key) { const x = this[list].filter((r) => r[0] === key).map((r) => r[1]); return x.length ? Math.min.apply(null, x) : null; }
+
+    /** the results of a list as runs, newest first: [{ at, times: { key: value } }]. One run can give several */
+    runs(list) {
+        const c = this.grouped || (this.grouped = {});
+        if (!c[list] || c[list].of !== this[list]) {
+            const by = {}; this[list].forEach((r) => { const q = by[r[2]] || (by[r[2]] = { at: r[2], times: {} }); if (q.times[r[0]] === undefined) q.times[r[0]] = r[1]; });
+            c[list] = { of: this[list], runs: Object.keys(by).map((k) => by[k]).sort((a, b) => b.at - a.at) };
+        }
+        return c[list].runs;
+    }
 
     /* ---------- what the car sends ---------- */
     onSpeed(v) {
         const t = this.now();
         if (this.speed === null && v < STILL) this.resetPeaks();        // (the sensors may answer before the speed)
         this.speed = v; if (v < STILL && this.g.known) this.force(t);
-        this.clock(t, v); this.brakes.feed(t, v, this.long);
+        this.clock(t, v); if (ROLL[this.set.mode]) this.rolling.feed(t, v); this.brakes.feed(t, v, this.long);
         if (v > 3) { if (this.moved !== null && t - this.moved > REST_MS) this.resetPeaks(); this.moved = t; }
         this.sample(t);
     }
@@ -117,10 +137,11 @@ class Model {
         const t = this.now();
         if (this.first && t - this.first.t > 400) { this.timer.feed(this.first.t, this.first.v); this.first = null; }
         if (!this.first) this.timer.idle(t);
+        this.rolling.idle(t);
         const k = this.trail[this.trail.length - 1];
         if (this.g.known && (!k || t - k[0] >= 50)) this.trail.push([t, this.g.lat, this.g.long]);
         while (this.trail.length && t - this.trail[0][0] > 5000) this.trail.shift();
         if (this.pull.state === 'pull' && t - this.pull.hard > 1500) this.pulled(t);
     }
 }
-module.exports = { Model, RUNS, STOPS, SPLITS, SET, LOSS, MPH, G0, num };
+module.exports = { Model, RUNS, ROLL, STOPS, SPLITS, SET, LOSS, MPH, G0, num };

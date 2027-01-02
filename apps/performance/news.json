@@ -1,5 +1,12 @@
 [
  {
+  "version": "0.4.0",
+  "notes": [
+   "30 to 70 mph and 60 to 130 mph times, which start while the car is moving",
+   "Results lists every run under its day, with its time and all it measured"
+  ]
+ },
+ {
   "version": "0.3.1",
   "notes": [
    "A list of what is new after each update",
