@@ -2,7 +2,7 @@
  "id": "seats",
  "title": "Seats",
  "description": "Move the front seats from the screen while parked, with memories, easy exit and more room",
- "version": "0.1.6",
+ "version": "0.1.7",
  "reports": "https://id8-apps.pages.dev",
  "pages": ["seats", "options"],
  "vendor": "custom",

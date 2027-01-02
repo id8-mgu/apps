@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.7",
+    "notes": [
+      "A smaller download",
+      "The licences of the parts made by others are now in the app"
+    ]
+  },
+  {
     "version": "0.1.6",
     "notes": [
       "Seats always shows both seats full screen, without a list beside them",
