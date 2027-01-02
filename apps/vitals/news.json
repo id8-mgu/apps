@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.5",
+    "notes": [
+      "Trip counter: runs until you reset it. Pick it under Show on Trips",
+      "Past drives: a list of your last 100 drives, each with its distance, time, fuel and cost"
+    ]
+  },
+  {
     "version": "0.1.4",
     "notes": [
       "This list of what is new, after each update",

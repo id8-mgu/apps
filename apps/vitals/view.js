@@ -22,19 +22,20 @@ const G = {
     out: { label: 'Outside', unit: '°C', lo: -20, hi: 50, about: '' },
 };
 const KEYS = Object.keys(G), TYRES = ['Front left', 'Front right', 'Rear left', 'Rear right'], LOW = 0.3;
-const PERIODS = { last: 'Last trip', today: 'Today', week: 'Last 7 days', month: 'Last 30 days' };
+const PERIODS = { last: 'Last trip', today: 'Today', week: 'Last 7 days', month: 'Last 30 days', own: 'Trip counter' };
 const MILE = 1.609344, GALLON = 4.54609, NONE = '--';
 /** 1234.5 -> 1,234.5 */
 const fmt = (n, d) => { const s = Math.abs(n).toFixed(d || 0).split('.'); return (n < 0 && +s.join('.') ? '-' : '') + s[0].replace(/\B(?=(\d{3})+$)/g, ',') + (s[1] ? '.' + s[1] : ''); };
 const two = (n) => ('0' + n).slice(-2);
 const clock = (t) => { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()); };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
-const date = (t) => { const d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+/** 2 January, with the year where that is not this one */
+const date = (t) => { const d = new Date(t), y = d.getFullYear(); return d.getDate() + ' ' + MONTHS[d.getMonth()] + (y === new Date().getFullYear() ? '' : ' ' + y); };
 const pence = (p) => Math.round(p * 100) + 'p a litre';
 const known = (x) => x !== null && x !== undefined;
 
 class View {
-    /** m: { car, opts, trips, peaks, hist, minutes(), set(key, value), resetTrips() } */
+    /** m: { car, opts, trips, peaks, hist, minutes(), set(key, value), resetTrips(), resetOwn() } */
     constructor(m, reports) {
         this.reports = reports && reports.url ? reports : null;      // (the kit's switch for error and usage reports)
         this.m = m; this.sel = 'oil';
@@ -127,28 +128,38 @@ class View {
     }
     when(kind, o, now) {
         if (kind === 'today') return 'Since midnight';
+        if (kind === 'own') return o.since ? 'Since ' + date(o.since) + ', ' + clock(o.since) : 'Starts with the next drive';
         if (kind !== 'last') { const d = new Date(now); return date(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (kind === 'week' ? 6 : 29), 12)) + ' to ' + date(now); }
         if (!o.start) return 'No trip recorded yet';
         const day = date(o.start) === date(now) ? 'Today' : date(o.start);
         return day + (o.live ? ', since ' + clock(o.start) : ', ' + clock(o.start) + ' to ' + clock(o.end));
     }
-    drawTrips() {
-        const l = this.menu, m = this.m, o = m.opts, now = Date.now(), t = m.trips.total(o.trip, now), x = l.x0, w = 330, mi = o.miles, h = t.ms / 3600000, L = t.litres, car = m.car;
-        l.t(o.trip === 'last' && t.live ? 'This trip' : PERIODS[o.trip], x, 44, 18, HEAD);
-        l.number(this.dist(t.km), x, 134, 96, TEXT, this.dUnit, 22);
-        l.t(this.when(o.trip, t, now), x, 165, 16, DIM);
-        if (L === null) l.wrap('Fuel used, consumption and cost appear once the app has checked them against the tank.', x, 200, 16, DIM, w, 21, 3);
+    /** how long, as [number, unit] */
+    time(ms) { const mins = Math.round(ms / 60000); return mins < 120 ? [String(mins), 'min'] : [fmt(ms / 3600000, ms < 3.6e8 ? 1 : 0), 'hours']; }
+    drawTank(x, w, mi, car) {
+        const l = this.menu;
         l.cv.fillRect(x, 270, w, 1, LINE);
         l.t('Fuel in the tank', x, 298, 16, DIM); l.number(known(car.fuel) ? fmt(car.fuel) : NONE, x, 344, 44, known(car.fuel) && car.fuel < 8 ? WARN : TEXT, 'litres', 16);
         l.t('Range', x + 175, 298, 16, DIM); l.number(known(car.range) ? fmt(mi ? car.range / MILE : car.range) : NONE, x + 175, 344, 44, TEXT, this.dUnit, 16);
-        const speed = h > 0.008 ? t.km / h : null, use = L && t.km >= 1 ? (mi ? t.km / MILE / (L / GALLON) : L / t.km * 100) : null, cost = L === null ? null : L * o.price, mins = Math.round(t.ms / 60000);
+    }
+    /** a trip, a period, or (past) the drive that is lit in the list */
+    drawTrips(past) {
+        const l = this.menu, m = this.m, o = m.opts, now = Date.now(), kind = past ? 'last' : o.trip, t = past ? m.trips.drive(Math.max(0, l.foc)) : m.trips.total(kind, now), x = l.x0, w = 330, mi = o.miles, car = m.car;
+        if (!t) { l.t('Past drives', x, 44, 18, HEAD); l.t('No drives yet', x, 112, 44, TEXT); l.t('Each drive is added once it has ended', x, 143, 16, DIM); return; }
+        const h = t.ms / 3600000, L = t.litres, long = this.time(t.ms);
+        l.t(past ? 'Past drive' : kind === 'last' && t.live ? 'This trip' : PERIODS[kind], x, 44, 18, HEAD);
+        l.number(this.dist(t.km), x, 134, 96, TEXT, this.dUnit, 22);
+        l.fit(this.when(kind, t, now), x, 165, 16, DIM, w);
+        if (L === null) l.wrap('Fuel used, consumption and cost appear once the app has checked them against the tank.', x, 200, 16, DIM, w, 21, 3);
+        if (!past) this.drawTank(x, w, mi, car);
+        const speed = h > 0.008 ? t.km / h : null, use = L && t.km >= 1 ? (mi ? t.km / MILE / (L / GALLON) : L / t.km * 100) : null, cost = L === null ? null : L * o.price;
         this.tiles([
-            { label: 'Time', value: mins < 120 ? String(mins) : fmt(h, 1), unit: mins < 120 ? 'min' : 'hours' },
+            { label: 'Time', value: long[0], unit: long[1] },
             { label: 'Average speed', value: speed === null ? NONE : fmt(mi ? speed / MILE : speed), unit: mi ? 'mph' : 'km/h' },
             { label: 'Consumption', value: use === null ? NONE : fmt(use, 1), unit: mi ? 'mpg' : 'l/100 km' },
-            { label: 'Fuel used', value: L === null ? NONE : fmt(L, 1), unit: 'litres' },
+            { label: 'Fuel used', value: L === null ? NONE : fmt(L, L < 100 ? 1 : 0), unit: 'litres' },
             { label: 'Cost', value: cost === null ? NONE : '£' + fmt(cost, cost < 100 ? 2 : 0), unit: '' },
-            { label: 'Drives', value: String(t.n), unit: '' },
+            past ? { label: 'Fuel price', value: fmt(o.price * 100), unit: 'p a litre' } : { label: 'Drives', value: String(t.n), unit: '' },
         ], x + w + 30, l.w0 - w - 30);
     }
 
@@ -160,8 +171,12 @@ class View {
         if (key === 'engine') return { main: () => this.drawEngine(), rows: KEYS.map((k) => this.value(k)) };
         if (key === 'warm') return { main: () => this.drawWarm(), rows: ['oil', 'cool'].map((k) => this.value(k, { run: null, lit: false })).concat([this.drop('revCold', 'Rev limit while cold', '', [4000, 4500, 5000, 5500].map((r) => [r, fmt(r) + ' rpm']).concat([[0, 'Not used']]))]) };
         if (key === 'tyres') return { main: () => this.drawTyres(), rows: TYRES.map((t, i) => ({ key: 'tyre' + i, label: t, warn: this.low(i), value: this.press(car.press[i]) + ' ' + this.pUnit + ', ' + (known(car.temp[i]) ? fmt(car.temp[i]) : NONE) + ' °C' })) };
+        if (key === 'drives') return { title: 'Past drives', back: 'trips', top: 'trips', main: () => this.drawTrips(true), rows: m.trips.drives.length ? m.trips.drives.map((d, i) => ({
+            key: 'drive' + i, label: date(d.start) + ', ' + clock(d.start), sub: this.dist(d.km) + ' ' + this.dUnit + ', ' + this.time(d.ms).join(' '), run: () => {} })) : [{ key: 'none', label: 'No drives yet', off: true }] };
         if (key === 'trips') return { main: () => this.drawTrips(), rows: [this.drop('trip', 'Show', '', Object.keys(PERIODS).map((k) => [k, k === 'last' && m.trips.cur ? 'This trip' : PERIODS[k]])),
-            { key: 'reset', label: 'Reset trips', run: () => this.menu.ask({ title: 'Reset all trips?', text: 'Last trip, Today, Last 7 days and Last 30 days start again from zero.', yes: 'Reset', run: () => m.resetTrips() }) }] };
+            { key: 'drives', label: 'Past drives', value: String(m.trips.drives.length), to: 'drives' },
+            { key: 'resetOwn', label: 'Reset trip counter', run: () => this.menu.ask({ title: 'Reset the trip counter?', text: 'It starts again from zero now. Your other trips and past drives stay.', yes: 'Reset', run: () => m.resetOwn() }) },
+            { key: 'reset', label: 'Reset trips', run: () => this.menu.ask({ title: 'Reset all trips?', text: 'Clears past drives, Last trip, Today, Last 7 days and Last 30 days. The trip counter stays.', yes: 'Reset', run: () => m.resetTrips() }) }] };
         const box = (k, label, about) => ({ key: k, label, about, box: true, on: o[k], run: () => m.set(k, !o[k]) }), rep = this.reports;
         return { rows: [box('msgWarm', 'Warm-up message', 'Shown in this app when oil and coolant are warm'), box('msgHot', 'Too hot message', 'Shown in this app when oil or coolant runs hot'),
             rep && { key: 'reports', label: 'Share reports', about: 'Sends errors and usage, never who you are', box: true, on: rep.on, run: () => rep.set(!rep.on) },

@@ -63,7 +63,7 @@ The phone's picture goes straight from the phone to the head unit over their own
 | Pong | Speed and gear (to know if the car is in Park), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your scores and options |
 | Seats | Speed, the seats' positions from Comfort, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Which sides the driver and the menu are on. Comfort keeps the seat positions |
 | UI Elements | The pictures of iDrive's menus and the head unit's software version. No car signals | Copies of those pictures, and a list of them with the software version and the iDrive folders it looked in. Removing it deletes both |
-| Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The start, end, distance, time and fuel of the last trip, daily totals for a month, today's highest boost and revs, and your options. No places |
+| Vitals | Engine temperatures, revs, boost, injected fuel, battery charge, speed, tyre pressures and temperatures, fuel level, range, outside temperature, the pressure unit, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The start, end, distance, time and fuel of your last 100 drives, the totals of the trip counter since its reset, daily totals for a month, today's highest boost and revs, and your options. No places |
 
 The apps, except UI Elements, also keep a list of their own errors, with anything shaped like a VIN, an IPv4 network address or an exact position taken out, and the model code and usage numbers that wait to be sent.
 

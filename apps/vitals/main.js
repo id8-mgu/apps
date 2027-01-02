@@ -23,7 +23,7 @@ function background(bg) {
     saved = saved && typeof saved === 'object' ? saved : {};
     const opts = Object.assign({}, OPTS), old = saved.opts || {};
     Object.keys(OPTS).forEach((k) => { if (typeof old[k] === typeof OPTS[k]) opts[k] = old[k]; });
-    if (['last', 'today', 'week', 'month'].indexOf(opts.trip) < 0) opts.trip = OPTS.trip;
+    if (['last', 'today', 'week', 'month', 'own'].indexOf(opts.trip) < 0) opts.trip = OPTS.trip;
     if (!(opts.price >= 0.5 && opts.price <= 5)) opts.price = OPTS.price;
     const car = cars.create(), m = { car, opts, trips: new Trips(saved.trips), peaks: Object.assign({ day: '', boost: 0, rpm: 0 }, saved.peaks), hist: {}, say: null };
     KEYS.forEach((k) => { m.hist[k] = []; });
@@ -36,6 +36,7 @@ function background(bg) {
     const soon = () => { if (!timer) timer = setTimeout(write, 1000); };
     m.set = (k, v) => { opts[k] = v; soon(); };
     m.resetTrips = () => { m.trips.reset(); soon(); };
+    m.resetOwn = () => { m.trips.resetOwn(Date.now()); soon(); };
 
     /** minutes until the oil (or, once that is warm, the coolant) is warm, from how fast it has risen; null while that is not clear */
     let rise = [];

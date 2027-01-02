@@ -2,7 +2,7 @@
  "id": "vitals",
  "title": "Vitals",
  "description": "Engine, warm-up, tyres and trips",
- "version": "0.1.4",
+ "version": "0.1.5",
  "vendor": "custom",
  "loggingId": "OVTL",
  "iconGlyph": "engine",
@@ -10,7 +10,7 @@
  "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
  "autostart": true,
  "reports": "https://id8-apps.pages.dev",
- "pages": ["engine", "warm", "tyres", "trips", "options"],
+ "pages": ["engine", "warm", "tyres", "trips", "drives", "options"],
  "screens": [{ "name": "MAIN", "kind": "canvas", "title": "Vitals", "pageW": 1440 }],
  "signals": {
   "de.bmw.infotainment.vehicle.CDS": { "_optional": "oil, coolant, revs and battery", "statusEngineTemperature": "rs", "statusEngineSpeed2": "rs", "statusBattery2": "rs" },

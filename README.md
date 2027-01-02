@@ -323,15 +323,16 @@ It only reads from the car and changes nothing.
 
 **Tyres:** the pressure, target and temperature of each tyre, with a warning when one is well under its target.
 
-**Trips:** distance, time, average speed, fuel and cost for the last trip, today, 7 days and 30 days.
+**Trips:** distance, time, average speed, fuel and cost for the last trip, today, 7 days and 30 days, and a trip counter that runs until you reset it. **Past drives** lists your last 100 drives, each with the same figures.
 
 <img src="screenshots/vitals-warm-up.webp" width="49%" alt="The Warm-up page"> <img src="screenshots/vitals-tyres.webp" width="49%" alt="The Tyres page, with one low tyre">
-<img src="screenshots/vitals-trips.webp" width="49%" alt="The Trips page">
+<img src="screenshots/vitals-trips.webp" width="49%" alt="The Trips page with the trip counter"> <img src="screenshots/vitals-drives.webp" width="49%" alt="A past drive, picked from the list">
 
 - Trips are counted while the app is closed too. A stop of up to ten minutes is part of the same trip.
+- **Reset trips** clears the past drives and the other figures, but not the trip counter, which has its own reset.
 - Fuel figures stay empty until you have used about 12 litres, because the app first has to work out the car's fuel counter from the tank level. If the car does not send that counter, only trips that use 8 litres or more get a figure.
 - A value the car does not send shows as `--`.
-- The parked values matched BMW's own in one car, and trip distance and boost looked right on a drive. Fuel used and cost have not been checked.
+- The parked values matched BMW's own in one car, and trip distance and boost looked right on a drive. Fuel used, cost, the trip counter and past drives have not been checked in a car.
 
 </details>
 
