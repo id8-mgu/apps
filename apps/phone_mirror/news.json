@@ -1,5 +1,12 @@
 [
  {
+  "version": "0.4.1",
+  "notes": [
+   "A smaller download",
+   "The licences of the parts made by others are now in the app"
+  ]
+ },
+ {
   "version": "0.4.0",
   "notes": [
    "Video in motion, under Options, keeps the picture on while the car moves",

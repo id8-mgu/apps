@@ -2,7 +2,7 @@
  "id": "phone_mirror",
  "title": "Phone Mirror",
  "description": "Your iPhone's screen in the car while parked, with its normal Screen Mirroring button. Picture only, no sound. Needs Phone Mirror service.",
- "version": "0.4.0",
+ "version": "0.4.1",
  "license": "GPL-3.0-or-later",
  "vendor": "custom",
  "loggingId": "OPHM",
