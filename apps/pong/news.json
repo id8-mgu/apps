@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.6",
+    "notes": [
+      "A smaller download",
+      "The licences of the parts made by others are now in the app"
+    ]
+  },
+  {
     "version": "0.1.5",
     "notes": [
       "This list of what is new, after each update",
