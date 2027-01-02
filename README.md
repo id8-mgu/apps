@@ -83,6 +83,7 @@ Needs IterioDev Comfort. Turn off Comfort's own light colours, or both apps will
 Read and clear your car's fault codes.
 
 - Scan every control unit and see which faults are active now
+- See which codes are new or gone since the last scan
 - Read what a code means and what to do about it
 - See Check Control messages and what service is due
 
@@ -93,7 +94,9 @@ Read and clear your car's fault codes.
 
 ![Fault codes found by a scan](screenshots/fault-scanner-codes.webp)
 
-**Faults:** a scan asks every control unit for its codes and lists them by unit, with the active ones in yellow. Each code has its own page with its state, what to do and the values the unit stored with it. About 300 codes are explained in plain words, such as those for mirrors, lights, wipers, the battery and parking sensors. For any other code, the app says what its control unit looks after.
+**Faults:** a scan asks every control unit for its codes and lists them by unit, with the active ones in yellow. Each code has its own page with its state, what to do and the values the unit stored with it. More than 5,000 codes are explained in plain words, by subject, such as those for the engine, gearbox, brakes, steering, airbags, lights and battery. For any other code, the app says what its control unit looks after.
+
+**Past scans:** the app keeps your last 30 scans on the head unit. Codes are marked as new, back or gone. A control unit that did not answer is listed as such, and its codes do not count as gone. **Delete saved scans** is under **Options**.
 
 **Clearing:** you clear one control unit at a time. The app asks first, then reads the unit again to show what came back.
 
@@ -105,7 +108,7 @@ Read and clear your car's fault codes.
 - The same number can mean something else in another type of control unit. The app checks the type and says so when it is not sure.
 - Stored values are shown as the control unit sends them, not as a mileage or a speed.
 - It does not replace a workshop. If a warning light is on, have the car checked.
-- Scanning while parked, Check Control and Service have worked in one car. Clearing, scanning while driving and the newer way to read stored values have not been tried in a car.
+- Scanning while parked, Check Control and Service have worked in one car. Clearing, scanning while driving, comparing scans and the newer way to read stored values have not been tried in a car.
 
 </details>
 

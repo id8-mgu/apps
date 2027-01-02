@@ -9,16 +9,17 @@
  *   not said, or a new type:     used, and the page says that it is less certain
  */
 const { ECU } = require('./kit/ecus');
+const MORE = require('./codelist');
 const hex = (n) => ('0' + n.toString(16).toUpperCase()).slice(-2);
 /** the control unit's name in plain words; an address this app does not know is shown as it is */
-const NAMES = { 0x01: 'Airbags', 0x06: 'Cameras', 0x0D: 'Tailgate', 0x10: 'Gateway', 0x12: 'Engine', 0x18: 'Gearbox', 0x21: 'Front radar', 0x23: 'Assist sensors', 0x29: 'Brakes and stability', 0x2C: 'Parking sensors', 0x30: 'Steering',
-    0x37: 'Audio', 0x38: 'Four-wheel drive', 0x39: 'Brake booster', 0x40: 'Body', 0x43: 'Headlight 1', 0x44: 'Headlight 2', 0x45: 'Driver camera', 0x56: 'Roof', 0x5D: 'Front camera', 0x5E: 'Gear selector', 0x60: 'Instrument cluster',
+const NAMES = { 0x01: 'Airbags', 0x06: 'Cameras', 0x0D: 'Tailgate', 0x10: 'Gateway', 0x12: 'Engine', 0x18: 'Gearbox', 0x19: 'Four-wheel drive', 0x21: 'Front radar', 0x23: 'Assist sensors', 0x29: 'Brakes and stability', 0x2C: 'Parking sensors', 0x30: 'Steering',
+    0x37: 'Audio', 0x38: 'Ride height', 0x39: 'Chassis control', 0x40: 'Body', 0x43: 'Left headlight', 0x44: 'Right headlight', 0x45: 'Driver camera', 0x56: 'Roof', 0x5D: 'Front camera', 0x5E: 'Gear selector', 0x60: 'Instrument cluster',
     0x61: 'Phone and aerial', 0x63: 'Head unit', 0x64: 'Parking', 0x67: 'iDrive controller', 0x6D: 'Seat', 0x76: 'Dampers', 0x78: 'Climate' };
 const unitName = (a) => NAMES[a] || ECU[a] || 'Control unit ' + hex(a);
 /** what it looks after, for a code without an entry */
-const JOBS = { 0x01: 'the airbags and seat belts', 0x06: 'the parking cameras', 0x0D: 'the tailgate', 0x10: 'the messages between the control units', 0x12: 'the engine', 0x18: 'the gearbox', 0x21: 'the radar behind the front bumper',
-    0x23: 'the sensors of the assistance systems', 0x29: 'the brakes and stability control', 0x2C: 'the parking sensors', 0x30: 'the power steering', 0x37: 'the radio, amplifier, speakers and microphones', 0x38: 'the four-wheel drive',
-    0x39: 'the brakes', 0x40: 'the doors, windows, lights, mirrors, wipers and keys', 0x43: 'one of the headlights', 0x44: 'one of the headlights', 0x45: 'the camera that watches the driver', 0x56: 'the roof panel and inside lights',
+const JOBS = { 0x01: 'the airbags and seat belts', 0x06: 'the parking cameras', 0x0D: 'the tailgate', 0x10: 'the messages between the control units', 0x12: 'the engine', 0x18: 'the gearbox', 0x19: 'the four-wheel drive', 0x21: 'the radar behind the front bumper',
+    0x23: 'the sensors of the assistance systems', 0x29: 'the brakes and stability control', 0x2C: 'the parking sensors', 0x30: 'the power steering', 0x37: 'the radio, amplifier, speakers and microphones', 0x38: 'the height of the car',
+    0x39: 'how the brakes, steering and suspension work together', 0x40: 'the doors, windows, lights, mirrors, wipers and keys', 0x43: 'the left headlight', 0x44: 'the right headlight', 0x45: 'the camera that watches the driver', 0x56: 'the roof panel and inside lights',
     0x5D: 'the camera behind the windscreen', 0x5E: 'the gear selector', 0x60: 'the instrument cluster and head-up display', 0x61: 'the mobile connection and emergency call', 0x63: 'the head unit and centre screen', 0x64: 'parking',
     0x67: 'the iDrive controller', 0x6D: 'a front seat', 0x76: 'the adaptive dampers', 0x78: 'the heating and air conditioning' };
 /** where a fault that is there now belongs in a workshop */
@@ -142,6 +143,9 @@ group(0x5D, CAM, {
     'BA0ACA BA0ACB BA0ACC BA0ACD': ['Lane warnings limited', 'The lane change or lane departure warning was not available, or only partly.', 'Look for the camera\'s other codes. They usually hold the cause.'],
 });
 
+/* ---------- engine, gearbox, brakes, steering, airbags, climate and more: codelist.js ---------- */
+MORE.forEach((g) => { TYPES[g.addr] = g.seen; g.list.forEach((r) => group(g.addr, g.types, { [r[3]]: r.slice(0, 3) })); });
+
 /* ---------- the same number in every unit: 02, the unit's address, and what it is ---------- */
 const COMMON = {
     '00': ['transport mode', 'is still in the mode for transport from the factory.', 'Have it checked. Some functions stay off in this mode.'],
@@ -155,7 +159,7 @@ const COMMON = {
 const SAME = {}; Object.keys(COMMON).forEach((k) => k.split(' ').forEach((n) => { SAME[n] = COMMON[k]; }));
 
 const UNSURE = ' This is less certain: the unit did not say which type it is, or it is a type this app does not know.';
-/** status: the code's state, so that a code without an entry can still say something useful; undefined: not known */
+/** status: the code's state, so that a code without an entry can still say something useful; undefined: not known, null: from an older scan, so nothing is said about now */
 function explain(addr, code, type, status) {
     const name = unitName(addr), e = ENTRY[hex(addr) + ':' + code] || ENTRY['*:' + code];
     if (e) return { text: e[0], means: e[1], todo: e[2], known: true };
@@ -171,7 +175,7 @@ function explain(addr, code, type, status) {
     const now = !!(status & 0x81), job = JOBS[addr];
     return { known: false, text: link ? name + ': message or link' : name + ': unknown fault',
         means: 'This app has no description for this code yet. ' + (job ? 'The unit looks after ' + job + '. ' : '') + (link ? 'Codes that start with C, D, E or F are usually about a message another unit should have sent.' : ''),
-        todo: (now ? (SAFETY.indexOf(addr) >= 0 ? 'The fault is there now. Have it checked soon.' : 'The fault is there now. Check that everything this unit looks after still works.')
-            : 'The fault is not there now. Clear it when parked, and see if it comes back.') + (link ? ' One flat battery can store many of these.' : '') + ' To look it up, search for ' + code + ' and ' + name + '.' };
+        todo: (status === null ? '' : now ? (SAFETY.indexOf(addr) >= 0 ? 'The fault is there now. Have it checked soon.' : 'The fault is there now. Check that everything this unit looks after still works.')
+            : 'The fault is not there now. Clear it when parked, and see if it comes back.') + (link ? (status === null ? '' : ' ') + 'One flat battery can store many of these.' : '') + (status === null && !link ? '' : ' ') + 'To look it up, search for ' + code + ' and ' + name + '.' };
 }
 module.exports = { explain, unitName, hex, ENTRY, G, SAME, TYPES };

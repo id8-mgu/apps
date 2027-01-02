@@ -1,4 +1,11 @@
 [
+ { "version": "0.1.4", "notes": [
+  "Remembers your last 30 scans, under Past scans",
+  "Marks codes that are new, came back or are gone since the scan before",
+  "About 5,000 more codes explained, such as engine, gearbox, brakes, steering and airbags",
+  "Delete saved scans, under Options",
+  "Fixed the names of five control units, such as the left and right headlight"
+ ] },
  { "version": "0.1.3", "notes": [
   "About 300 more fault codes explained, such as mirrors, lights, battery and parking sensors",
   "Codes without a description say what the unit looks after and if the fault is there now",
