@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.3.2",
+    "notes": [
+      "Add a games source: paste a public GitHub repo to download games",
+      "Three save slots, kept apart from the automatic resume save",
+      "Saves you make inside a game now survive closing the app"
+    ]
+  },
+  {
     "version": "0.3.1",
     "notes": [
       "Fixed the on-screen buttons covering the game; the game now sits beside them",

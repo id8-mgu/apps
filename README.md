@@ -119,8 +119,8 @@ Read and clear your car's fault codes.
 Play Game Boy Advance games while parked.
 
 - Play with on-screen buttons or the iDrive controller
-- Start with the built-in Snake game, or add your own games
-- Save your place and carry on later
+- Start with the built-in Snake game, add your own, or download from a GitHub repo you choose
+- Three save slots, and the app remembers where you left off
 
 The game pauses when the car moves, so please leave **Parked only** on.
 
@@ -129,21 +129,30 @@ The game pauses when the car moves, so please leave **Parked only** on.
 
 ![The built-in Snake game, playing beside the shared menu, with the on-screen buttons](screenshots/gba-play.webp)
 
-The game plays beside the menu, with on-screen buttons on one side of the picture. **Gamepad side** under **Options** moves them. To play with the iDrive controller, turn it on under **Controls**. **Save state** keeps your place in a game.
+The game plays beside the menu, with on-screen buttons on one side of the picture. **Gamepad side** under **Options** moves them. To play with the iDrive controller, turn it on under **Controls**.
+
+Under **Games**, **Save slot** chooses one of three slots, and **Save to slot** / **Load slot** use it. Apart from those, the app remembers where you left off on its own and brings it back when you reopen.
 
 <img src="screenshots/gba-controls.webp" width="49%" alt="The Controls page">
 
-To add games:
+Two ways to add games:
+
+**Copy them to the head unit**
 1. Open the app once, so that it makes its folders.
 2. Copy your `.gba` files to `data/gba/rom` in the app's folder on the head unit. This needs root access.
 3. Make the files readable by every user (`chmod 644`), then open the app again and look under **Games**.
 
-No commercial games are included. Only use games you have the right to use.
+**Download from a GitHub repo you choose**
+1. Under **Games**, **Add a games source**, and type a public GitHub repo, like `owner/repo`.
+2. **Browse** it, then tap a game to download it into your games.
+
+The app downloads only `.gba`/`.agb` files, from public GitHub over HTTPS, and never runs anything except in the emulator. The repo address stays on the head unit. No games source is set to begin with.
+
+No commercial games are included, and none is suggested. Only use games you have the right to use, such as homebrew or games you own.
 
 - Simple games run at full speed. Demanding ones, such as large role-playing games, can run slower. The corner of the screen shows the speed, where 1.0x is full speed.
 - **Options** has a faster engine, on by default. If it cannot start, the app uses the normal one.
 - There is no sound yet.
-- Saving inside a game is lost when you close the app, so use **Save state**.
 - USB controllers work only if the head unit shows them as a joystick. The one these apps were made for does not.
 
 </details>

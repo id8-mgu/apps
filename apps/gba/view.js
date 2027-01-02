@@ -14,7 +14,7 @@
 const { Menu, C } = require('./kit/menu');
 const { KEY } = require('./gba-core');
 
-const W = 1440, H = 382, GBA_W = 240, GBA_H = 160;
+const H = 382, GBA_W = 240, GBA_H = 160;
 const DIM = C.dim, TEXT = C.text, HEAD = C.head, LINE = C.line, WARN = C.warn, GO = C.go;
 
 /* far-menu icons: our own line drawings in a 28-unit box, with BMW's own icon names (UI Elements) where one fits */
@@ -199,6 +199,7 @@ class View {
     page(key) {
         if (key === 'play') return { own: this.play };
         if (key === 'games') return this.pageGames();
+        if (key === 'source') return this.pageSource();
         if (key === 'controls') return this.pageControls();
         return this.pageOptions();
     }
@@ -208,14 +209,44 @@ class View {
         if (cur) {
             rows.push({ head: romName(cur) });
             rows.push({ key: 'resume', label: 'Resume', about: 'Back to the game', run: () => this.menu.open('play') });
-            rows.push({ key: 'save', label: 'Save state', about: 'Keep your place, stored in the car', run: () => o.act.save() });
-            rows.push({ key: 'load', label: 'Load state', about: 'Go back to your saved place', off: !o.hasSave(), run: () => o.act.load() });
-            rows.push({ key: 'reset', label: 'Reset game', about: 'Start again from the beginning', run: () => this.menu.ask({ title: 'Reset ' + romName(cur) + '?', text: 'The game starts again from the beginning. A saved state is kept.', yes: 'Reset', run: () => { o.act.reset(); this.menu.open('play'); } }) });
+            const slot = String(o.get('slot') || '1');
+            const slots = ['1', '2', '3'].map((n) => ({ key: 'slot' + n, label: 'Slot ' + n + (o.hasSave(n) ? ' - saved' : ' - empty'), on: slot === n, run: () => o.set('slot', n) }));
+            rows.push({ key: 'slot', label: 'Save slot', about: 'Which of your three slots Save and Load use. Your place is also kept on its own and comes back when you reopen', choices: slots });
+            rows.push({ key: 'save', label: 'Save to slot ' + slot, about: 'Keep your place in this slot, stored in the car', run: () => o.act.save() });
+            rows.push({ key: 'load', label: 'Load slot ' + slot, about: o.hasSave(slot) ? 'Go back to the place saved in this slot' : 'This slot is empty', off: !o.hasSave(slot), run: () => o.act.load() });
+            rows.push({ key: 'reset', label: 'Reset game', about: 'Start again from the beginning', run: () => this.menu.ask({ title: 'Reset ' + romName(cur) + '?', text: 'The game starts again from the beginning. Your saved slots are kept.', yes: 'Reset', run: () => { o.act.reset(); this.menu.open('play'); } }) });
         }
         rows.push({ head: 'Your games' });
-        if (!roms.length) rows.push({ key: 'none', label: 'No games yet', about: 'Copy .gba files to the app folder data/gba/rom on the car, then reopen', off: true });
+        if (!roms.length) rows.push({ key: 'none', label: 'No games yet', about: 'Copy .gba files to the app folder data/gba/rom on the car, or add a games source below', off: true });
         else roms.forEach((name) => rows.push({ key: 'rom-' + name, label: romName(name), value: name === cur ? 'Playing' : '', box: true, on: name === cur, lit: name === cur, run: () => o.act.select(name) }));
+        if (o.src) {
+            rows.push({ head: 'Games source' });
+            const repo = o.src.repo();
+            if (!repo) rows.push({ key: 'addsrc', label: 'Add a games source', about: 'Paste a public GitHub repo to download games. Homebrew, or games you own', run: () => this.askSource() });
+            else rows.push({ key: 'browse', label: 'Browse ' + repo, about: 'See and download the games in your source', run: () => { if (o.src.state().phase !== 'done') o.src.refresh(); this.menu.open('source'); } });
+        }
         return { main: (m) => this.gamesMain(m), rows };
+    }
+    askSource() {
+        const o = this.o;
+        this.menu.type({ title: 'Games source', hint: 'owner/repo on GitHub', max: 80, yes: 'Add', run: (t) => { o.src.set(t); if (o.src.repo()) this.menu.open('source'); } });
+    }
+    pageSource() {
+        const o = this.o, src = o.src, st = src.state(), repo = src.repo();
+        const rows = [{ key: 'repo', label: repo || 'No source', sub: 'Your games source', off: true }];
+        if (st.phase === 'loading') rows.push({ key: 'busy', label: 'Loading the list...', off: true });
+        else if (st.phase === 'error') rows.push({ key: 'err', label: 'Could not load the list', sub: st.error, subWarn: true, off: true });
+        else if (st.phase === 'done' && !st.items.length) rows.push({ key: 'empty', label: 'No .gba games found in that repo', off: true });
+        else if (st.phase === 'done') st.items.forEach((it) => {
+            const d = src.dl(it.name), mb = it.size ? (it.size / 1048576).toFixed(1) + ' MB' : '';
+            const sub = d === 'done' ? 'Added to your games' : d === 'down' ? 'Downloading...' : d === 'error' ? 'Download failed - tap to try again' : mb || 'Tap to download';
+            rows.push({ key: 'g-' + it.name, label: romName(it.name), sub: sub, subWarn: d === 'error', box: true, on: d === 'done', lit: d === 'done', run: () => src.get(it) });
+        });
+        rows.push({ head: 'Source' });
+        rows.push({ key: 'refresh', label: 'Refresh list', about: 'Check the repo again', run: () => src.refresh() });
+        rows.push({ key: 'change', label: 'Change source', about: 'Use a different GitHub repo', run: () => this.askSource() });
+        rows.push({ key: 'remove', label: 'Remove this source', about: 'Forget the repo. Games you already downloaded stay', warn: true, run: () => this.menu.ask({ title: 'Remove this source?', text: 'The repo is forgotten. Games you already downloaded stay in Your games.', yes: 'Remove', run: () => { src.clear(); this.menu.open('games'); } }) });
+        return { title: 'Games source', back: 'games', top: 'games', rows };
     }
     gamesMain(m) {
         const o = this.o, x = m.x0, cur = o.current();

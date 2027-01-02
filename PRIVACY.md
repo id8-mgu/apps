@@ -46,6 +46,12 @@ MTube also connects to these, whether **Share reports** is on or off:
 
 SponsorBlock and GitHub also see your network address.
 
+## What GBA sends to others
+
+GBA connects to others only if you add a games source, whether **Share reports** is on or off:
+
+- **GitHub** receives your request when you browse the repo you entered and when you download a game: the repo name, the file path, and your network address. It is asked over HTTPS, without any sign-in. The repo address is kept on the head unit and is never put in the reports above.
+
 ## Phone Mirror
 
 The phone's picture goes straight from the phone to the head unit over their own Wi-Fi. It is not kept or sent to anyone. The service listens, and opens the head unit's firewall for the phone, only while the app is open, for up to a minute after, or while a phone you left connected is still mirroring. A new phone needs the code from the car's screen.
@@ -56,7 +62,7 @@ The phone's picture goes straight from the phone to the head unit over their own
 |---|---|---|
 | Cabin Lighting | The car's model, interior lights and the type of unit that controls them, revs, oil temperature, torque, drive mode, indicators, doors, day or night, whether the car is on or awake, seat and steering wheel heating, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your car, colours, looks and options |
 | Fault Scanner | Fault codes, the values stored with them, the type of each control unit that has codes, Check Control messages, service items, speed, revs and ignition before it clears codes, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your last 30 scans, with their date and time, each unit's codes and type, and what changed since the scan before, and your options. The stored values are not kept. **Delete saved scans** deletes the scans |
-| GBA | Speed, to pause the game while you drive, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your games, save states and options |
+| GBA | Speed, to pause the game while you drive, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your games, your three save states and the resume state, the GitHub repo you set as a games source, games you download from it, and your options |
 | MTube | Speed, whether the car is started, the battery's charge and the iDrive controller | Your sign-in, saved videos, where each video was left, your last six searches, your options, the link to your phones, and yt-dlp. A video that you do not save is deleted after it has played. **Sign out** deletes the sign-in, and **Turn casting off** unlinks the phones |
 | Performance | Speed, acceleration, revs, gear, outside temperature, the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | Your results with their date and time, the last two dyno runs, and your options |
 | Phone Mirror | Speed, whether the car is started, the car's own Bluetooth name (which can hold the last digits of the VIN, and which phones on the same Wi-Fi can see while the app is open), the iDrive controller, and any menu pictures in `/var/opt/ui-elements` | The names and keys of the phones that may connect, the receiver's own key, and your options |

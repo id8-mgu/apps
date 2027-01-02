@@ -21,6 +21,7 @@ const { Gba } = require('./gba-core');
 const { GbaChild } = require('./gba-remote');
 const { Controls } = require('./controls');
 const { VideoShm } = require('./videoshm');
+const source = require('./source');
 const gamepad = require('./gamepad');
 const Parked = require('./kit/parked');
 const { View } = require('./view');
@@ -28,7 +29,7 @@ const { View } = require('./view');
 const IMG = 1;        // image slot for the game framebuffer (fallback path)
 const VID = 1;        // video id for the game framebuffer (fast shared-memory path; separate namespace from IMG)
 const VIDEO_FILE = '/dev/shm/mgu-video-gba';
-const SLOT = 0;       // the single auto save-state slot
+const AUTO_SLOT = 0;  // the automatic save (resume), kept apart from the three manual slots (1-3)
 
 function mkdirp(d) {
     // Node 8.16.2 (the OAP runtime) ignores { recursive: true }, so build the parents by hand.
@@ -55,6 +56,17 @@ mgu.run({
         const romDir = path.join(ctx.dataDir, 'gba', 'rom');
         mkdirp(romDir);
         seedRoms(romDir, log);
+
+        // Until 0.3.1 the automatic save and Save state shared slot 0, so one overwrote the other. From 0.3.2
+        // the automatic save stays on slot 0 and the manual Save state uses slots 1-3. Keep whatever people
+        // have saved: copy the old slot 0 into manual slot 1 once, so their place is still there to load.
+        const stateDir = path.join(ctx.dataDir, 'gba', 'state');
+        try {
+            const s0 = path.join(stateDir, 'slot0.ss'), s1 = path.join(stateDir, 'slot1.ss');
+            if (fs.existsSync(s0) && !fs.existsSync(s1)) { mkdirp(stateDir); fs.writeFileSync(s1, fs.readFileSync(s0)); log.info('kept the existing save in slot 1'); }
+        } catch (e) { log.warn('save migration: ' + (e && e.message || e)); }
+        // the manual save slot the person has chosen (1-3)
+        const mslot = () => { const n = Number(settings.get('slot')); return n >= 1 && n <= 3 ? n : 1; };
 
         const parked = Parked.watch(ctx, log);
 
@@ -113,7 +125,7 @@ mgu.run({
             if (loaded && game.rom === sel) return true;
             frames = 0;
             loaded = game.loadRom(sel);
-            if (loaded) { settings.set('_lastRom', sel, 'app'); applyFrameskip(); if (game.load(SLOT)) log.info('resumed save state'); }
+            if (loaded) { settings.set('_lastRom', sel, 'app'); applyFrameskip(); if (game.load(AUTO_SLOT)) log.info('resumed where you left off'); }
             return loaded;
         }
         function applyFrameskip() {
@@ -137,6 +149,42 @@ mgu.run({
         try { gamepad.start({ dataDir: ctx.dataDir, log, onKey: (bit, down) => ctl.onGamepadKey(bit, down) }); }
         catch (e) { log.warn('gamepad init: ' + e); }
 
+        /* ---------- games source (a GitHub repo the person pastes in; off until they add one) ---------- */
+        // State the view polls each draw. The repo address lives only in settings; it is never put in reports.
+        let srcState = { phase: 'idle', items: [], error: null };   // phase: idle | loading | done | error
+        const dlState = {};                                          // safe name -> 'down' | 'done' | 'error'
+        const src = {
+            repo: () => settings.get('source') || '',
+            set(text) {
+                const r = source.parseRepo(text);
+                if (!r) { view.flash('Enter a repo like owner/repo'); return; }
+                settings.set('source', r.owner + '/' + r.repo + (r.branch ? '/tree/' + r.branch : ''), 'user');
+                srcState = { phase: 'idle', items: [], error: null };
+                for (const k in dlState) delete dlState[k];
+                src.refresh();
+            },
+            clear() { settings.set('source', '', 'user'); srcState = { phase: 'idle', items: [], error: null }; for (const k in dlState) delete dlState[k]; },
+            state: () => srcState,
+            dl: (name) => dlState[name] || '',
+            refresh() {
+                const repo = settings.get('source'); if (!repo) return;
+                srcState = { phase: 'loading', items: [], error: null };
+                source.list(repo, (e, res) => {
+                    if (e) { srcState = { phase: 'error', items: [], error: e.message }; return; }
+                    srcState = { phase: 'done', items: res.items, error: null, owner: res.owner, name: res.name, branch: res.branch };
+                });
+            },
+            get(item) {
+                const st = srcState; if (st.phase !== 'done' || !item) return;
+                if (dlState[item.name] === 'down') return;
+                dlState[item.name] = 'down';
+                source.download(st.owner, st.name, st.branch, item, romDir, (e, finalName) => {
+                    if (e) { dlState[item.name] = 'error'; view.flash(e.message); }
+                    else { dlState[item.name] = 'done'; view.flash('Added ' + finalName); sync(); }
+                });
+            },
+        };
+
         /* ---------- the view + shared menu ---------- */
         const view = new View({
             get: (k) => settings.get(k),
@@ -148,15 +196,15 @@ mgu.run({
             spd: () => spd,
             skip: () => autoSkip,
             reports: () => (ctx.reports && ctx.reports.url ? ctx.reports : null),
-            hasSave: () => game.hasSave(SLOT),
+            hasSave: (slot) => game.hasSave(Number(slot) || 1),
             driving: () => settings.get('parkedOnly') !== false && parked.moving(),
             err: () => (err ? (err.message || String(err)) : null),
-            IMG, VID, ctl,
+            IMG, VID, ctl, src,
             onLeave: () => sync(),
             act: {
                 select(name) { sel = name; loaded = false; if (ensureLoaded()) { view.menu.open('play'); sync(); } else view.flash('Could not load ' + name); },
-                save() { if (ensureLoaded() && game.save(SLOT)) view.flash('Saved'); else view.flash('Nothing to save yet'); },
-                load() { if (ensureLoaded() && game.load(SLOT)) view.flash('Loaded'); else view.flash('No saved state yet'); },
+                save() { const s = mslot(); if (ensureLoaded() && game.save(s)) view.flash('Saved to slot ' + s); else view.flash('Nothing to save yet'); },
+                load() { const s = mslot(); if (ensureLoaded() && game.load(s)) view.flash('Loaded slot ' + s); else view.flash('Slot ' + s + ' is empty'); },
                 reset() { if (ensureLoaded()) { game.reset(); view.flash('Reset'); } },
             },
         });
@@ -182,7 +230,7 @@ mgu.run({
             if (run && !loaded) run = ensureLoaded();
             if (run !== going) {
                 going = run;
-                if (!run) { ctl.enable(false); view.release(); try { if (game.save(SLOT)) log.info('saved state'); } catch (e) {} game.pause(true); fps = 0; fpsN = 0; fpsT = Date.now(); spd = 1; spdTicks = game.ticks || 0; spdT = Date.now(); }
+                if (!run) { ctl.enable(false); view.release(); try { if (game.save(AUTO_SLOT)) log.info('saved state'); } catch (e) {} game.pause(true); fps = 0; fpsN = 0; fpsT = Date.now(); spd = 1; spdTicks = game.ticks || 0; spdT = Date.now(); }
                 else { game.pause(false); ctl.enable(true); spdTicks = game.ticks || 0; spdT = Date.now(); }
             }
             adaptiveSkip(going);
@@ -191,7 +239,7 @@ mgu.run({
         }
         setInterval(sync, 150);
         if (ui.onFocus) ui.onFocus(() => sync());
-        process.on('exit', () => { try { if (going) game.save(SLOT); } catch (e) {} try { if (game.kill) game.kill(); } catch (e) {} try { if (shm) shm.close(); } catch (e) {} });
+        process.on('exit', () => { try { if (going) game.save(AUTO_SLOT); } catch (e) {} try { if (game.kill) game.kill(); } catch (e) {} try { if (shm) shm.close(); } catch (e) {} });
 
         menu.run(ctx, { fps: 60, before: () => {} });
         log.info('gba app started');

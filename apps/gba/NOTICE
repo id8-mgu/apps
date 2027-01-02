@@ -1,0 +1,9 @@
+This app includes mGBA, the Game Boy Advance emulator core.
+
+gba.wasm contains mGBA 0.10.3, Copyright (c) 2013-2024 Jeffrey Pfau and the
+mGBA contributors, used unchanged under the Mozilla Public License, version 2.0
+(https://mozilla.org/MPL/2.0/).
+
+Source: https://github.com/mgba-emu/mgba, tag 0.10.3.
+build.sh and the files in src/ show how it is compiled to WebAssembly; the mGBA
+source itself is not modified.

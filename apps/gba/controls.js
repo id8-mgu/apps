@@ -8,13 +8,11 @@
  *   Knob (setting "knob" = "dpad", the default):
  *     push up/down/left/right   D-pad (held while pushed)
  *     press                     A (held while pressed)
- *   On-screen buttons (always): the GAME screen's buttons (app.json), drawn by main.js as a touch
- *     overlay: UP DOWN LEFT RIGHT A B L R START SELECT. Press-and-hold maps to holding the key;
- *     on a car that only reports taps, a tap pulses the key for ~160 ms.
+ *   On-screen buttons (always): drawn by view.js on the game page; touching one holds its key
+ *     (UP DOWN LEFT RIGHT A B L R START SELECT) until you lift your finger.
  *
- * This mirrors apps/doom/controls.js: the controller comes in over FrontCCU.statusRotaryEncoderState
- * (and, while the game holds the controller, the renderer forwards the same events from
- * mgu-inputgate.so). The on-screen buttons are the HMI bar buttons, hidden under the full-screen game.
+ * The controller comes in over FrontCCU.statusRotaryEncoderState (and, while the game holds the
+ * controller, the renderer forwards the same events from mgu-inputgate.so).
  */
 const { KEY } = require('./gba-core');
 
@@ -25,12 +23,6 @@ const PUSH = { KEINE_BETAETIGUNG: 0, DREHGEBER_KURZ_GEDRUECKT: 1, DREHGEBER_LANG
 const num = (v, names) => (typeof v === 'number' ? v : v != null && names[v] != null ? names[v] : 15);
 // deflection code -> D-pad key
 const DIR = { 1: KEY.UP, 2: KEY.UP, 7: KEY.DOWN, 8: KEY.DOWN, 10: KEY.LEFT, 11: KEY.LEFT, 4: KEY.RIGHT, 5: KEY.RIGHT };
-// on-screen button name -> GBA key
-const BTN = {
-    BTN_UP: KEY.UP, BTN_DOWN: KEY.DOWN, BTN_LEFT: KEY.LEFT, BTN_RIGHT: KEY.RIGHT,
-    BTN_A: KEY.A, BTN_B: KEY.B, BTN_L: KEY.L, BTN_R: KEY.R, BTN_START: KEY.START, BTN_SELECT: KEY.SELECT,
-};
-const TAP_MS = 160;
 
 class Controls {
     /** game: Gba; opts: { log, knob(): 'dpad'|'off', now() } */
@@ -41,7 +33,6 @@ class Controls {
         this.push = null;               // D-pad key the knob is pushed to, or null
         this.pressed = false;           // knob pressed (A)
         this.lastMsg = ''; this.msgT = 0; this.same = 0; this.cyclic = false;
-        this.focused = null;            // on-screen button held (press-and-hold cars)
         this.gp = new Set();            // keys currently held on a USB gamepad
         this.tk = new Set();            // keys currently held by a drawn touch button
         this.held = [];                 // keys currently down
@@ -77,21 +68,6 @@ class Controls {
         this.apply();
     }
 
-    /* ---------- on-screen buttons (bar fallback) ---------- */
-    barFocus(name, on) {
-        if (on) this.focused = name; else if (this.focused === name) this.focused = null;
-        this.apply();
-    }
-    /** a button was tapped (cars that report taps, not hold): pulse the key */
-    barClick(name) {
-        if (!this.enabled) return null;
-        const k = BTN[name];
-        if (k == null) return null;
-        this.game.key(true, k);
-        setTimeout(() => this.game.key(false, k), TAP_MS);
-        return null;
-    }
-
     /* ---------- keys ---------- */
     want() {
         if (!this.enabled) return [];
@@ -100,8 +76,6 @@ class Controls {
             if (this.push != null) keys.push(this.push);
             if (this.pressed) keys.push(KEY.A);
         }
-        // press-and-hold on an on-screen button
-        if (this.focused && BTN[this.focused] != null) keys.push(BTN[this.focused]);
         // USB gamepad held keys
         this.gp.forEach((k) => { if (keys.indexOf(k) < 0) keys.push(k); });
         // drawn on-screen buttons held
@@ -116,7 +90,6 @@ class Controls {
     }
 
     enable(on) { this.enabled = !!on; this.apply(); }
-    status() { return { push: this.push, pressed: this.pressed, focused: this.focused, live: this.live }; }
 }
 
-module.exports = { Controls, BTN };
+module.exports = { Controls };
